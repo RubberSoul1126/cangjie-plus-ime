@@ -1,4 +1,4 @@
--- Rime Cangjie 3 wildcard translator v1.03.2 (display cleanup)
+-- Rime Cangjie 3 wildcard translator v1.04
 -- Supports PREFIX*SUFFIX and PREFIXzSUFFIX, where the gap is 0..N roots.
 -- At least one known root is required on both sides; full codes are <= 5 roots.
 -- The v1.02 13K index/ranking is reused unchanged.
@@ -41,10 +41,20 @@ function M.func(input, seg, env)
   local prefix, suffix = input:match('^([a-y]+)[z%*]([a-y]*)$')
   if not prefix then return end
 
-  -- No instructional/hint candidates.  Incomplete, invalid, or unmatched
-  -- wildcard input should remain raw composition text, not turn into '⋯'.
-  -- This preserves the user's Weasel inline preview configuration.
-  if #prefix + #suffix > 5 or #suffix == 0 or env.error then
+  if #prefix + #suffix > 5 or env.error then
+    return
+  end
+
+  -- Keep the candidate window open while waiting for the first known suffix
+  -- root.  The candidate text is deliberately empty, so Weasel's inline
+  -- preview does not show the raw alphabetic code at the application cursor.
+  -- Show the known prefix as Chinese roots, while preserving the wildcard key
+  -- exactly as typed (z or *), for example: 〔萬用碼：卜z〕.
+  if #suffix == 0 then
+    local wildcard = input:sub(-1)
+    local shown = prefix:gsub('[a-y]', roots) .. wildcard
+    yield(Candidate('wildcard_hint', seg.start, seg._end, '',
+      '〔萬用碼：' .. shown .. '〕'))
     return
   end
 
@@ -73,3 +83,4 @@ function M.func(input, seg, env)
 
 end
 return M
+

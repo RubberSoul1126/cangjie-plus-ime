@@ -1,4 +1,4 @@
--- Rime Cangjie 3 wildcard key handler v1.03.
+-- Rime Cangjie 3 wildcard key handler v1.04.
 -- Space / Enter commit the selected wildcard Chinese character.
 -- Punctuation confirms it and is then passed to Rime.
 -- Letters EXTEND the known suffix; unlike v1.02, they do NOT auto-commit.

@@ -1,4 +1,4 @@
-# Cangjie 3 / 13K. v1.03 flexible wildcard search.
+# Cangjie 3 / 13K. v1.04 flexible wildcard search.
 # Ordinary Cangjie, Space and Enter logic are unchanged from v1.02 EnterFix.
 patch:
   "speller/auto_clear": auto
