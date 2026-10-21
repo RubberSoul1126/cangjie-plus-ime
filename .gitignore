@@ -1,0 +1,17 @@
+# Rime-generated build products
+/build/
+
+# Machine-specific state and user databases
+/installation.yaml
+/user.yaml
+*.userdb/
+/sync/
+
+# Local packages and logs
+*.zip
+*.7z
+*.log
+
+# OS/editor noise
+Thumbs.db
+.DS_Store
