@@ -1,0 +1,86 @@
+倉頡三繁體版 13K — Windows v1.5.1 完整備份版
+發佈日期 2026-11-15
+Git 平台標籤 windows/v1.5.1
+
+用途
+
+這是整套倉頡三輸入方案的完整備份，可用於重灌後還原或新電腦安裝。
+先安裝 Windows 小狼毫，再將本包的 Rime/ 內容放入使用者資料目錄並重新部署。
+目前實測的小狼毫版本為 0.17.4.98.f96ed24，Rime 核心為 1.17.0。
+所需元件包括 librime-lua、librime-predict，現有小狼毫已包含。
+聲音模組為 Windows x64 DLL，適用目前實測的 x64 小狼毫。
+
+安裝／還原
+
+1. 在電腦安裝小狼毫，完成輸入法註冊。
+   官方發佈 https://github.com/rime/weasel/releases
+2. 解壓 Traditional_Cangjie3_13K_Windows_v1.5.1_Full.zip。
+3. 按 Win+R，輸入 %APPDATA%\Rime，按 Enter。
+4. 把本包 Rime/ 裡的全部內容複製到使用者資料目錄，合併資料夾並覆寫同名檔案。
+   最後應直接看見 %APPDATA%\Rime\cangjie.schema.yaml，
+   %APPDATA%\Rime\lua\、sounds\、opencc\ 等資料夾。
+5. 在小狼毫系統列圖示按右鍵，執行「重新部署」，等待完成。
+6. 選擇「傳統倉頡」，即可使用。
+
+若在正在使用 v1.04.2 系列的電腦上還原，predict-zht.db 可能被輸入引擎使用中。
+這份詞庫自 v1.04.2 起內容相同，可保留既有檔案，完成其餘檔案後重新部署。
+若目的是更換內容不同的詞庫，請先由小狼毫正常退出算法服務，再複製與啟動。
+
+完整內容
+
+Rime/
+  cangjie.schema.yaml、cangjie.custom.yaml、cangjie.dict.yaml
+  cangjie_trad13053.dict.yaml，原本的 13K 繁體倉頡三字庫
+  default.custom.yaml、weasel.custom.yaml，選項、保存狀態及候選窗設定
+  predict-zht.db，純繁體接續詞庫
+  lua/，萬用碼、中文倉頡字根、空白鍵／Enter／標點與錯碼聲音程式
+  sounds/，柔和短提示音及 Windows x64 聲音 DLL
+  default.yaml、weasel.yaml、key_bindings.yaml、punctuation.yaml、symbols.yaml
+  luna_quanpin.schema.yaml、luna_pinyin.schema.yaml、luna_pinyin.dict.yaml、pinyin.yaml
+  stroke.schema.yaml、stroke.dict.yaml、essay.txt，拼音反查所需的基礎資料
+  opencc/，簡繁字形轉換資料
+Source/
+  cj_error_sound.c，聲音模組原始碼
+  check_prediction.py，獨立引擎整合驗證程式
+third_party/
+  繁中聯想詞庫的對應 TSV 來源、授權及來源紀錄
+  小狼毫基礎資料的來源紀錄與隨附授權文字
+SHA256SUMS.txt
+  包內檔案雜湊，供備份完整性核對
+
+安裝後 Rime 會產生 build/、installation.yaml 等本機部署資料。
+預設方案清單只有 cangjie，拼音與筆畫資料供反查相依功能使用。
+完整包採可重新部署的來源檔格式。
+
+v1.5.1 功能
+
+- 13K 繁體倉頡三字庫與固定字序。
+- 一般倉頡即時中文字根提示及小狼毫行內中文預覽。
+- z 與 * 萬用碼，原有常用字優先排序，保留 ZX 符號。
+- 每頁五個候選字，F4 功能選單每頁九項。
+- 空白鍵重碼處理，Enter 確認中文字，句號／逗號先確認再輸出標點。
+- 錯碼自動清除，搭配柔和短提示音。
+- 純繁體下一詞聯想，Windows 預設關閉。
+- 聯想總數設定為 0，顯示該字全部可用的聯想詞。
+  例如「我」依序有「們、國、軍、方、等、倆、行我素、輩、人」九筆。
+  每頁五個，其他候選可翻頁查看。
+- 從 F4 選擇開啟／關閉聯想，選擇會保存並在各倉頡三視窗同步。
+- 左右 Shift 切換英文時，清除聯想候選。
+- 一般倉頡維持單字輸入，自動造詞與使用者詞庫學習維持關閉。
+
+簡單驗收
+
+1. hqi → 我；su → 己／已，測試空白鍵與 Enter。
+2. yzn、yrzbn、yr*bn 查詢「贏」，zxab 查詢 ZX 符號。
+3. F4 開啟聯想，輸入「我」後選「們」，形成「我們」。
+4. A 視窗關閉聯想，再到 B 視窗輸入，確認同步。
+5. 有聯想候選時按 Shift，確認切到英文並清除候選。
+
+版本紀錄
+
+v1.5.1 接續 Windows v1.05，版本號採用使用者指定的 1.5.1。
+此版將 predictor/max_candidates 從 5 改為 0，解除聯想總數限制。
+已用獨立 Rime 引擎檢查九筆聯想內容、翻頁、萬用碼與按鍵操作。
+Windows v1.05 完整備份可由 windows/v1.05 取回。
+早期 Windows 穩定版可由 windows/v1.04.1 取回。
+Android 已成功使用的匯入版由 android/v1.04.1-import1 分別保存。

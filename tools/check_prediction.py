@@ -65,8 +65,11 @@ def main():
     parser.add_argument("--user-dir", type=Path, required=True)
     parser.add_argument("--install-dir", type=Path, required=True)
     parser.add_argument("--shared-data-dir", type=Path)
+    parser.add_argument("--initial-state", choices=("on", "off"), default="off")
+    parser.add_argument("--all-predictions", action="store_true")
     parser.add_argument("--verify-saved-state", choices=("on", "off"))
     parser.add_argument("--save-state", choices=("on", "off"))
+    parser.add_argument("--save-via-api", choices=("on", "off"))
     args = parser.parse_args()
     user_dir = args.user_dir.resolve()
     live_dir = Path(os.environ["APPDATA"]) / "Rime"
@@ -87,6 +90,7 @@ def main():
         "RimeSetOption": (None, [session_type, C.c_char_p, C.c_int]),
         "RimeGetOption": (C.c_int, [session_type, C.c_char_p]),
         "RimeProcessKey": (C.c_int, [session_type, C.c_int, C.c_int]),
+        "RimeSelectCandidate": (C.c_int, [session_type, C.c_size_t]),
         "RimeGetContext": (C.c_int, [session_type, C.POINTER(Context)]),
         "RimeFreeContext": (C.c_int, [C.POINTER(Context)]),
         "RimeGetCommit": (C.c_int, [session_type, C.POINTER(Commit)]),
@@ -128,6 +132,8 @@ def main():
                 return {
                     "preedit": text(context.composition.preedit),
                     "page_size": context.menu.page_size,
+                    "page_no": context.menu.page_no,
+                    "last_page": bool(context.menu.is_last_page),
                     "candidates": [text(context.menu.candidates[i].text)
                                    for i in range(context.menu.num_candidates)],
                 }
@@ -177,19 +183,24 @@ def main():
                   bool(rime.RimeGetOption(sid, b"prediction")) == enabled, snapshot(sid))
             return
 
-        if args.save_state:
+        if args.save_state or args.save_via_api:
             sid = session(None)
-            enabled = args.save_state == "on"
-            if bool(rime.RimeGetOption(sid, b"prediction")) != enabled:
+            saved_state = args.save_state or args.save_via_api
+            enabled = saved_state == "on"
+            if args.save_via_api:
+                rime.RimeSetOption(sid, b"prediction", enabled)
+            elif bool(rime.RimeGetOption(sid, b"prediction")) != enabled:
                 toggle_prediction_from_menu(sid)
             assert rime.RimeSelectSchema(sid, b"cangjie")
-            check("Saved prediction " + args.save_state,
+            check("Saved prediction " + saved_state,
                   bool(rime.RimeGetOption(sid, b"prediction")) == enabled, snapshot(sid))
             return
 
         sid = session(None)
-        check("Windows prediction initially off",
-              not rime.RimeGetOption(sid, b"prediction"), snapshot(sid))
+        check("Prediction initially " + args.initial_state,
+              bool(rime.RimeGetOption(sid, b"prediction")) == (args.initial_state == "on"), snapshot(sid))
+        if args.initial_state == "on":
+            toggle_prediction_from_menu(sid)
         toggle_prediction_from_menu(sid)
         check("F4 enables prediction", bool(rime.RimeGetOption(sid, b"prediction")), snapshot(sid))
         restored = session(None)
@@ -234,6 +245,33 @@ def main():
         check("A new window inherits synchronized on state",
               bool(rime.RimeGetOption(newer_window, b"prediction")), snapshot(newer_window))
         toggle_prediction_from_menu(window_a)
+
+        for code, expected, prediction in (("hqi", "我", "們"), ("yrzbn", "贏", "得")):
+            sid = session()
+            type_code(sid, code)
+            assert rime.RimeSelectCandidate(sid, 0)
+            committed = sized(Commit)
+            assert rime.RimeGetCommit(sid, C.byref(committed))
+            try:
+                check("Candidate API commits " + code, text(committed.text) == expected, text(committed.text))
+            finally:
+                rime.RimeFreeCommit(C.byref(committed))
+            check("Candidate API triggers prediction " + code,
+                  prediction in snapshot(sid)["candidates"], snapshot(sid))
+
+        sid = session()
+        type_code(sid, "hqi")
+        key(sid, 0xFF0D)
+        predictions = snapshot(sid)["candidates"][:]
+        key(sid, 0xFF56)  # Page_Down
+        next_page = snapshot(sid)
+        if next_page["page_no"] > 0:
+            predictions.extend(next_page["candidates"])
+        expected_predictions = ["們", "國", "軍", "方", "等", "倆"]
+        if args.all_predictions:
+            expected_predictions.extend(["行我素", "輩", "人"])
+        check("Traditional prediction contents across pages",
+              predictions == expected_predictions, predictions)
 
         for confirm_key, label in ((32, "Space"), (0xFF0D, "Enter")):
             sid = session()

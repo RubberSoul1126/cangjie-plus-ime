@@ -1,13 +1,13 @@
-# Cangjie 3 / 13K. v1.05: full Windows release with shared prediction preference.
+# Cangjie 3 / 13K. v1.5.1: show all available Traditional predictions.
 # Includes the v1.04 wildcard display and v1.04.1 invalid-code sound.
 # Ordinary Cangjie, Space and Enter logic are unchanged from v1.02 EnterFix.
 patch:
-  "schema/version": "1.05"
+  "schema/version": "1.5.1"
   "menu/page_size": 5
   "switches/+":
     - {name: prediction, states: [關閉聯想, 開啟聯想]}
   "predictor/db": predict-zht.db
-  "predictor/max_candidates": 5
+  "predictor/max_candidates": 0
   "predictor/max_iterations": 0
   "speller/auto_clear": auto
   "engine/processors":
