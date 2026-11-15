@@ -1,3 +1,4 @@
 # Preserve release snapshot bytes so SHA256SUMS.txt remains valid after checkout.
 releases/v1.05-windows-full/** -text
 releases/v1.5.1-windows-full/** -text
+releases/v1.5.1-android-import/** -text

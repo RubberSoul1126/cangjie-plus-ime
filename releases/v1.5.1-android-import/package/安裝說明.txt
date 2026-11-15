@@ -1,0 +1,93 @@
+倉頡三繁體版 13K — Android v1.5.1 正式匯入版
+整理日期 2026-11-15
+方案版本 1.5.1
+手機顯示名稱 倉頡三
+Git 平台標籤 android/v1.5.1
+使用者已確認 Import3 在手機測試成功，本版將其升版為 v1.5.1。
+
+本次修正
+
+依使用者截圖核對手機版本為 0.1.3-436-g45ff6b22，
+其 Rime 外掛列出的聯想元件為 fxliang/librime-predict-leveldb 0c30981。
+此模組預設使用 predict.userdb 學習型資料庫。
+設定 predictor/legacy_mode: true 後，才讀取 predictor/db 指定的靜態詞庫。
+前兩版缺少這個設定，因此指定的繁中 DB 未反映在聯想內容中。
+
+v1.5.1 的 predictor 設定
+
+  legacy_mode: true
+  db: predict.db
+  max_candidates: 0
+  max_iterations: 0
+
+predict.db 與 Windows v1.05 的 predict-zht.db 逐位元組相同。
+此相容模式使用最近一次提交的文字查詢靜態詞庫，模式內的學習型資料更新關閉。
+依使用者希望手機提供更多聯想的要求，max_candidates 設為 0，採全部可用聯想。
+Rime 候選每頁五個。
+
+安裝
+
+1. 在小企鵝「進階 → 匯出使用者資料」保存目前資料。
+2. 將 Traditional_Cangjie3_13K_Android_v1.5.1_Import.zip 放到手機下載資料夾。
+3. 從小企鵝「進階 → 匯入使用者資料」選取這個完整 ZIP。
+4. 依提示重新啟動小企鵝，再執行中州韻 / Rime 的「部署 / Deploy」。
+5. 選擇「倉頡三」，輸入 hqi 並確認「我」。
+
+預期聯想依序為
+
+  們、國、軍、方、等、倆、行我素、輩、人
+
+首五個在第一頁，其餘四個在後面。
+手機橫向候選列可左右捲動，也可使用右側箭頭展開候選。
+畫面上能同時容納幾個候選，另由手機介面控制。
+
+手機的聯想開關
+
+在沒有組字與候選時，點鍵盤上方左側箭頭展開工具列，再點「⋯ / 更多」。
+在狀態面板尋找「開啟聯想 → 關閉聯想」或反向字樣，點選切換。
+此操作說明依小企鵝官方觸控面板實作整理，實際介面以手機為準。
+首次使用預設開啟，原有開關選擇由 cj_prediction_state.yaml 保存。
+
+原有功能驗收
+
+- hz 出現「〔萬用碼：竹z〕」。
+- yzn、yrzbn、yr*bn 查詢「贏」，zxab 查詢 ZX 符號。
+- 一般字根提示、空白鍵、Enter、逗號與句號。
+- 切換輸入欄位與重新啟動後的聯想開關保存。
+- 有聯想候選時切換英文，檢查候選清除行為。
+
+封裝與驗證範圍
+
+ZIP 根目錄為 metadata.json、external/、third_party/、本說明及 SHA256SUMS.txt。
+external/data/rime/ 含完整倉頡方案、13K 字庫、萬用碼索引、Lua 與 predict.db。
+同名方案檔、字庫與 Lua 會被本版覆寫，啟用方案清單設為 cangjie。
+標點及拼音反查的基礎資料由手機既有 Rime 外掛提供。
+13K 字庫與萬用碼索引沿用已使用來源，錯碼處理使用原生 speller，聲音採靜音。
+third_party/ 含繁中詞料 TSV、授權與來源紀錄。
+metadata 使用標準套件名稱 org.fcitx.fcitx5.android，該 FX 版本的匯入器接受此標記。
+
+已核對手機確切版本及 0c30981 的原始碼分支。
+電腦端測試使用 Windows Rime 引擎，檢查一般功能、全部聯想候選的排序及翻頁。
+使用者已確認此方案的 Android FX 相容模式在下列手機環境測試成功。
+正式版的方案與 Lua 依據已通過實測的 Import3 整理，方案版本識別更新為 1.5.1。
+
+使用者提供的手機環境
+
+POCO X6 Pro 5G，Android 16，HyperOS 3.0.301.0.WNLTWXM.C11。
+小企鵝 0.1.3-436-g45ff6b22-release，Rime 外掛 0.1.3-436-g45ff6b22。
+完整提交 45ff6b222f40648be3ec66ff997d0dd138b3a505。
+截圖顯示建構時間 2026-09-09 17:40:10。
+該提交的元件清單列出 Rime 1.17.0-1d0df6e 及聯想模組 0c30981。
+
+來源
+
+手機版本的聯想元件紀錄
+https://github.com/fcitx5-android/fcitx5-android/blob/45ff6b222f40648be3ec66ff997d0dd138b3a505/plugin/rime/licenses/libraries/librime-predict-leveldb.json
+相容模式與 DB 設定
+https://github.com/fxliang/librime-predict-leveldb/blob/0c30981/README.md
+模式預設值、靜態詞庫載入與查詢
+https://github.com/fxliang/librime-predict-leveldb/blob/0c30981/src/predict_engine.cc
+相容模式傳回候選的方式
+https://github.com/fxliang/librime-predict-leveldb/blob/0c30981/src/predict_engine.h
+提交歷史與相容模式行為
+https://github.com/fxliang/librime-predict-leveldb/blob/0c30981/src/predictor.cc

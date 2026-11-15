@@ -1,0 +1,34 @@
+Traditional next-word prediction data
+
+Project: kenspc/rime-predict-zh
+https://github.com/kenspc/rime-predict-zh
+Revision: bfacc145f10f1ed748c32907818857934e88804a
+Retrieved: 2026-11-15
+
+Runtime database: predict-zht.db, copied without modification to the Rime user directory.
+Download:
+https://raw.githubusercontent.com/kenspc/rime-predict-zh/bfacc145f10f1ed748c32907818857934e88804a/dist/predict-zht.db
+Size: 563032 bytes
+SHA256: 01982765b7d46ecc8660df73af3e6501288f2a7f3f3c0261749d5ed9933345fc
+Git blob SHA1: e0a0e92bff6690a7f630a6fd5f09b674d83526b0
+
+Corresponding editable source: predict-zht.tsv, included here without modification.
+Original source path: src/predict-zht.tsv
+Git blob SHA1: 84fce7b51e955fc3f6f884c1c86fd32e6c18ddc1
+
+The upstream project includes a GNU General Public License version 3 LICENSE,
+provided here as LICENSE. See the upstream project for attribution and build instructions.
+Its README attributes the original association lists to Cangjie Platform / chinesecj.com,
+and describes common-word ordering using rime-ice frequency data.
+
+This prediction database is separate from the existing cangjie_trad13053.dict.yaml
+character table and cj_13k_star_index.tsv wildcard index.
+
+Android v1.05 Import2 installs these same database bytes as predict.db.
+Its source schema explicitly selects predictor/db: predict.db.
+The database SHA256 and corresponding TSV source remain as recorded above.
+
+Android FX v1.05 Import3 explicitly enables predictor/legacy_mode: true for
+fxliang/librime-predict-leveldb revision 0c30981, as listed by the phone's
+Fcitx5 Android revision 45ff6b222f40648be3ec66ff997d0dd138b3a505.
+This mode reads the unchanged predict.db file using the static prediction format.
