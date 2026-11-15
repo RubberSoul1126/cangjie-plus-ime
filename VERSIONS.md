@@ -7,7 +7,7 @@ Windows 與 Android 共用一個 Git 儲存庫，以平台標籤和發佈目錄�
 
 | 平台 | 版本與狀態 | Git 標籤 | 來源與還原位置 |
 | --- | --- | --- | --- |
-| Windows | v1.5.1，解除聯想總數上限，完整備份版 | `windows/v1.5.1` | 根目錄 Windows 來源及 `releases/v1.5.1-windows-full/Rime/`、完整 ZIP |
+| Windows | v1.5.1，使用者已確認實測成功，完整備份版 | `windows/v1.5.1` | 根目錄 Windows 來源及 `releases/v1.5.1-windows-full/Rime/`、完整 ZIP |
 | Windows | v1.05，使用者確認跨視窗同步可用，完整備份版 | `windows/v1.05` | 根目錄 Windows 來源及 `releases/v1.05-windows-full/Rime/`、完整 ZIP |
 | Windows | v1.04.1，先前穩定基準 | `windows/v1.04.1`，既有 `v1.04.1` 也保留 | 提交 `a02ccdc` 的根目錄設定、字庫、`lua/`、`sounds/` |
 | Android | v1.5.1，使用者確認 Import3 手機測試成功後整理的正式匯入版 | `android/v1.5.1` | `releases/v1.5.1-android-import/package/` 及對應 Import ZIP |
@@ -56,6 +56,8 @@ Windows 的錯碼聲音 DLL 與小狼毫外觀設定各由 Windows 版本管理�
 封裝為 `releases/Traditional_Cangjie3_13K_Windows_v1.5.1_Full.zip`。
 將 predictor/max_candidates 從 5 改為 0，顯示詞庫全部可用聯想。
 例如「我」有九筆，每頁五個。一般倉頡候選每頁五字，Windows 初始聯想關閉。
+使用者於 2026-11-15 確認 Windows v1.5.1 實測成功。
+功能與完整封裝已提交於 `6f364ce`，正式還原標籤為 `windows/v1.5.1`。
 封裝包含完整方案、13K 字庫、Lua、聲音、繁中聯想詞庫及重新部署所需的基礎資料。
 原本的 windows/v1.05 標籤與完整封裝可供取回上一個穩定版本。
 
