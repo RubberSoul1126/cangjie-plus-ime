@@ -23,7 +23,12 @@ end
 local function finish(env)
   local ctx = env.engine.context
   local cand = selected_wildcard(env)
-  if cand then env.engine:commit_text(cand.text) end
+  if cand then
+    env.engine:commit_text(cand.text)
+    if ctx:get_option('prediction') then
+      ctx.commit_history:back().type = cand.type
+    end
+  end
   -- Clear incomplete/invalid queries instead of committing raw roman letters
   -- or the ellipsis that is used as a visual hint.
   ctx:clear()

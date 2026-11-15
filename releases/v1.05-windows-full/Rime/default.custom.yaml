@@ -1,0 +1,12 @@
+customization:
+  distribution_code_name: Weasel
+  distribution_version: 0.17.4
+  generator: "Rime::SwitcherSettings"
+  modified_time: "Tue Oct 20 21:42:13 2026"
+  rime_version: 1.13.1
+patch:
+  "menu/page_size": 9
+  "switcher/save_options/+":
+    - prediction
+  schema_list:
+    - {schema: cangjie}

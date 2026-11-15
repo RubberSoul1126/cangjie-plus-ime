@@ -1,0 +1,23 @@
+Bundled Rime base data
+
+Copied on 2026-11-15 from the installed Weasel data directory:
+C:\Program Files\Rime\weasel-0.17.4\data
+
+Installed distribution: Weasel 0.17.4.98.f96ed24
+Observed Rime core: 1.17.0
+Official project: https://github.com/rime/weasel
+Release: https://github.com/rime/weasel/releases/tag/latest
+
+The included configuration files, punctuation presets, Luna Pinyin reverse-lookup
+dependencies, stroke data, essay.txt and opencc/ were copied without modification.
+File headers and their upstream attributions are preserved.
+The GPLv3 license text shipped with Weasel is included as Weasel_LICENSE.txt.
+
+Upstream data projects referenced by these files:
+https://github.com/rime/rime-prelude
+https://github.com/rime/rime-luna-pinyin
+https://github.com/rime/rime-stroke
+https://github.com/rime/rime-essay
+https://github.com/BYVoid/OpenCC
+
+The main Cangjie dictionary remains cangjie_trad13053.dict.yaml from this project.

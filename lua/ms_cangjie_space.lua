@@ -1,10 +1,69 @@
 -- Experimental Microsoft Cangjie-like Space handling for Rime.
 -- No changes are made to the dictionary or Rime global config.
 local M = {}
+local prediction_contexts = setmetatable({}, {__mode = "k"})
+local shared_prediction = nil
+local syncing_prediction = false
+
+local function sync_prediction(enabled)
+  shared_prediction = enabled
+  syncing_prediction = true
+  for _, ctx in pairs(prediction_contexts) do
+    if ctx:get_option("prediction") ~= enabled then
+      ctx:set_option("prediction", enabled)
+    end
+  end
+  syncing_prediction = false
+end
+
+local function dismiss_prediction_menu(ctx)
+  local comp = ctx.composition
+  if ctx.input ~= "" or comp:empty() or not comp:back():has_tag("prediction") then
+    return false
+  end
+  -- A mode switch ends the prediction context. The empty raw record
+  -- prevents the native predictor from recreating the dismissed menu.
+  ctx.commit_history:push("raw", "")
+  ctx:clear()
+  return true
+end
 
 function M.init(env)
   env.waiting = false
   env.saved_input = nil
+  env.mode_connection = env.engine.context.option_update_notifier:connect(
+    function(ctx, name)
+      if name == "prediction" and not syncing_prediction then
+        sync_prediction(ctx:get_option("prediction"))
+      end
+      local entering_english = name == "ascii_mode" and ctx:get_option("ascii_mode")
+      local disabling_prediction = name == "prediction" and not ctx:get_option("prediction")
+      if not entering_english and not disabling_prediction then return end
+
+      if dismiss_prediction_menu(ctx) and entering_english and not ctx:get_option("ascii_mode") then
+        -- Clearing a temporary inline-ASCII composition can reset its mode.
+        ctx:set_option("ascii_mode", true)
+      end
+    end)
+
+  local ctx = env.engine.context
+  prediction_contexts[env] = ctx
+  if shared_prediction == nil then
+    shared_prediction = ctx:get_option("prediction")
+  else
+    ctx:set_option("prediction", shared_prediction)
+  end
+end
+
+function M.fini(env)
+  prediction_contexts[env] = nil
+  if env.mode_connection then
+    env.mode_connection:disconnect()
+    env.mode_connection = nil
+  end
+  if next(prediction_contexts) == nil then
+    shared_prediction = nil
+  end
 end
 
 local function exact_candidate_count(ctx)
@@ -30,7 +89,7 @@ end
 -- Explicitly commit the highlighted candidate text, not the raw preedit.
 -- context:commit() follows Rime's composition commit path and can commit code
 -- instead of Chinese text when a custom waiting state is used.
-local function commit_selected_candidate(env)
+local function commit_selected_candidate(env, allow_prediction)
   local ctx = env.engine.context
   local cand = ctx:get_selected_candidate()
   if not cand then
@@ -47,6 +106,13 @@ local function commit_selected_candidate(env)
     return false
   end
   env.engine:commit_text(cand.text)
+  -- Direct commits are recorded as "raw" by Rime. Preserve the candidate
+  -- type so next-word prediction can use this Chinese commit on ctx:clear().
+  if ctx:get_option("prediction") then
+    -- A punctuation key will be processed next. Mark the boundary before
+    -- clearing so a fresh prediction menu cannot consume that same key.
+    ctx.commit_history:back().type = allow_prediction == false and "punct" or cand.type
+  end
   ctx:clear()
   env.waiting = false
   env.saved_input = nil
@@ -57,6 +123,12 @@ function M.func(key, env)
   if key:release() then return 2 end
 
   local ctx = env.engine.context
+  -- Clear on Shift-down, before ascii_composer handles Shift-up. This avoids
+  -- its inline-ASCII reset and Right Shift's commit_text selection behavior.
+  if not key:ctrl() and not key:alt() and not key:super() and
+      (key.keycode == 0xffe1 or key.keycode == 0xffe2) then
+    dismiss_prediction_menu(ctx)
+  end
   if ctx:get_option("ascii_mode") or not ctx:is_composing() then
     env.waiting = false
     env.saved_input = nil
@@ -90,7 +162,13 @@ function M.func(key, env)
   -- punctuation handler process the same key after the menu is cleared.
   -- This applies whether or not the first Space was pressed.
   if not modified and (ch == 0x2e or ch == 0x2c) then
-    if commit_selected_candidate(env) then
+    local cand = ctx:get_selected_candidate()
+    if code == "" and cand and cand.type == "prediction" then
+      ctx.commit_history:back().type = "punct"
+      ctx:clear()
+      return 2
+    end
+    if commit_selected_candidate(env, false) then
       return 2  -- kNoop: continue to punctuator, with no candidate menu
     end
   end

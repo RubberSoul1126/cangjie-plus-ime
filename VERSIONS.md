@@ -7,9 +7,9 @@ Windows 與 Android 共用一個 Git 儲存庫，以平台標籤和發佈目錄�
 
 | 平台 | 版本與狀態 | Git 標籤 | 來源與還原位置 |
 | --- | --- | --- | --- |
-| Windows | v1.04.1，使用者確認穩定 | `windows/v1.04.1`，既有 `v1.04.1` 也保留 | 提交 `a02ccdc` 的根目錄設定、字庫、`lua/`、`sounds/` |
+| Windows | v1.05，使用者確認跨視窗同步可用，完整備份版 | `windows/v1.05` | 根目錄 Windows 來源及 `releases/v1.05-windows-full/Rime/`、完整 ZIP |
+| Windows | v1.04.1，先前穩定基準 | `windows/v1.04.1`，既有 `v1.04.1` 也保留 | 提交 `a02ccdc` 的根目錄設定、字庫、`lua/`、`sounds/` |
 | Android | v1.04.1 Import1，使用者確認匯入成功並可使用 | `android/v1.04.1-import1` | `releases/v1.04.1-android-import1/package/` 及對應 Import1 ZIP |
-| Windows | v1.04.2，繁中聯想測試中 | 尚待實測與提交 | 根目錄目前的未提交修改及 `releases/v1.04.2-test/` |
 
 Android 方案內容的版本識別仍是 `1.04.1-android-test1`。
 成功使用的 Import1 ZIP 及其內部檔案保留原樣，平台標籤記錄其實測狀態。
@@ -37,3 +37,13 @@ Android 以原生 speller 處理錯碼清除，提示音採靜音。
 
 Android 發佈內容獨立保存在平台目錄中，後續 Windows 根目錄改動會在重新封裝 Android 時另外套用。
 Windows 的錯碼聲音 DLL 與小狼毫外觀設定各由 Windows 版本管理。
+
+## Windows v1.05 完整備份
+
+完整封裝為 `releases/Traditional_Cangjie3_13K_Windows_v1.05_Full.zip`。
+其中 `Rime/` 包含主字庫、方案設定、所有使用中的 Lua、聲音、繁中聯想詞庫，
+以及從目前小狼毫資料目錄取得的標點、拼音反查、筆畫與 OpenCC 基礎資料。
+`Source/` 保存提示音 C 原始碼及整合驗證程式，`third_party/` 保存外部來源與授權紀錄。
+此版的預設聯想關閉，跨視窗同步使用者選擇，F4 每頁九項、倉頡候選每頁五字。
+已從空的獨立使用者資料目錄執行部署與整合驗證。
+在已安裝小狼毫與所需 Rime 元件的電腦，可將 `Rime/` 的內容複製到使用者資料目錄後重新部署。
