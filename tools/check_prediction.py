@@ -67,6 +67,8 @@ def main():
     parser.add_argument("--shared-data-dir", type=Path)
     parser.add_argument("--initial-state", choices=("on", "off"), default="off")
     parser.add_argument("--all-predictions", action="store_true")
+    parser.add_argument("--root-preview", action="store_true")
+    parser.add_argument("--candidate-roots", action="store_true")
     parser.add_argument("--verify-saved-state", choices=("on", "off"))
     parser.add_argument("--save-state", choices=("on", "off"))
     parser.add_argument("--save-via-api", choices=("on", "off"))
@@ -91,6 +93,7 @@ def main():
         "RimeGetOption": (C.c_int, [session_type, C.c_char_p]),
         "RimeProcessKey": (C.c_int, [session_type, C.c_int, C.c_int]),
         "RimeSelectCandidate": (C.c_int, [session_type, C.c_size_t]),
+        "RimeClearComposition": (None, [session_type]),
         "RimeGetContext": (C.c_int, [session_type, C.POINTER(Context)]),
         "RimeFreeContext": (C.c_int, [C.POINTER(Context)]),
         "RimeGetCommit": (C.c_int, [session_type, C.POINTER(Commit)]),
@@ -136,13 +139,17 @@ def main():
                     "last_page": bool(context.menu.is_last_page),
                     "candidates": [text(context.menu.candidates[i].text)
                                    for i in range(context.menu.num_candidates)],
+                    "comments": [text(context.menu.candidates[i].comment)
+                                 for i in range(context.menu.num_candidates)],
+                    "commit_preview": text(context.commit_text_preview),
+                    "select_keys": text(context.menu.select_keys),
                 }
             finally:
                 rime.RimeFreeContext(C.byref(context))
 
-        def key(sid, code):
-            accepted = bool(rime.RimeProcessKey(sid, code, 0))
-            rime.RimeProcessKey(sid, code, 1 << 30)
+        def key(sid, code, modifiers=0):
+            accepted = bool(rime.RimeProcessKey(sid, code, modifiers))
+            rime.RimeProcessKey(sid, code, modifiers | (1 << 30))
             commit = sized(Commit)
             output = ""
             if rime.RimeGetCommit(sid, C.byref(commit)):
@@ -160,6 +167,217 @@ def main():
         def check(label, condition, details):
             assert condition, (label, details)
             print("PASS", label, details, flush=True)
+
+        def check_candidate_roots():
+            for prediction in (False, True):
+                for code, expected, roots in (
+                    ("hqi", "我", "竹手戈"),
+                    ("yrzbn", "贏", "卜口月月弓"),
+                    ("yr*bn", "贏", "卜口月月弓"),
+                ):
+                    for method in (32, 0xff0d, ord("1"), "api"):
+                        sid = session(prediction)
+                        type_code(sid, code)
+                        if method == "api":
+                            assert rime.RimeSelectCandidate(sid, 0)
+                            commit = sized(Commit)
+                            assert rime.RimeGetCommit(sid, C.byref(commit))
+                            output = text(commit.text)
+                            rime.RimeFreeCommit(C.byref(commit))
+                        else:
+                            _, output = key(sid, method)
+                        check("Root hint follows exact Chinese commit", output == expected, output)
+                        state = snapshot(sid)
+                        if prediction:
+                            check("Predictions have clean comments and normal page size",
+                                  all(not c for c in state["comments"]) and state["page_size"] == 5, state)
+                            check("Prediction labels remain numeric", state["select_keys"] != " ", state)
+                        else:
+                            check("Single-line hint has complete roots and blank candidate text",
+                                  state["candidates"] == [""] and state["comments"] == [expected + "〔" + roots + "〕"] and
+                                  not state["preedit"] and not state["commit_preview"], state)
+                            check("Single-line hint supplies a blank label", state["select_keys"] == " ", state)
+                        type_code(sid, "su")
+                        check("Next code starts normal Cangjie composition",
+                              snapshot(sid)["candidates"][0] == "己", snapshot(sid))
+                        check("Next code restores numeric labels", snapshot(sid)["select_keys"] != " ", snapshot(sid))
+
+            sid = session(False)
+            type_code(sid, "hqi")
+            key(sid, 0xff54)
+            check("Completion commits the selected glyph", key(sid, 0xff0d)[1] == "犥", snapshot(sid))
+            check("Completion retains the full code", snapshot(sid)["comments"] == ["犥〔竹手戈心火〕"], snapshot(sid))
+            sid = session(True)
+            type_code(sid, "hqi")
+            key(sid, 32)
+            _, output = key(sid, 49)
+            check("Prediction selection commits the correct glyph",
+                  output == "們", output)
+
+            def idle_hint():
+                sid = session(False)
+                type_code(sid, "hqi")
+                key(sid, 32)
+                return sid
+
+            for next_key, accepted, output in ((32, False, ""), (0xff0d, False, ""),
+                                               (0xff08, False, ""), (0xff51, False, ""),
+                                               (0xff1b, True, ""), (ord("."), True, "。")):
+                sid = idle_hint()
+                handled, committed = key(sid, next_key)
+                state = snapshot(sid)
+                check("Idle hint handles next key " + str(next_key),
+                      handled == accepted and committed == output and not state["candidates"] and
+                      state["select_keys"] != " ", (handled, committed, state))
+
+            sid = idle_hint()
+            rime.RimeClearComposition(sid)
+            check("External reset clears the hint and blank label",
+                  not snapshot(sid)["candidates"] and snapshot(sid)["select_keys"] != " ", snapshot(sid))
+            sid = idle_hint()
+            rime.RimeSetOption(sid, b"ascii_mode", 1)
+            check("English mode clears the hint and blank label",
+                  not snapshot(sid)["candidates"] and snapshot(sid)["select_keys"] != " ", snapshot(sid))
+            window_a = idle_hint()
+            window_b = session(False)
+            type_code(window_b, "su")
+            check("Another window keeps its normal labels",
+                  snapshot(window_b)["select_keys"] != " " and snapshot(window_b)["candidates"][0] == "己",
+                  snapshot(window_b))
+            check("First window retains its unnumbered hint", snapshot(window_a)["select_keys"] == " ", snapshot(window_a))
+            check("Numeric selection still chooses the second candidate", key(window_b, ord("2"))[1] == "已", snapshot(window_b))
+            assert rime.RimeSelectCandidate(window_a, 0)
+            commit = sized(Commit)
+            has_commit = rime.RimeGetCommit(window_a, C.byref(commit))
+            if has_commit:
+                output = text(commit.text)
+                rime.RimeFreeCommit(C.byref(commit))
+            else:
+                output = ""
+            check("Selecting the display-only row cannot output roots or old text",
+                  not output and not snapshot(window_a)["candidates"], snapshot(window_a))
+            sid = idle_hint()
+            toggle_prediction_from_menu(sid)
+            check("F4 opened from the hint enables prediction", bool(rime.RimeGetOption(sid, b"prediction")), snapshot(sid))
+            type_code(sid, "hqi")
+            key(sid, 32)
+            state = snapshot(sid)
+            check("Prediction works with numeric labels after closing the hint's F4 menu",
+                  "們" in state["candidates"] and state["select_keys"] != " ", state)
+            sid = session(False)
+            type_code(sid, "su")
+            key(sid, 32)
+            accepted, output = key(sid, ord("h"))
+            check("Typing after homograph Space commits the previous glyph", output == "己", (accepted, output, snapshot(sid)))
+            type_code(sid, "qi")
+            check("The same key begins the next code after automatic confirmation",
+                  snapshot(sid)["candidates"][0] == "我" and snapshot(sid)["select_keys"] != " ", snapshot(sid))
+            check("Next character confirms normally after automatic confirmation", key(sid, 32)[1] == "我", snapshot(sid))
+            fresh = session(False)
+            expected = key(fresh, ord("1"))
+            hinted = idle_hint()
+            result = key(hinted, ord("1"))
+            check("A digit after the hint behaves like a fresh input context", result == expected, (result, expected))
+
+        def check_root_preview():
+            sid = session(False)
+            type_code(sid, "hqi")
+            state = snapshot(sid)
+            check("Prefix completion is available", state["candidates"][1] == "犥", state)
+            key(sid, 0xff54)
+            state = snapshot(sid)
+            check("Highlight updates the full completion roots",
+                  state["preedit"] == "hqi 犥〔竹手戈心火〕", state)
+            _, output = key(sid, 0xff0d)
+            check("Completion commit remembers the entire code",
+                  output == "犥" and snapshot(sid)["preedit"] == "犥〔竹手戈心火〕", snapshot(sid))
+
+            for prediction in (False, True):
+                for code, expected, roots in (
+                    ("hqi", "我", "竹手戈"),
+                    ("yzn", "贏", "卜口月月弓"),
+                    ("yr*bn", "贏", "卜口月月弓"),
+                ):
+                    sid = session(prediction)
+                    type_code(sid, code)
+                    state = snapshot(sid)
+                    check("Root preview candidate comments are empty " + code,
+                          all(not comment.strip() for comment in state["comments"]), state)
+                    index = state["candidates"].index(expected)
+                    # Highlight with navigation before the same API used by touch selection.
+                    for _ in range(index):
+                        key(sid, 0xff54)
+                    state = snapshot(sid)
+                    label = expected + "〔" + roots + "〕"
+                    check("Highlighted candidate has full roots " + code,
+                          label in state["preedit"], state)
+                    assert rime.RimeSelectCandidate(sid, index)
+                    commit = sized(Commit)
+                    assert rime.RimeGetCommit(sid, C.byref(commit))
+                    output = text(commit.text)
+                    rime.RimeFreeCommit(C.byref(commit))
+                    state = snapshot(sid)
+                    check("Touch commit is exactly the selected character " + code,
+                          output == expected, output)
+                    check("Full roots remain after commit " + code,
+                          state["preedit"] == label, state)
+                    if prediction and expected == "我":
+                        check("Root echo coexists with predictions",
+                              state["candidates"][:2] == ["們", "國"], state)
+                    if not prediction:
+                        check("Root echo has no selectable candidate",
+                              not state["candidates"] and not state["commit_preview"], state)
+                    type_code(sid, "su")
+                    state = snapshot(sid)
+                    check("Next code replaces the committed roots " + code,
+                          label not in state["preedit"] and state["candidates"][0] == "己", state)
+
+            for method in (32, 0xff0d, ord("1")):
+                sid = session(False)
+                type_code(sid, "hqi")
+                _, output = key(sid, method)
+                state = snapshot(sid)
+                check("Keyboard commit leaves roots " + str(method),
+                      output == "我" and state["preedit"] == "我〔竹手戈〕", state)
+                accepted, output = key(sid, 0xff0d)
+                check("Enter after root echo passes through",
+                      not accepted and not output and snapshot(sid)["preedit"] == "", snapshot(sid))
+
+            sid = session(False)
+            type_code(sid, "hqi")
+            key(sid, 32)
+            accepted, output = key(sid, 0xff08)
+            check("Backspace after root echo passes through",
+                  not accepted and not output and snapshot(sid)["preedit"] == "", snapshot(sid))
+
+            sid = session(False)
+            type_code(sid, "hqi")
+            key(sid, 32)
+            rime.RimeClearComposition(sid)
+            check("External reset dismisses root echo", snapshot(sid)["preedit"] == "", snapshot(sid))
+
+            for next_key, accepted, output in ((32, False, ""), (0xff51, False, ""),
+                                               (0xff1b, True, ""), (ord("."), True, "。")):
+                sid = session(False)
+                type_code(sid, "hqi")
+                key(sid, 32)
+                handled, committed = key(sid, next_key)
+                check("Idle hint handles next key " + str(next_key),
+                      handled == accepted and committed == output and snapshot(sid)["preedit"] == "",
+                      (handled, committed, snapshot(sid)))
+
+            sid = session(False)
+            type_code(sid, "hqi")
+            key(sid, 32)
+            rime.RimeSetOption(sid, b"ascii_mode", 1)
+            check("API English mode clears the idle hint", snapshot(sid)["preedit"] == "", snapshot(sid))
+
+            sid = session(False)
+            type_code(sid, "hqi")
+            key(sid, 32)
+            type_code(sid, "zzzz")
+            check("Invalid input cannot restore old roots",
+                  "我〔竹手戈〕" not in snapshot(sid)["preedit"], snapshot(sid))
 
         def toggle_prediction_from_menu(sid):
             key(sid, 0xFFC1)  # F4
@@ -288,7 +506,7 @@ def main():
         sid = session(False)
         type_code(sid, "hqi")
         _, committed = key(sid, 0xFF0D)
-        check("Prediction disabled", committed == "我" and not snapshot(sid)["candidates"], snapshot(sid))
+        check("Prediction disabled", committed == "我" and not any(snapshot(sid)["candidates"]), snapshot(sid))
         accepted, committed = key(sid, 0xFF0D)
         check("Idle Enter passes through", not accepted and not committed, (accepted, committed))
 
@@ -412,6 +630,10 @@ def main():
         check("Synchronization survives schema reinitialization",
               bool(rime.RimeGetOption(window_b, b"prediction")), snapshot(window_b))
         toggle_prediction_from_menu(window_a)
+        if args.root_preview:
+            check_root_preview()
+        if args.candidate_roots:
+            check_candidate_roots()
     finally:
         for sid in sessions:
             rime.RimeDestroySession(sid)

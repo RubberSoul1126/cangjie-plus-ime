@@ -1,0 +1,46 @@
+{
+  "rime": [
+      [
+        {"type":"AlphabetKey","main":"Q","alt":"q","displayText":"手"},
+        {"type":"AlphabetKey","main":"W","alt":"w","displayText":"田"},
+        {"type":"AlphabetKey","main":"E","alt":"e","displayText":"水"},
+        {"type":"AlphabetKey","main":"R","alt":"r","displayText":"口"},
+        {"type":"AlphabetKey","main":"T","alt":"t","displayText":"廿"},
+        {"type":"AlphabetKey","main":"Y","alt":"y","displayText":"卜"},
+        {"type":"AlphabetKey","main":"U","alt":"u","displayText":"山"},
+        {"type":"AlphabetKey","main":"I","alt":"i","displayText":"戈"},
+        {"type":"AlphabetKey","main":"O","alt":"o","displayText":"人"},
+        {"type":"AlphabetKey","main":"P","alt":"p","displayText":"心"}
+      ],
+      [
+        {"type":"AlphabetKey","main":"A","alt":"a","displayText":"日"},
+        {"type":"AlphabetKey","main":"S","alt":"s","displayText":"尸"},
+        {"type":"AlphabetKey","main":"D","alt":"d","displayText":"木"},
+        {"type":"AlphabetKey","main":"F","alt":"f","displayText":"火"},
+        {"type":"AlphabetKey","main":"G","alt":"g","displayText":"土"},
+        {"type":"AlphabetKey","main":"H","alt":"h","displayText":"竹"},
+        {"type":"AlphabetKey","main":"J","alt":"j","displayText":"十"},
+        {"type":"AlphabetKey","main":"K","alt":"k","displayText":"大"},
+        {"type":"AlphabetKey","main":"L","alt":"l","displayText":"中"}
+      ],
+      [
+        {"type":"CapsKey","weight":0.15},
+        {"type":"AlphabetKey","main":"Z","alt":"z","displayText":"重"},
+        {"type":"AlphabetKey","main":"X","alt":"x","displayText":"難"},
+        {"type":"AlphabetKey","main":"C","alt":"c","displayText":"金"},
+        {"type":"AlphabetKey","main":"V","alt":"v","displayText":"女"},
+        {"type":"AlphabetKey","main":"B","alt":"b","displayText":"月"},
+        {"type":"AlphabetKey","main":"N","alt":"n","displayText":"弓"},
+        {"type":"AlphabetKey","main":"M","alt":"m","displayText":"一"},
+        {"type":"BackspaceKey","weight":0.15}
+      ],
+      [
+        {"type":"LayoutSwitchKey","label":"?123","subLabel":"","weight":0.15},
+        {"type":"CommaKey","weight":0.1},
+        {"type":"LanguageKey","weight":0.1},
+        {"type":"SpaceKey","weight":0},
+        {"type":"SymbolKey","label":".","weight":0.1},
+        {"type":"ReturnKey","weight":0.15}
+      ]
+    ]
+}

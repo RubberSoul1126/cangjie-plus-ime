@@ -1,4 +1,15 @@
-# Preserve release snapshot bytes so SHA256SUMS.txt remains valid after checkout.
+# Preserve tested runtime and upstream data bytes after checkout.
+shared/** -text
+windows/rime/** -text
+android/rime/** -text
+android/fcitx/** -text
+android/metadata.json -text
+docs/android-install.txt -text
+third_party/** -text
+# Preserve archived release snapshots while their cleanup is pending.
 releases/v1.05-windows-full/** -text
 releases/v1.5.1-windows-full/** -text
 releases/v1.5.1-android-import/** -text
+*.zip binary
+*.dll binary
+*.wav binary

@@ -1,0 +1,60 @@
+# 版本與平台對照
+
+## 目前來源
+
+| 平台 | 版本 | 來源 | 狀態 |
+| --- | --- | --- | --- |
+| Windows | v1.05.2 Test7 | `windows/rime/` 與 `shared/` | 原候選窗一行字根、中英模式浮動通知調整，待實機試用 |
+| Android | v1.06 | `android/rime/`、`android/fcitx/` 與 `shared/` | 使用者確認發佈正式版，含字根鍵盤與中英文輸入法清單 |
+
+兩平台共用已定稿的 13K 字庫、萬用碼索引與排序，以及繁中聯想資料。
+平台 Lua 分別處理各自的候選顯示、開關保存及按鍵行為。
+
+Windows 保留一般候選旁的中文輸入字根提示與錯碼聲音。
+Windows Test7 在上字後利用原候選窗顯示一行完整字根，例如 我〔竹手戈〕。
+這一行的選字標籤暫設空白，開始下一次輸入時恢復正常標籤。
+倉頡方案的編號格式改為 %s，一般候選顯示 1、2、3 等數字，數字鍵可正常選字。
+字型、字級及位置由小狼毫原候選窗處理。
+有聯想候選時，顯示原聯想候選列。單行字根提示出現在沒有聯想候選時。
+2026-11-16 使用者決定結束獨立字根小窗開發，Test6 回到原候選窗方案。
+Test7 將倉頡方案的浮動通知限定為方案、全半形、簡繁、字集、標點與聯想開關。
+中英狀態由系統列顯示，按 Shift 時游標旁的中／A 浮動通知一併停用。
+使用者已回報 Test7 的 Google Docs 中英圖示問題恢復正常，Windows 正式版本待後續確認。
+Android v1.06 將目前候選的完整字根移到即時組字區，確認單字後回顯該字的字根。
+字根鍵盤取自使用者 2026-11-16 的手機匯出，輸入法清單預設為 `rime`，並啟用英文 `keyboard-us`。
+字級與鍵盤高度由手機現有設定提供，正式包集中提供方案、字根鍵盤與輸入法清單。
+兩平台一般候選每頁五字，聯想顯示全部可用結果。
+
+## 編號格式
+
+後續採用 `v1.05.1`、`v1.05.2` 格式。
+2026-11-16 將原先標示 `1.5.1` 的版本整理為 `1.05.1`，
+Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
+2026-11-16 使用者確認將 Android 正式版升為 v1.06 並提交，平台還原標籤採 `android/v1.06`。
+Windows 測試與其餘目錄整理仍有待提交的工作目錄變更。
+
+## 封裝位置
+
+執行 `tools/package_release.py` 後，當前封裝寫入 `dist/`。
+
+- `Traditional_Cangjie3_13K_Windows_v1.05.2_Test7_Full.zip`
+- `Traditional_Cangjie3_13K_Windows_v1.05.2_Test7_Update.zip`
+- `Traditional_Cangjie3_13K_Android_v1.06_Import.zip`
+
+`dist/Traditional_Cangjie3_13K_Android_v1.05.1_Import.zip` 保存前一個成功使用版本的版號修正包，供手機還原。
+`dist/Traditional_Cangjie3_13K_Windows_v1.05.1_Full.zip` 保存 Windows 前一個成功使用版本，供完整還原。
+產物目錄由 Git 排除，正式發佈時以 GitHub Releases 或另存備份保存 ZIP。
+每個封裝包含 SHA256SUMS.txt。
+
+## 已提交的還原點
+
+| 平台 | 既有標籤 | 提交 | 標籤當時的來源路徑 |
+| --- | --- | --- | --- |
+| Android | `android/v1.06` | 本次 Android 正式版提交 | `android/` 與 `shared/` |
+| Windows | `windows/v1.5.1` | `6f364ce` | 根目錄及 `releases/v1.5.1-windows-full/` |
+| Android | `android/v1.5.1` | `25d4441` | `releases/v1.5.1-android-import/package/` |
+| Windows | `windows/v1.05` | `8b35769` | `releases/v1.05-windows-full/` |
+| Android | `android/v1.04.1-import1` | `2390799` | `releases/v1.04.1-android-import1/package/` |
+
+舊版來源快照與完整包已存在這些提交中。
+詳細歷史、手機環境與聯想相容模式的查核過程見 HISTORY.md。

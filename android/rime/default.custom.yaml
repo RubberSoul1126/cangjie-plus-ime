@@ -1,0 +1,7 @@
+# Show all scheme options together, with five ordinary Cangjie candidates.
+patch:
+  schema_list:
+    - {schema: cangjie}
+  "menu/page_size": 9
+  "switcher/save_options/+":
+    - prediction

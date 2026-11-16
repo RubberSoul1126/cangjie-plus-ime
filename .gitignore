@@ -1,5 +1,6 @@
 # Rime-generated build products
 /build/
+/dist/
 
 # Machine-specific state and user databases
 /installation.yaml
@@ -11,6 +12,8 @@
 *.zip
 *.7z
 *.log
+__pycache__/
+*.pyc
 
 # OS/editor noise
 Thumbs.db
