@@ -1,5 +1,0 @@
-# Select the Android test schema and keep five candidates per Rime page.
-patch:
-  schema_list:
-    - {schema: cangjie}
-  "menu/page_size": 5

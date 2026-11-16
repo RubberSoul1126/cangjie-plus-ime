@@ -5,11 +5,10 @@ android/rime/** -text
 android/fcitx/** -text
 android/metadata.json -text
 docs/android-install.txt -text
+docs/windows-install.txt -text
+tools/check_prediction.py -text
+tools/cj_error_sound.c -text
 third_party/** -text
-# Preserve archived release snapshots while their cleanup is pending.
-releases/v1.05-windows-full/** -text
-releases/v1.5.1-windows-full/** -text
-releases/v1.5.1-android-import/** -text
 *.zip binary
 *.dll binary
 *.wav binary
