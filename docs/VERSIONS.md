@@ -6,9 +6,16 @@
 | --- | --- | --- | --- |
 | Windows | v1.06.1 | `windows/rime/` 與 `shared/` | 使用者實測成功，左右 Shift 確認反白字後切英文；還原標籤為 `windows/v1.06.1` |
 | Android | v1.06 | `android/rime/`、`android/fcitx/` 與 `shared/` | 使用者確認發佈正式版，含字根鍵盤與中英文輸入法清單 |
+| Linux | v1.06 | `linux/` | 使用者實測正常，由 Fcitx5 統一管理中英切換，Rime 內部 Shift／Caps Lock 維持 `noop`；還原標籤為 `linux/v1.06` |
 
-兩平台共用已定稿的 13K 字庫、萬用碼索引與排序，以及繁中聯想資料。
-平台 Lua 分別處理各自的候選顯示、開關保存及按鍵行為。
+三平台共用已定稿的 13K 字庫、萬用碼索引與排序；Windows 與 Android 另含繁中聯想資料。
+平台 Lua 分別處理各自的候選顯示、錯碼提示、開關保存及按鍵行為。
+
+2026-11-24 將 Linux v1.06（Fcitx5 + Rime）正式納入 `linux/` 並標記 `linux/v1.06`。
+Linux 版保留 13K 字庫、萬用碼、字根提示及透過背景 `paplay` 播放的錯碼警示聲，暫不啟用聯想模組。
+因 Linux 上由 Fcitx5 統一管理中英文輸入法切換，Rime 內部 `Shift_L`、`Shift_R` 與 `Caps_Lock` 均維持 `noop`，
+可避免快打時偶發切入 Rime 英文（羅馬拼音 `A`）模式；使用者實測確認組字可直接正常出字、沒有 Windows 的問題，
+因此 Linux 與 Android 相同，不套用 Windows v1.06.1 的 `commit_text` 修改。
 
 2026-11-24 Windows v1.06.1 僅在倉頡方案內將左右 Shift 設為 `commit_text`，
 確認目前反白候選後切換英文。保留其餘切換鍵行為及 Windows 系統熱鍵設定。
@@ -39,24 +46,27 @@ Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
 2026-11-16 使用者確認將 Android 正式版升為 v1.06 並提交，平台還原標籤採 `android/v1.06`。
 2026-11-16 使用者確認將 Windows 正式版升為 v1.06，既有目錄整理隨此版提交，平台還原標籤採 `windows/v1.06`。
 2026-11-24 Windows Shift 修正正式版為 v1.06.1，平台還原標籤採 `windows/v1.06.1`。
+2026-11-24 Linux Fcitx5 基準版納入版本控管為 v1.06，平台還原標籤採 `linux/v1.06`。
 
 ## 封裝位置
 
-執行 `tools/package_release.py` 後，當前封裝寫入 `dist/`。
+執行 `tools/package_release.py` 後，Windows 與 Android 當前封裝寫入 `dist/`；Linux 封裝則直接收錄 `linux/` 內的 13 個檔案。
 
 - `Traditional_Cangjie3_13K_Windows_v1.06.1_Full.zip`
 - `Traditional_Cangjie3_13K_Android_v1.06_Import.zip`
+- `Traditional_Cangjie3_13K_Linux_v1.06.zip`
 
 `dist/Traditional_Cangjie3_13K_Android_v1.05.1_Import.zip` 保存前一個成功使用版本的版號修正包，供手機還原。
 `dist/Traditional_Cangjie3_13K_Windows_v1.05.1_Full.zip` 保存 Windows 前一個成功使用版本，供完整還原。
 產物目錄由 Git 排除，正式發佈時以 GitHub Releases 或另存備份保存 ZIP。
-每個封裝包含 SHA256SUMS.txt。
+Windows 與 Android 封裝包含 SHA256SUMS.txt。
 
 ## 已提交的還原點
 
 | 平台 | 既有標籤 | 提交 | 標籤當時的來源路徑 |
 | --- | --- | --- | --- |
-| Windows | `windows/v1.06.1` | 本次 Windows 正式版提交 | `windows/` 與 `shared/` |
+| Linux | `linux/v1.06` | `71464c6` | `linux/` |
+| Windows | `windows/v1.06.1` | `06db6fb` | `windows/` 與 `shared/` |
 | Windows | `windows/v1.06` | `0a98bf2` | `windows/` 與 `shared/` |
 | Android | `android/v1.06` | `39a800e` | `android/` 與 `shared/` |
 | Windows | `windows/v1.5.1` | `6f364ce` | 根目錄及 `releases/v1.5.1-windows-full/` |

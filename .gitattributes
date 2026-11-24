@@ -4,6 +4,7 @@ windows/rime/** -text
 android/rime/** -text
 android/fcitx/** -text
 android/metadata.json -text
+linux/** -text
 docs/android-install.txt -text
 docs/windows-install.txt -text
 tools/check_prediction.py -text
