@@ -6,15 +6,19 @@
 | --- | --- | --- | --- |
 | Windows | v1.06.1 | `windows/rime/` 與 `shared/` | 使用者實測成功，左右 Shift 確認反白字後切英文；還原標籤為 `windows/v1.06.1` |
 | Android | v1.06 | `android/rime/`、`android/fcitx/` 與 `shared/` | 使用者確認發佈正式版，含字根鍵盤與中英文輸入法清單 |
-| Linux | v1.06 | `linux/` | 使用者實測正常，由 Fcitx5 統一管理中英切換，Rime 內部 Shift／Caps Lock 維持 `noop`；還原標籤為 `linux/v1.06` |
+| Linux | v1.06.1 | `linux/` | 使用者實測成功，一鍵安裝包（含提交預覽、純字根頂端列、切出自動提交與 Shift `noop`）；還原標籤為 `linux/v1.06.1` |
 
 三平台共用已定稿的 13K 字庫、萬用碼索引與排序；Windows 與 Android 另含繁中聯想資料。
 平台 Lua 分別處理各自的候選顯示、錯碼提示、開關保存及按鍵行為。
 
-2026-11-24 將 Linux v1.06（Fcitx5 + Rime）正式納入 `linux/` 並標記 `linux/v1.06`。
-Linux 版保留 13K 字庫、萬用碼、字根提示及透過背景 `paplay` 播放的錯碼警示聲，暫不啟用聯想模組。
-因 Linux 上由 Fcitx5 統一管理中英文輸入法切換，Rime 內部 `Shift_L`、`Shift_R` 與 `Caps_Lock` 均維持 `noop`，
-可避免快打時偶發切入 Rime 英文（羅馬拼音 `A`）模式；使用者實測確認組字可直接正常出字、沒有 Windows 的問題，
+2026-11-24 Linux 正式版升級為 v1.06.1，改為一鍵簡化安裝結構（`linux/install.sh`、`linux/fcitx5/rime.conf`、`linux/rime/`）。
+搭配 Fcitx5-Rime 的 `PreeditMode="Commit preview"`、`InputState=All`、`PreeditCursorPositionAtBeginning=True` 與 `Commit when deactivate=True`，
+編輯器游標處直接預覽第一順位中文字；`cangjie.custom.yaml` 將 `translator/preedit_format` 精簡為純中文倉頡字根並移除重複的 `cj_input_roots`，
+使候選窗頂端僅顯示目前輸入字根，補全字根、萬用碼及上字後字根提示維持不變。
+Rime 內部 `Shift_L`、`Shift_R` 與 `Caps_Lock` 均維持 `noop`，由 Fcitx5 統一管理中英文切換。
+
+2026-11-24 先前已將 Linux v1.06 基準版納入 `linux/` 並標記 `linux/v1.06`。
+因 Linux 上由 Fcitx5 統一管理中英文輸入法切換，使用者實測確認組字可直接正常出字、沒有 Windows 的問題，
 因此 Linux 與 Android 相同，不套用 Windows v1.06.1 的 `commit_text` 修改。
 
 2026-11-24 Windows v1.06.1 僅在倉頡方案內將左右 Shift 設為 `commit_text`，
@@ -47,17 +51,19 @@ Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
 2026-11-16 使用者確認將 Windows 正式版升為 v1.06，既有目錄整理隨此版提交，平台還原標籤採 `windows/v1.06`。
 2026-11-24 Windows Shift 修正正式版為 v1.06.1，平台還原標籤採 `windows/v1.06.1`。
 2026-11-24 Linux Fcitx5 基準版納入版本控管為 v1.06，平台還原標籤採 `linux/v1.06`。
+2026-11-24 Linux Fcitx5 一鍵簡化安裝版（含提交預覽與純字根頂端列）定版為 v1.06.1，平台還原標籤採 `linux/v1.06.1`。
 
 ## 封裝位置
 
-執行 `tools/package_release.py` 後，Windows 與 Android 當前封裝寫入 `dist/`；Linux 封裝則直接收錄 `linux/` 內的 13 個檔案。
+執行 `tools/package_release.py` 後，Windows 與 Android 當前封裝寫入 `dist/`；Linux 封裝收錄 `linux/` 內的安裝腳本、`fcitx5/rime.conf`、`rime/` 與 `README.md`。
 
 - `Traditional_Cangjie3_13K_Windows_v1.06.1_Full.zip`
 - `Traditional_Cangjie3_13K_Android_v1.06_Import.zip`
-- `Traditional_Cangjie3_13K_Linux_v1.06.zip`
+- `Traditional_Cangjie3_13K_Linux_v1.06.1.zip`
 
 `dist/Traditional_Cangjie3_13K_Android_v1.05.1_Import.zip` 保存前一個成功使用版本的版號修正包，供手機還原。
 `dist/Traditional_Cangjie3_13K_Windows_v1.05.1_Full.zip` 保存 Windows 前一個成功使用版本，供完整還原。
+`dist/Traditional_Cangjie3_13K_Linux_v1.06.zip` 保存 Linux 前一個扁平版備份。
 產物目錄由 Git 排除，正式發佈時以 GitHub Releases 或另存備份保存 ZIP。
 Windows 與 Android 封裝包含 SHA256SUMS.txt。
 
@@ -65,6 +71,7 @@ Windows 與 Android 封裝包含 SHA256SUMS.txt。
 
 | 平台 | 既有標籤 | 提交 | 標籤當時的來源路徑 |
 | --- | --- | --- | --- |
+| Linux | `linux/v1.06.1` | 本次 Linux 正式版提交 | `linux/` |
 | Linux | `linux/v1.06` | `71464c6` | `linux/` |
 | Windows | `windows/v1.06.1` | `06db6fb` | `windows/` 與 `shared/` |
 | Windows | `windows/v1.06` | `0a98bf2` | `windows/` 與 `shared/` |

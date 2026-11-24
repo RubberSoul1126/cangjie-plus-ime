@@ -1,15 +1,19 @@
-# 倉頡三代 13K - Linux v1.06 測試版
-# 保留 Lua 萬用字、選字及字根提示
+# 倉頡三代 13K - Linux v1.06.1
+# 保留 Lua 萬用字、選字及上字後字根提示
+# 搭配 Fcitx5-Rime Commit preview：頂端組字列僅顯示純倉頡字根，避免與第一候選重複
 # 啟用 Linux 錯碼警示聲，暫不啟用關聯詞預測
 
 patch:
-  "schema/version": "1.06-Linux-test"
+  "schema/version": "1.06.1"
   "menu/page_size": 5
   "speller/auto_clear": auto
   "ascii_composer/good_old_caps_lock": true
   "ascii_composer/switch_key/Shift_L": noop
   "ascii_composer/switch_key/Shift_R": noop
   "ascii_composer/switch_key/Caps_Lock": noop
+
+  "translator/preedit_format":
+    - "xlit|abcdefghijklmnopqrstuvwxyz|日月金木水火土竹戈十大中一弓人心手口尸廿山女田難卜符|"
 
   "engine/processors":
     - lua_processor@*cj_committed_roots
@@ -23,9 +27,6 @@ patch:
     - selector
     - navigator
     - express_editor
-
-  "engine/filters/+":
-    - lua_filter@*cj_input_roots
 
   "recognizer/patterns/cj_star": '^[a-y]+[z*][a-y]*$'
 

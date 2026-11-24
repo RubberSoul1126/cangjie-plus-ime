@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | Windows | v1.06.1 | 正式版，左右 Shift 確認目前反白字後切換英文 |
 | Android | v1.06 | 正式版，含倉頡字根鍵盤與中英文輸入法清單 |
-| Linux | v1.06 | 正式版，由 Fcitx5 統一管理中英切換，Rime 內部 Shift 維持 `noop` |
+| Linux | v1.06.1 | 正式版，一鍵安裝包，含提交預覽、頂端純字根顯示與 Fcitx5 統一中英切換 |
 
 版本對照與 Git 還原標籤見 [版本紀錄](docs/VERSIONS.md)。
 安裝步驟見 [Windows 說明](docs/windows-install.txt)、[Android 說明](docs/android-install.txt) 及 [Linux 說明](linux/README.md)。
@@ -23,14 +23,14 @@
 | `android/rime/` | Android 設定、平台 Lua、字根回顯 |
 | `android/fcitx/config/` | 手機倉頡字根鍵盤與中英文輸入法清單 |
 | `android/metadata.json` | Android 匯入包的版本與套件標記 |
-| `linux/` | Linux Fcitx5 / Rime 獨立設定、字典、平台 Lua 與安裝說明 |
+| `linux/` | Linux Fcitx5 / Rime 一鍵安裝腳本、`fcitx5/rime.conf`、倉頡方案與說明 |
 | `tools/` | 打包、引擎驗證及聲音 DLL 原始碼 |
 | `third_party/` | 外部資料、對應來源與授權 |
 | `docs/` | 安裝、版本及歷史紀錄 |
 | `dist/` | 打包產出的 ZIP |
 
 `shared/` 與 Windows／Android 的 `rime/` 目錄由打包工具合併為可安裝的檔案結構。
-`linux/` 為獨立可安裝目錄（無 Windows DLL、暫不啟用聯想詞），解壓或複製後直接置於 `~/.local/share/fcitx5/rime/`。
+`linux/` 為獨立一鍵安裝包來源（含 `install.sh`、`fcitx5/rime.conf` 與 `rime/`，無 Windows DLL、暫不啟用聯想詞）。
 共用資料中的 `predict-zht.db` 在 Android 包內採用 `predict.db` 名稱。
 Android 包內的 `external/config/` 提供倉頡字根鍵盤，輸入法清單預設使用 `rime` 並啟用 `keyboard-us`。
 Windows 完整包另包含 `third_party/weasel-data/data/` 的部署相依資料。
