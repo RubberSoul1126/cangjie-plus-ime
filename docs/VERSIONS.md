@@ -4,11 +4,17 @@
 
 | 平台 | 版本 | 來源 | 狀態 |
 | --- | --- | --- | --- |
-| Windows | v1.06 | `windows/rime/` 與 `shared/` | 使用者確認發佈正式版，原候選窗一行字根與中英模式通知調整 |
+| Windows | v1.06.1 | `windows/rime/` 與 `shared/` | 使用者實測成功，左右 Shift 確認反白字後切英文；還原標籤為 `windows/v1.06.1` |
 | Android | v1.06 | `android/rime/`、`android/fcitx/` 與 `shared/` | 使用者確認發佈正式版，含字根鍵盤與中英文輸入法清單 |
 
 兩平台共用已定稿的 13K 字庫、萬用碼索引與排序，以及繁中聯想資料。
 平台 Lua 分別處理各自的候選顯示、開關保存及按鍵行為。
+
+2026-11-24 Windows v1.06.1 僅在倉頡方案內將左右 Shift 設為 `commit_text`，
+確認目前反白候選後切換英文。保留其餘切換鍵行為及 Windows 系統熱鍵設定。
+以獨立 Rime 引擎驗證尚未按空白鍵、重碼等待、第二候選、萬用碼、ZX 符號、
+聯想／字根提示清除、切回中文及 Shift+8，共通過 379 項檢查。
+使用者已回報 Test1 實測成功，確認以 v1.06.1 作為 Windows 正式版並提交。
 
 Windows 保留一般候選旁的中文輸入字根提示與錯碼聲音。
 Windows v1.06 在上字後利用原候選窗顯示一行完整字根，例如 我〔竹手戈〕。
@@ -32,12 +38,13 @@ Android v1.06 將目前候選的完整字根移到即時組字區，確認單字
 Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
 2026-11-16 使用者確認將 Android 正式版升為 v1.06 並提交，平台還原標籤採 `android/v1.06`。
 2026-11-16 使用者確認將 Windows 正式版升為 v1.06，既有目錄整理隨此版提交，平台還原標籤採 `windows/v1.06`。
+2026-11-24 Windows Shift 修正正式版為 v1.06.1，平台還原標籤採 `windows/v1.06.1`。
 
 ## 封裝位置
 
 執行 `tools/package_release.py` 後，當前封裝寫入 `dist/`。
 
-- `Traditional_Cangjie3_13K_Windows_v1.06_Full.zip`
+- `Traditional_Cangjie3_13K_Windows_v1.06.1_Full.zip`
 - `Traditional_Cangjie3_13K_Android_v1.06_Import.zip`
 
 `dist/Traditional_Cangjie3_13K_Android_v1.05.1_Import.zip` 保存前一個成功使用版本的版號修正包，供手機還原。
@@ -49,7 +56,8 @@ Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
 
 | 平台 | 既有標籤 | 提交 | 標籤當時的來源路徑 |
 | --- | --- | --- | --- |
-| Windows | `windows/v1.06` | 本次 Windows 正式版提交 | `windows/` 與 `shared/` |
+| Windows | `windows/v1.06.1` | 本次 Windows 正式版提交 | `windows/` 與 `shared/` |
+| Windows | `windows/v1.06` | `0a98bf2` | `windows/` 與 `shared/` |
 | Android | `android/v1.06` | `39a800e` | `android/` 與 `shared/` |
 | Windows | `windows/v1.5.1` | `6f364ce` | 根目錄及 `releases/v1.5.1-windows-full/` |
 | Android | `android/v1.5.1` | `25d4441` | `releases/v1.5.1-android-import/package/` |

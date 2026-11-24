@@ -7,7 +7,7 @@
 
 | 平台 | 版本 | 狀態 |
 | --- | --- | --- |
-| Windows | v1.06 | 正式版，原候選窗一行字根與中英模式通知調整 |
+| Windows | v1.06.1 | 正式版，左右 Shift 確認目前反白字後切換英文 |
 | Android | v1.06 | 正式版，含倉頡字根鍵盤與中英文輸入法清單 |
 
 版本對照與 Git 還原標籤見 [版本紀錄](docs/VERSIONS.md)。
@@ -56,7 +56,7 @@ python tools/check_prediction.py --user-dir C:\Temp\rime-test --install-dir "C:\
 ```
 
 上例用於 Android 字根提示方案的電腦端引擎驗證。
-Windows v1.06 使用 `--initial-state off --all-predictions --candidate-roots`。
+Windows v1.06.1 使用 `--initial-state off --all-predictions --candidate-roots --shift-commit`。
 
 ## 後續功能
 

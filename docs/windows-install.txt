@@ -1,7 +1,7 @@
-倉頡三繁體版 13K — Windows v1.06 正式版
-整理日期 2026-11-16
-方案版本 1.06，原候選窗單行字根與中英模式通知調整
-平台還原標籤 windows/v1.06
+倉頡三繁體版 13K — Windows v1.06.1 正式版
+整理日期 2026-11-24
+方案版本 1.06.1，左右 Shift 確認目前反白字後切換英文
+平台還原標籤 windows/v1.06.1
 既有還原標籤 windows/v1.5.1，對應原先標示的版號
 
 用途
@@ -14,7 +14,7 @@
 
 已安裝前版的電腦更新方式
 
-1. 解壓 Traditional_Cangjie3_13K_Windows_v1.06_Full.zip。
+1. 解壓 Traditional_Cangjie3_13K_Windows_v1.06.1_Full.zip。
 2. 在小狼毫安裝目錄執行 WeaselServer.exe /quit，退出算法服務。
 3. 將裡面的 Rime/ 內容複製到 %APPDATA%\Rime，合併目錄並覆寫同名檔案。
 4. 執行 WeaselServer.exe 啟動算法服務，再執行「重新部署」，等待完成。
@@ -49,13 +49,13 @@ Enter、Backspace、空白鍵與方向鍵交由原輸入流程處理，Escape �
 
 電腦端以獨立 Rime 資料目錄驗證基本輸入、完整碼、萬用碼、聯想選字、完整字根與空白標籤。
 檢查下一次輸入恢復編號、不同視窗的編號狀態、Escape／Enter／Backspace 與英文模式。
-使用者已確認將目前版本發佈為 Windows v1.06 正式版。
+Shift 修正已通過 379 項引擎檢查，使用者實測成功並確認發佈為 Windows v1.06.1 正式版。
 
 安裝／還原
 
 1. 在電腦安裝小狼毫，完成輸入法註冊。
    官方發佈 https://github.com/rime/weasel/releases
-2. 解壓 Traditional_Cangjie3_13K_Windows_v1.06_Full.zip。
+2. 解壓 Traditional_Cangjie3_13K_Windows_v1.06.1_Full.zip。
 3. 按 Win+R，輸入 %APPDATA%\Rime，按 Enter。
 4. 把本包 Rime/ 裡的全部內容複製到使用者資料目錄，合併資料夾並覆寫同名檔案。
    最後應直接看見 %APPDATA%\Rime\cangjie.schema.yaml，
@@ -106,7 +106,7 @@ SHA256SUMS.txt
   例如「我」依序有「們、國、軍、方、等、倆、行我素、輩、人」九筆。
   每頁五個，其他候選可翻頁查看。
 - 從 F4 選擇開啟／關閉聯想，選擇會保存並在各倉頡三視窗同步。
-- 左右 Shift 切換英文時，清除聯想候選。
+- 左右 Shift 在組字時先確認目前反白字，再切換英文；僅有聯想候選或字根提示時將其收起。
 - 一般倉頡維持單字輸入，自動造詞與使用者詞庫學習維持關閉。
 
 簡單驗收
@@ -116,8 +116,13 @@ SHA256SUMS.txt
 3. F4 開啟聯想，輸入「我」後選「們」，形成「我們」。
 4. A 視窗關閉聯想，再到 B 視窗輸入，確認同步。
 5. 有聯想候選時按 Shift，確認切到英文並清除候選。
+6. su 尚未按空白鍵、或按過一次空白鍵等待選字時，按左右 Shift，確認輸出反白字並切英文。
 
 版本紀錄
+
+v1.06.1 在倉頡方案內將左右 Shift 統一為 commit_text，確認目前反白的中文字後切換英文。
+Windows 的 Ctrl＋空白鍵及其他輸入法設定維持原樣。使用者已確認 Test1 實測成功。
+正式前版保存於 dist/Traditional_Cangjie3_13K_Windows_v1.06_Full.zip，Git 還原標籤為 windows/v1.06。
 
 v1.06 承接使用者已試用的 v1.05.2 Test7，採用原候選窗顯示一行字根。正式前版保存於
 dist/Traditional_Cangjie3_13K_Windows_v1.05.1_Full.zip，供完整還原。

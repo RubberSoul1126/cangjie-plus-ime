@@ -1,8 +1,16 @@
-# Cangjie 3 / 13K. v1.06: candidate-window roots with targeted notifications.
+# Cangjie 3 / 13K. v1.06.1: Shift confirms Chinese before English.
 # Includes the v1.04 wildcard display and v1.04.1 invalid-code sound.
 # Ordinary Cangjie, Space and Enter logic are unchanged from v1.02 EnterFix.
 patch:
-  "schema/version": "1.06"
+  "schema/version": "1.06.1"
+  # A scheme-local map preserves the other inherited switch-key behaviors.
+  "ascii_composer/switch_key":
+    Caps_Lock: clear
+    Control_L: noop
+    Control_R: noop
+    Eisu_toggle: clear
+    Shift_L: commit_text
+    Shift_R: commit_text
   "menu/page_size": 5
   "style/label_format": "%s"
   "show_notifications": [schema, full_shape, simplification, extended_charset, ascii_punct, prediction]

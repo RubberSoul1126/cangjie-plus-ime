@@ -69,6 +69,7 @@ def main():
     parser.add_argument("--all-predictions", action="store_true")
     parser.add_argument("--root-preview", action="store_true")
     parser.add_argument("--candidate-roots", action="store_true")
+    parser.add_argument("--shift-commit", action="store_true")
     parser.add_argument("--verify-saved-state", choices=("on", "off"))
     parser.add_argument("--save-state", choices=("on", "off"))
     parser.add_argument("--save-via-api", choices=("on", "off"))
@@ -278,6 +279,60 @@ def main():
             hinted = idle_hint()
             result = key(hinted, ord("1"))
             check("A digit after the hint behaves like a fresh input context", result == expected, (result, expected))
+
+        def check_shift_commit():
+            for shift_key, label in ((0xFFE1, "Left Shift"), (0xFFE2, "Right Shift")):
+                for prediction in (False, True):
+                    for code, waiting, highlighted in (
+                        ("su", False, 0), ("su", True, 0),
+                        ("su", False, 1), ("su", True, 1),
+                        ("hqi", False, 0), ("yrzbn", False, 0),
+                        ("yr*bn", False, 0), ("zxab", False, 0),
+                    ):
+                        sid = session(prediction)
+                        type_code(sid, code)
+                        if waiting:
+                            check("First Space waits for homograph selection", not key(sid, 32)[1], snapshot(sid))
+                        for _ in range(highlighted):
+                            key(sid, 0xFF54)
+                        expected = snapshot(sid)["candidates"][highlighted]
+                        _, output = key(sid, shift_key)
+                        state = snapshot(sid)
+                        detail = (code, waiting, prediction, expected, output, state)
+                        check(label + " commits the highlighted Chinese candidate", output == expected, detail)
+                        check(label + " enters English with no remaining composition",
+                              bool(rime.RimeGetOption(sid, b"ascii_mode")) and
+                              not state["preedit"] and not state["candidates"], detail)
+                        check(label + " lets the next English letter pass through",
+                              key(sid, ord("a")) == (False, ""), snapshot(sid))
+                        key(sid, shift_key)
+                        type_code(sid, "su")
+                        check(label + " returns to normal Chinese input",
+                              not rime.RimeGetOption(sid, b"ascii_mode") and
+                              key(sid, 0xFF0D)[1] == "己", snapshot(sid))
+
+                sid = session(False)
+                type_code(sid, "hz")
+                check(label + " switches incomplete wildcard without output",
+                      not key(sid, shift_key)[1] and bool(rime.RimeGetOption(sid, b"ascii_mode")) and
+                      not snapshot(sid)["preedit"] and not snapshot(sid)["candidates"], snapshot(sid))
+                sid = session(False)
+                type_code(sid, "hqi")
+                key(sid, 32)
+                check(label + " dismisses committed roots without duplicate output",
+                      not key(sid, shift_key)[1] and bool(rime.RimeGetOption(sid, b"ascii_mode")) and
+                      not snapshot(sid)["candidates"], snapshot(sid))
+
+            # Holding Shift for a symbol is not a tap to switch languages.
+            sid = session(False)
+            type_code(sid, "yr")
+            rime.RimeProcessKey(sid, 0xFFE1, 0)
+            _, output = key(sid, ord("*"), 1)
+            rime.RimeProcessKey(sid, 0xFFE1, 1 << 30)
+            type_code(sid, "bn")
+            check("Shift+8 still enters a wildcard without committing early",
+                  not output and not rime.RimeGetOption(sid, b"ascii_mode") and
+                  "贏" in snapshot(sid)["candidates"], snapshot(sid))
 
         def check_root_preview():
             sid = session(False)
@@ -634,6 +689,8 @@ def main():
             check_root_preview()
         if args.candidate_roots:
             check_candidate_roots()
+        if args.shift_commit:
+            check_shift_commit()
     finally:
         for sid in sessions:
             rime.RimeDestroySession(sid)
