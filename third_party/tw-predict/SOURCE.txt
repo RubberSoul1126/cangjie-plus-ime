@@ -1,0 +1,29 @@
+Taiwan Traditional next-word prediction database (Android v1.07)
+
+Built: 2026-12-14
+Runtime binary: android/rime/predict.db (Rime::Predict/1.0, Darts-clone + MARISA)
+Size: 914916 bytes
+SHA256: 7b227d17ff6b6019ef7901636b9e9ff2600d3b9ab7825fe6b466ea5276ee1426
+Editable TSV source: third_party/tw-predict/predict-tw-mcbopomofo-chewing.tsv
+Entries: 4932 head characters, 93319 continuations (top 80 per head)
+
+Upstream Taiwan Traditional phrase sources:
+1. OpenVanilla McBopomofo (小麥注音) — Source/Data/phrase.occ
+   https://github.com/openvanilla/McBopomofo
+   License: MIT (see McBopomofo-LICENSE.txt)
+2. libchewing-data (新酷音) — dict/chewing/tsi.csv (2025.11.17)
+   https://github.com/chewing/libchewing-data
+   https://codeberg.org/chewing/libchewing-data
+   License: LGPL-2.1-or-later
+
+Synthesis rule:
+- Keep pure CJK phrases of length 2..4 with freq > 0 from both sources.
+- Split each phrase into head (1st char) -> tail (remaining 1..3 chars).
+- Log-normalize frequencies per source: sm = ln(1 + freq_mc) / max_ln_mc,
+  sc = ln(1 + freq_chewing) / max_ln_chewing.
+- Scale libchewing by 0.78 so modern McBopomofo Taiwan frequencies lead while
+  libchewing fills missing heads/words (such as 臺-headed phrases).
+- Blended score = max(sm, 0.78 * sc) + 0.08 * min(sm, 0.78 * sc), with -0.04
+  adjustment for 3-char tails (4-char idioms), capped at top 80 per head.
+- Compiled into Rime::Predict/1.0 binary format verified bit-exact against
+  librime-predict's PredictDb implementation.

@@ -71,4 +71,5 @@
     <boolean name="physical_keyboard_horizontal_candidate_bar" value="false" />
     <string name="default_emoji_skin_tone">Default</string>
     <string name="horizontal_candidate_style">AutoFillWidth</string>
+    <int name="expanded_candidate_grid_span_count_portrait" value="8" />
 </map>

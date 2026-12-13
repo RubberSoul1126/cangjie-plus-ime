@@ -5,11 +5,18 @@
 | 平台 | 版本 | 來源 | 狀態 |
 | --- | --- | --- | --- |
 | Windows | v1.06.1 | `windows/rime/` 與 `shared/` | 使用者實測成功，左右 Shift 確認反白字後切英文；還原標籤為 `windows/v1.06.1` |
-| Android | v1.06.1 | `android/` 與 `shared/` | 使用者實測確認發佈正式版，修正聯想誤送與切英文行為，含 4 列符號數字層、字型與鍵距；還原標籤為 `android/v1.06.1` |
+| Android | v1.07 | `android/` 與 `shared/` | 使用者實測確認發佈正式版，升級小麥＋新酷音台灣繁體聯想詞庫、每頁 8 字候選與主鍵盤下滑副字元對齊；還原標籤為 `android/v1.07` |
 | Linux | v1.06.1 | `linux/` | 使用者實測成功，一鍵安裝包（含提交預覽、純字根頂端列、切出自動提交與 Shift `noop`）；還原標籤為 `linux/v1.06.1` |
 
 三平台共用已定稿的 13K 字庫、萬用碼索引與排序；Windows 與 Android 另含繁中聯想資料。
 平台 Lua 分別處理各自的候選顯示、錯碼提示、開關保存及按鍵行為。
+
+2026-12-14 Android 正式版升級為 v1.07：
+- `android/rime/predict.db`（來源與 TSV 置於 `third_party/tw-predict/`）：以小麥注音（McBopomofo `phrase.occ`）為主、新酷音（`libchewing-data` `tsi.csv`）補齊缺字與常用詞，對數標準化融合（4,932 開頭字、93,319 條台灣繁體聯想），取代原本僅 54,381 條且缺口語詞的 `kenspc` 詞庫。
+- `android/rime/cangjie.schema.yaml` 與 `android/shared_prefs/org.fcitx.fcitx5.android_preferences.xml`：`menu/page_size` 與直屏候選格數（`expanded_candidate_grid_span_count_portrait`）均升為 `8`，擴大手機單頁聯想詞可視數量。
+- `android/fcitx/config/TextKeyboardLayout.json`：主鍵盤 26 顆倉頡鍵保留 `main` 英文碼與 `displayText` 倉頡字根，副字元 `alt` 全部對齊官方預設數字（`1–0`）與常用標點（`@ * + - = / # ( ) ' : " ? ! ~ \`），讓鍵面顯示、下滑輸入與長按彈出完全一致。
+- `tools/package_release.py` 支援 Android 優先採用 `android/rime/predict.db` 並附帶 `third_party/tw-predict/` 授權與來源（Windows v1.06.1 不受影響）。
+- 電腦端獨立 Rime 引擎驗證通過 163 項檢查，使用者已於手機實測確認定版 v1.07。
 
 2026-12-13 Android 正式版升級為 v1.06.1：
 - `android/rime/lua/cj_input_roots.lua`：聯想開啟且無組字碼時，按空白鍵、退格鍵、Enter、數字 0–9、Keypad 與標點鍵皆先取消聯想再放行原按鍵；接收 `?123` 巨集送出的 `F12` 訊號僅清除純聯想／字根回顯而不干擾組字中狀態。
@@ -60,13 +67,14 @@ Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
 2026-11-24 Linux Fcitx5 基準版納入版本控管為 v1.06，平台還原標籤採 `linux/v1.06`。
 2026-11-24 Linux Fcitx5 一鍵簡化安裝版（含提交預覽與純字根頂端列）定版為 v1.06.1，平台還原標籤採 `linux/v1.06.1`。
 2026-12-13 Android 聯想防誤送與自訂符號數字層修正正式版定版為 v1.06.1，平台還原標籤採 `android/v1.06.1`。
+2026-12-14 Android 台灣繁體聯想詞庫（小麥＋新酷音）、每頁 8 字候選與主鍵盤下滑副字元對齊正式版定版為 v1.07，平台還原標籤採 `android/v1.07`。
 
 ## 封裝位置
 
 執行 `tools/package_release.py` 後，Windows 與 Android 當前封裝寫入 `dist/`；Linux 封裝收錄 `linux/` 內的安裝腳本、`fcitx5/rime.conf`、`rime/` 與 `README.md`。
 
 - `Traditional_Cangjie3_13K_Windows_v1.06.1_Full.zip`
-- `Traditional_Cangjie3_13K_Android_v1.06.1_Import.zip`
+- `Traditional_Cangjie3_13K_Android_v1.07_Import.zip`
 - `Traditional_Cangjie3_13K_Linux_v1.06.1.zip`
 
 `dist/Traditional_Cangjie3_13K_Android_v1.05.1_Import.zip` 保存前一個成功使用版本的版號修正包，供手機還原。
@@ -79,7 +87,8 @@ Windows 與 Android 封裝包含 SHA256SUMS.txt。
 
 | 平台 | 既有標籤 | 提交 | 標籤當時的來源路徑 |
 | --- | --- | --- | --- |
-| Android | `android/v1.06.1` | 本次 Android 正式版提交 | `android/` 與 `shared/` |
+| Android | `android/v1.07` | 本次 Android 正式版提交 | `android/`、`shared/` 與 `third_party/tw-predict/` |
+| Android | `android/v1.06.1` | `39b52d9` | `android/` 與 `shared/` |
 | Linux | `linux/v1.06.1` | `3f4fd19` | `linux/` |
 | Linux | `linux/v1.06` | `71464c6` | `linux/` |
 | Windows | `windows/v1.06.1` | `06db6fb` | `windows/` 與 `shared/` |

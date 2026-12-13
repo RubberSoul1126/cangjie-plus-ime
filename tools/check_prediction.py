@@ -378,7 +378,7 @@ def main():
                           state["preedit"] == label, state)
                     if prediction and expected == "我":
                         check("Root echo coexists with predictions",
-                              state["candidates"][:2] == ["們", "國"], state)
+                              state["candidates"][:2] == ["們", "的"], state)
                     if not prediction:
                         check("Root echo has no selectable candidate",
                               not state["candidates"] and not state["commit_preview"], state)
@@ -540,12 +540,19 @@ def main():
         next_page = snapshot(sid)
         if next_page["page_no"] > 0:
             predictions.extend(next_page["candidates"])
-        expected_predictions = ["們", "國", "軍", "方", "等", "倆"]
-        if args.all_predictions:
-            expected_predictions.extend(["行我素", "輩", "人"])
-        check("Traditional prediction contents across pages",
-              predictions == expected_predictions, predictions)
+        if args.root_preview:
+            expected_prefix = ["們", "的", "國", "們的", "想", "不", "是", "也"]
+            check("Traditional prediction contents across pages",
+                  predictions[:len(expected_prefix)] == expected_prefix and len(predictions) > len(expected_prefix),
+                  predictions)
+        else:
+            expected_predictions = ["們", "國", "軍", "方", "等", "倆"]
+            if args.all_predictions:
+                expected_predictions.extend(["行我素", "輩", "人"])
+            check("Traditional prediction contents across pages",
+                  predictions == expected_predictions, predictions)
 
+        expected_page_size = 8 if args.root_preview else 5
         for confirm_key, label in ((32, "Space"), (0xFF0D, "Enter")):
             sid = session()
             type_code(sid, "hqi")
@@ -554,7 +561,7 @@ def main():
             check(label + " commits Chinese", committed == "我", committed)
             state = snapshot(sid)
             check(label + " triggers Traditional prediction", "們" in state["candidates"], state)
-            check(label + " five per page", state["page_size"] == 5, state)
+            check(label + f" {expected_page_size} per page", state["page_size"] == expected_page_size, state)
             if args.root_preview:
                 assert rime.RimeSelectCandidate(sid, 0)
                 commit = sized(Commit)

@@ -8,7 +8,7 @@
 | 平台 | 版本 | 狀態 |
 | --- | --- | --- |
 | Windows | v1.06.1 | 正式版，左右 Shift 確認目前反白字後切換英文 |
-| Android | v1.06.1 | 正式版，修正聯想誤送與地球鍵切英文，含自訂 4 列符號數字層、字型與鍵距 |
+| Android | v1.07 | 正式版，升級小麥＋新酷音台灣繁體聯想詞庫、每頁 8 字候選與主鍵盤數字／標點下滑對齊 |
 | Linux | v1.06.1 | 正式版，一鍵安裝包，含提交預覽、頂端純字根顯示與 Fcitx5 統一中英切換 |
 
 版本對照與 Git 還原標籤見 [版本紀錄](docs/VERSIONS.md)。
@@ -69,5 +69,5 @@ Windows v1.06.1 使用 `--initial-state off --all-predictions --candidate-roots 
 ## 資料來源
 
 13K 字庫的來源註記位於 `shared/cangjie_trad13053.dict.yaml`。
-聯想詞庫的來源、對應 TSV 與授權位於 `third_party/rime-predict-zh/`。
+聯想詞庫的來源、對應 TSV 與授權位於 `third_party/rime-predict-zh/`（Windows）與 `third_party/tw-predict/`（Android v1.07 小麥＋新酷音台灣繁體版）。
 Windows 部署相依資料的來源與授權位於 `third_party/weasel-data/`。
