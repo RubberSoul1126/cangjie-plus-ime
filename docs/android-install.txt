@@ -1,14 +1,13 @@
-倉頡三繁體版 13K Android v1.06 正式版
-整理日期 2026-11-16
+倉頡三繁體版 13K Android v1.06.1 正式版
+整理日期 2026-12-13
 手機顯示名稱 倉頡三
 
 正式版內容
 
-本包包含 Rime 倉頡三方案、手機倉頡字根鍵盤，以及 rime／keyboard-us 輸入法清單。
+本包包含 Rime 倉頡三方案、手機倉頡字根鍵盤（含 4 列符號數字圖層）、字型字級與鍵距偏好，
+以及 rime／keyboard-us 輸入法清單與 Fcitx5 Rime 切換設定。
 預設輸入法設為 rime，Rime 方案名稱為「倉頡三」。英文輸入法由已安裝的小企鵝提供。
-字根鍵盤取自使用者 2026-11-16 的 fcitx5-android_Cangjie3.zip 手機匯出。
-26 個字母鍵、切換鍵、空白、標點及退格等版面沿用該匯出內容。
-字級、鍵盤高度與其他外觀偏好由手機現有設定提供。
+字根鍵盤沿用使用者自訂版面，並於 v1.06.1 新增符號數字圖層、字型與鍵距設定。
 
 組字時，候選列顯示中文字，上方即時組字區顯示輸入碼與目前候選字的完整字根。
 例如輸入 hqi，提示為 hqi 我〔竹手戈〕。
@@ -17,7 +16,10 @@
 例如用 yzn 選出「贏」，確認後提示為 贏〔卜口月月弓〕。
 開始輸入下一個字時，提示更新為新的組字內容。
 
-聯想開啟時，上一字的字根與聯想候選共用目前的顯示階段。
+聯想開啟且無組字碼時，按空白鍵、退格鍵、Enter、數字 0–9、Keypad 與標點鍵均會先取消聯想再放行原按鍵，
+僅點選候選列或繼續輸入倉頡碼時維持聯想／組字行為；按地球鍵切英文亦不誤送聯想字。
+按左下角 ?123 切換至 4 列符號數字圖層（數字 0–9 與常用標點皆走 Rime 按鍵鏈，避免 FX 內建符號面板誤選聯想首字），
+並保留「更多」鍵可進入原本的內建符號面板，以及「倉」鍵返回倉頡主鍵盤。
 聯想關閉或詞庫沒有聯想時，以空候選的零長度分段攜帶字根提示。
 下一個按鍵會先清除這個提示分段，再交給原有按鍵處理。
 切到英文、清除組字或離開輸入欄位時可清除提示。
@@ -30,7 +32,7 @@
 使用者手機匯出的程式版本為 0.1.3-436-g45ff6b22-release，Rime 核心為 1.17.0。
 首次安裝時，先完成小企鵝及 Rime 外掛的安裝，並在 Android 啟用小企鵝鍵盤。
 
-1. 將 Traditional_Cangjie3_13K_Android_v1.06_Import.zip 放到手機。
+1. 將 Traditional_Cangjie3_13K_Android_v1.06.1_Import.zip 放到手機。
 2. 在小企鵝「進階 → 匯入使用者資料」選取完整 ZIP。
 3. 依提示重新啟動小企鵝，再執行 Rime 的「部署 / Deploy」。
 4. 選擇 Rime 的「倉頡三」，確認鍵盤顯示倉頡字根。
@@ -53,24 +55,33 @@
 
 還原
 
-重新匯入 Traditional_Cangjie3_13K_Android_v1.05.1_Import.zip，重啟並部署。
-前版的既有 Git 還原標籤為 android/v1.5.1，對應原先標示的版號。
-本版來源以 android/v1.06 平台標籤保存，可由對應提交重新打包。
+重新匯入 Traditional_Cangjie3_13K_Android_v1.06_Import.zip，重啟並部署。
+前版的既有 Git 還原標籤為 android/v1.06。
+本版來源以 android/v1.06.1 平台標籤保存，可由對應提交重新打包。
 
 修改檔案
 
 external/config/TextKeyboardLayout.json
-倉頡字根虛擬鍵盤，對應 rime 輸入法。
+倉頡字根虛擬鍵盤（default 主鍵盤與 __layer__:sym 4 列符號數字圖層），對應 rime 輸入法。
+
+external/config/conf/rime.conf
+設定 SwitchInputMethodBehavior=Clear，切換英文輸入法時不誤送聯想字。
 
 external/config/profile
 啟用 rime 與 keyboard-us，預設輸入法為 rime。
 
+external/fonts/fontset.json
+鍵盤主字、副字、候選列、彈出與預編輯字級設定。
+
+shared_prefs/org.fcitx.fcitx5.android_preferences.xml
+按鍵水平／垂直間距、鍵盤邊距與高度、按鍵邊框與外觀偏好。
+
 external/data/rime/cangjie.schema.yaml
-加入字根提示清除處理，方案版本設為 1.06。
+加入字根提示清除處理，方案版本設為 1.06.1。
 
 external/data/rime/lua/cj_input_roots.lua
-查詢部署後的 cangjie.reverse.bin 取得完整字根，將提示移到 preedit。
-接收選字提交及狀態變更，管理上一字的回顯。
+查詢部署後的 cangjie.reverse.bin 取得完整字根，將提示移到 preedit；
+聯想開啟且無組字碼時，按空白、退格、Enter、數字、標點或 ?123 巨集訊號（F12）先取消聯想再放行原按鍵。
 
 external/data/rime/lua/ms_cangjie_space.lua
 原有明確提交候選的路徑加入一個記錄字根呼叫。
@@ -83,8 +94,7 @@ external/data/rime/lua/cj_13k_star_key.lua
 電腦端以獨立 Rime 測試資料目錄驗證。
 涵蓋候選完整碼、反白變更、觸控選字 API、鍵盤選字、萬用碼、聯想共存、
 聯想關閉回顯、Enter、退格、標點、外部清除及英文模式。
-使用者已在手機試用字根提示與自製字根鍵盤，2026-11-16 確認發佈 v1.06 正式版。
-本次整合匯入包的首次安裝、預設輸入法與英文切換，仍需在手機匯入後核對。
+使用者已在手機實測修正聯想誤送、符號數字層、字型與鍵距，2026-12-13 確認發佈 v1.06.1 正式版。
 
-封裝包含 metadata.json、external/config/、external/data/rime/、third_party/ 及 SHA256SUMS.txt。
+封裝包含 metadata.json、external/config/、external/fonts/、shared_prefs/、external/data/rime/、third_party/ 及 SHA256SUMS.txt。
 13K 字庫、萬用碼索引及繁中聯想詞庫沿用 v1.05.1 的逐位元組內容。

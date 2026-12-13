@@ -113,13 +113,47 @@ function M.fini(env)
   env.option_connection:disconnect()
 end
 
+local function dismiss_prediction(ctx)
+  local comp = ctx.composition
+  if ctx.input ~= "" or comp:empty() or not comp:back():has_tag("prediction") then
+    return false
+  end
+  ctx:set_property(echo_property, "")
+  ctx:set_property(pending_property, "")
+  ctx.commit_history:push("raw", "")
+  ctx:clear()
+  return true
+end
+
 function M.processor(key, env)
   if key:release() then return 2 end
   local ctx = env.engine.context
   local ch = key.keycode
+  local modified = key:ctrl() or key:alt() or key:super()
+  if not modified and ch == 0xffc9 then
+    -- F12 is sent by the Android ?123 macro key to clear idle prediction/echo
+    -- without disturbing an active Cangjie composition.
+    if not ctx.composition:empty() and ctx.composition:back():has_tag("cj_root_echo") then
+      clear_echo(ctx)
+    else
+      dismiss_prediction(ctx)
+    end
+    return 1
+  end
+  local repr = key:repr()
+  local is_enter = repr == "Return" or repr == "KP_Enter"
+      or ch == 0xff0d or ch == 0xff8d
+  local is_non_letter_char = (ch >= 33 and ch <= 126
+      and not (ch >= 65 and ch <= 90)
+      and not (ch >= 97 and ch <= 122))
+      or (ch >= 0xffaa and ch <= 0xffbd)
+      or ch >= 0x01000000
   local removed_echo = false
   if not ctx.composition:empty() and ctx.composition:back():has_tag("cj_root_echo") then
     removed_echo = clear_echo(ctx)
+  elseif not modified and (ch == 0x20 or ch == 0xff08 or is_enter or is_non_letter_char)
+      and dismiss_prediction(ctx) then
+    return 2
   elseif (ch >= 33 and ch <= 126 and not (ch >= 48 and ch <= 57)) or
       ch == 0xff08 or ch == 0xff1b or ch == 0xffff or
       ch == 0xffe1 or ch == 0xffe2 then

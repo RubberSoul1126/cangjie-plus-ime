@@ -555,8 +555,16 @@ def main():
             state = snapshot(sid)
             check(label + " triggers Traditional prediction", "們" in state["candidates"], state)
             check(label + " five per page", state["page_size"] == 5, state)
-            _, committed = key(sid, 49)
-            check(label + " numeric prediction selection", bool(committed), committed)
+            if args.root_preview:
+                assert rime.RimeSelectCandidate(sid, 0)
+                commit = sized(Commit)
+                assert rime.RimeGetCommit(sid, C.byref(commit))
+                committed = text(commit.text)
+                rime.RimeFreeCommit(C.byref(commit))
+                check(label + " touch prediction selection", committed == "們", committed)
+            else:
+                _, committed = key(sid, 49)
+                check(label + " numeric prediction selection", bool(committed), committed)
 
         sid = session(False)
         type_code(sid, "hqi")
@@ -620,12 +628,50 @@ def main():
             check("Wildcard followed by punctuation " + punctuation,
                   committed == "贏" + expected, committed)
 
-        for confirm_key, label in ((32, "Space"), (0xFF0D, "Enter")):
+        if args.root_preview:
+            for dismiss_key, label in ((32, "Space"), (0xFF0D, "Enter"), (0xFF08, "BackSpace"),
+                                       (ord("1"), "Digit 1"), (0xFFB1, "KP_1"), (0x0100FF1F, "Fullwidth ?")):
+                sid = session()
+                type_code(sid, "hqi")
+                key(sid, 32)
+                check(label + " starts with prediction", bool(snapshot(sid)["candidates"]), snapshot(sid))
+                accepted, committed = key(sid, dismiss_key)
+                state = snapshot(sid)
+                check(label + " dismisses prediction and passes through",
+                      not accepted and committed == "" and not state["candidates"] and state["preedit"] == "",
+                      (accepted, committed, state))
+            for punct_key, expected, label in ((ord("?"), "？", "ASCII ?"), (ord("!"), "！", "ASCII !")):
+                sid = session()
+                type_code(sid, "hqi")
+                key(sid, 32)
+                _, committed = key(sid, punct_key)
+                if snapshot(sid)["preedit"]:
+                    committed += key(sid, 32)[1]
+                check(label + " dismisses prediction and outputs punctuation",
+                      committed == expected, (committed, snapshot(sid)))
             sid = session()
             type_code(sid, "hqi")
             key(sid, 32)
-            _, committed = key(sid, confirm_key)
-            check(label + " confirms first prediction", committed == "們", committed)
+            check("F12 starts with prediction", bool(snapshot(sid)["candidates"]), snapshot(sid))
+            accepted, committed = key(sid, 0xFFC9)
+            state = snapshot(sid)
+            check("F12 clears prediction and is consumed",
+                  accepted and committed == "" and not state["candidates"] and state["preedit"] == "",
+                  (accepted, committed, state))
+            sid = session()
+            type_code(sid, "hqi")
+            accepted, committed = key(sid, 0xFFC9)
+            state = snapshot(sid)
+            check("F12 preserves active Cangjie composition",
+                  accepted and committed == "" and "我" in state["candidates"],
+                  (accepted, committed, state))
+        else:
+            for confirm_key, label in ((32, "Space"), (0xFF0D, "Enter")):
+                sid = session()
+                type_code(sid, "hqi")
+                key(sid, 32)
+                _, committed = key(sid, confirm_key)
+                check(label + " confirms first prediction", committed == "們", committed)
 
         sid = session()
         type_code(sid, "yrbbn")

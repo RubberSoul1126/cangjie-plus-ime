@@ -58,6 +58,9 @@ def assemble(platform, stage, version):
 
     (runtime / "predict-zht.db").rename(runtime / "predict.db")
     copy_contents(REPO / "android/fcitx", stage / "external")
+    shared_prefs = REPO / "android/shared_prefs"
+    if shared_prefs.is_dir():
+        copy_contents(shared_prefs, stage / "shared_prefs")
     metadata = json.loads((REPO / "android/metadata.json").read_text(encoding="utf-8"))
     if f"v{version} " not in metadata["versionName"]:
         raise ValueError("Android metadata and scheme versions differ")

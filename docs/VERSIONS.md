@@ -5,11 +5,18 @@
 | 平台 | 版本 | 來源 | 狀態 |
 | --- | --- | --- | --- |
 | Windows | v1.06.1 | `windows/rime/` 與 `shared/` | 使用者實測成功，左右 Shift 確認反白字後切英文；還原標籤為 `windows/v1.06.1` |
-| Android | v1.06 | `android/rime/`、`android/fcitx/` 與 `shared/` | 使用者確認發佈正式版，含字根鍵盤與中英文輸入法清單 |
+| Android | v1.06.1 | `android/` 與 `shared/` | 使用者實測確認發佈正式版，修正聯想誤送與切英文行為，含 4 列符號數字層、字型與鍵距；還原標籤為 `android/v1.06.1` |
 | Linux | v1.06.1 | `linux/` | 使用者實測成功，一鍵安裝包（含提交預覽、純字根頂端列、切出自動提交與 Shift `noop`）；還原標籤為 `linux/v1.06.1` |
 
 三平台共用已定稿的 13K 字庫、萬用碼索引與排序；Windows 與 Android 另含繁中聯想資料。
 平台 Lua 分別處理各自的候選顯示、錯碼提示、開關保存及按鍵行為。
+
+2026-12-13 Android 正式版升級為 v1.06.1：
+- `android/rime/lua/cj_input_roots.lua`：聯想開啟且無組字碼時，按空白鍵、退格鍵、Enter、數字 0–9、Keypad 與標點鍵皆先取消聯想再放行原按鍵；接收 `?123` 巨集送出的 `F12` 訊號僅清除純聯想／字根回顯而不干擾組字中狀態。
+- `android/fcitx/config/conf/rime.conf`：新增 `SwitchInputMethodBehavior=Clear`，修正按地球鍵切英文誤送聯想字。
+- `android/fcitx/config/TextKeyboardLayout.json`：保留原本倉三 4 列主鍵盤，左下角 `?123` 改由 `MacroKey` 切換至新增的 4 列符號數字層（`__layer__:sym`，全走 Rime 按鍵鏈避免 FX 內建符號面板 `commitAndReset()` 誤送聯想首字），並保留「更多」進原符號面板與「倉」返回主鍵盤。
+- 整合手機實調字級（`android/fcitx/fonts/fontset.json`）與鍵距／高度／外觀偏好（`android/shared_prefs/org.fcitx.fcitx5.android_preferences.xml`），由 `tools/package_release.py` 一併封裝。
+- 電腦端獨立 Rime 引擎驗證通過 163 項檢查，使用者已於手機實測調整並確認定版 v1.06.1。
 
 2026-11-24 Linux 正式版升級為 v1.06.1，改為一鍵簡化安裝結構（`linux/install.sh`、`linux/fcitx5/rime.conf`、`linux/rime/`）。
 搭配 Fcitx5-Rime 的 `PreeditMode="Commit preview"`、`InputState=All`、`PreeditCursorPositionAtBeginning=True` 與 `Commit when deactivate=True`，
@@ -52,13 +59,14 @@ Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
 2026-11-24 Windows Shift 修正正式版為 v1.06.1，平台還原標籤採 `windows/v1.06.1`。
 2026-11-24 Linux Fcitx5 基準版納入版本控管為 v1.06，平台還原標籤採 `linux/v1.06`。
 2026-11-24 Linux Fcitx5 一鍵簡化安裝版（含提交預覽與純字根頂端列）定版為 v1.06.1，平台還原標籤採 `linux/v1.06.1`。
+2026-12-13 Android 聯想防誤送與自訂符號數字層修正正式版定版為 v1.06.1，平台還原標籤採 `android/v1.06.1`。
 
 ## 封裝位置
 
 執行 `tools/package_release.py` 後，Windows 與 Android 當前封裝寫入 `dist/`；Linux 封裝收錄 `linux/` 內的安裝腳本、`fcitx5/rime.conf`、`rime/` 與 `README.md`。
 
 - `Traditional_Cangjie3_13K_Windows_v1.06.1_Full.zip`
-- `Traditional_Cangjie3_13K_Android_v1.06_Import.zip`
+- `Traditional_Cangjie3_13K_Android_v1.06.1_Import.zip`
 - `Traditional_Cangjie3_13K_Linux_v1.06.1.zip`
 
 `dist/Traditional_Cangjie3_13K_Android_v1.05.1_Import.zip` 保存前一個成功使用版本的版號修正包，供手機還原。
@@ -71,7 +79,8 @@ Windows 與 Android 封裝包含 SHA256SUMS.txt。
 
 | 平台 | 既有標籤 | 提交 | 標籤當時的來源路徑 |
 | --- | --- | --- | --- |
-| Linux | `linux/v1.06.1` | 本次 Linux 正式版提交 | `linux/` |
+| Android | `android/v1.06.1` | 本次 Android 正式版提交 | `android/` 與 `shared/` |
+| Linux | `linux/v1.06.1` | `3f4fd19` | `linux/` |
 | Linux | `linux/v1.06` | `71464c6` | `linux/` |
 | Windows | `windows/v1.06.1` | `06db6fb` | `windows/` 與 `shared/` |
 | Windows | `windows/v1.06` | `0a98bf2` | `windows/` 與 `shared/` |

@@ -8,7 +8,7 @@
 | 平台 | 版本 | 狀態 |
 | --- | --- | --- |
 | Windows | v1.06.1 | 正式版，左右 Shift 確認目前反白字後切換英文 |
-| Android | v1.06 | 正式版，含倉頡字根鍵盤與中英文輸入法清單 |
+| Android | v1.06.1 | 正式版，修正聯想誤送與地球鍵切英文，含自訂 4 列符號數字層、字型與鍵距 |
 | Linux | v1.06.1 | 正式版，一鍵安裝包，含提交預覽、頂端純字根顯示與 Fcitx5 統一中英切換 |
 
 版本對照與 Git 還原標籤見 [版本紀錄](docs/VERSIONS.md)。
@@ -21,7 +21,8 @@
 | `shared/` | 共用 13K 字庫、萬用碼搜尋與索引、繁中聯想詞庫 |
 | `windows/rime/` | Windows 設定、平台 Lua、錯碼聲音 |
 | `android/rime/` | Android 設定、平台 Lua、字根回顯 |
-| `android/fcitx/config/` | 手機倉頡字根鍵盤與中英文輸入法清單 |
+| `android/fcitx/` | 手機倉頡字根鍵盤（含符號數字層）、中英文清單、`rime.conf` 與字級設定 |
+| `android/shared_prefs/` | 手機小企鵝鍵距、鍵盤高度與外觀偏好 |
 | `android/metadata.json` | Android 匯入包的版本與套件標記 |
 | `linux/` | Linux Fcitx5 / Rime 一鍵安裝腳本、`fcitx5/rime.conf`、倉頡方案與說明 |
 | `tools/` | 打包、引擎驗證及聲音 DLL 原始碼 |

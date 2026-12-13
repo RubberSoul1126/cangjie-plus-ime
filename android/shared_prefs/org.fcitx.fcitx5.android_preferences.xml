@@ -1,0 +1,74 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="swipe_symbol_behavior">Down</string>
+    <int name="key_horizontal_margin" value="3" />
+    <int name="key_horizontal_margin_landscape" value="4" />
+    <int name="keyboard_height_percent" value="25" />
+    <int name="key_vertical_margin" value="6" />
+    <int name="key_vertical_margin_landscape" value="6" />
+    <boolean name="allow_original_plugins" value="false" />
+    <boolean name="special_key_oval_shape" value="false" />
+    <boolean name="first_run" value="false" />
+    <boolean name="toolbar_num_row_on_password" value="true" />
+    <string name="punctuation_position">Bottom</string>
+    <boolean name="key_border" value="true" />
+    <boolean name="editor_info_inspector" value="false" />
+    <boolean name="inline_suggestions" value="true" />
+    <string name="expanded_candidate_style">Grid</string>
+    <boolean name="settings_initialized" value="true" />
+    <string name="space_long_press_behavior">None</string>
+    <int name="clipboard_limit_media" value="100" />
+    <boolean name="space_swipe_move_cursor" value="true" />
+    <int name="keyboard_bottom_padding" value="0" />
+    <boolean name="reset_keyboard_on_focus_change" value="true" />
+    <boolean name="toolbar_manually_toggled" value="true" />
+    <boolean name="key_border_stroke" value="true" />
+    <int name="split_keyboard_gap_percent" value="18" />
+    <string name="haptic_on_keypress">FollowingSystem</string>
+    <int name="clipboard_limit_local" value="100" />
+    <string name="last_symbol_layout">Symbol</string>
+    <string name="candidates_window_orientation">Automatic</string>
+    <int name="keyboard_bottom_padding_landscape" value="0" />
+    <boolean name="popup_on_key_press" value="true" />
+    <string name="show_candidates_window">InputDevice</string>
+    <boolean name="hide_key_config" value="true" />
+    <int name="split_keyboard_threshold" value="470" />
+    <string name="navbar_background">Full</string>
+    <int name="candidates_window_font_size" value="22" />
+    <string name="virtual_keyboard_candidates_position">TopLeft</string>
+    <string name="normal_mode_theme">NordDark</string>
+    <string name="numeric_layout_override"></string>
+    <boolean name="keep_keyboard_letters_uppercase" value="false" />
+    <string name="preferred_voice_input"></string>
+    <int name="candidate_highlight_radius" value="2" />
+    <boolean name="show_voice_input_button" value="false" />
+    <boolean name="expand_keypress_area" value="false" />
+    <int name="keyboard_height_percent_landscape" value="49" />
+    <string name="keyboard_height_percent_base">DisplayMetrics</string>
+    <boolean name="ignore_system_window_insets" value="false" />
+    <string name="sound_on_keypress">FollowingSystem</string>
+    <string name="space_key_label_mode">SubModeOnly</string>
+    <boolean name="haptic_on_keyup" value="false" />
+    <string name="lang_switch_key_behavior">Enumerate</string>
+    <boolean name="floating_mode_enabled" value="false" />
+    <boolean name="haptic_on_repeat" value="false" />
+    <int name="keyboard_side_padding" value="8" />
+    <boolean name="show_lang_switch_key" value="true" />
+    <boolean name="follow_system_dark_mode" value="false" />
+    <string name="text_keyboard_layout_profile">default</string>
+    <boolean name="verbose_log" value="false" />
+    <boolean name="split_keyboard_use_landscape_layout" value="true" />
+    <int name="keyboard_side_padding_landscape" value="10" />
+    <boolean name="key_ripple_effect" value="false" />
+    <boolean name="split_keyboard_enabled" value="true" />
+    <boolean name="disable_animation" value="false" />
+    <boolean name="need_notifications" value="true" />
+    <boolean name="vivo_keypress_workaround" value="false" />
+    <boolean name="expand_toolbar_by_default" value="false" />
+    <boolean name="hide_unsupported_emojis" value="true" />
+    <int name="clipboard_limit_remote" value="100" />
+    <boolean name="ignore_system_cursor" value="false" />
+    <boolean name="physical_keyboard_horizontal_candidate_bar" value="false" />
+    <string name="default_emoji_skin_tone">Default</string>
+    <string name="horizontal_candidate_style">AutoFillWidth</string>
+</map>

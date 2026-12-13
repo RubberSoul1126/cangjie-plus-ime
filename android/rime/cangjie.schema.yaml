@@ -1,10 +1,10 @@
-# Traditional Cangjie 3 / 13K for Fcitx5 Android FX, v1.06.
+# Traditional Cangjie 3 / 13K for Fcitx5 Android FX, v1.06.1.
 # encoding: utf-8
 
 schema:
   schema_id: cangjie
   name: "倉頡三"
-  version: "1.06"
+  version: "1.06.1"
   author:
     - 朱邦復
   description: |
