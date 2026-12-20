@@ -1,7 +1,7 @@
-倉頡三繁體版 13K — Windows v1.06.1 正式版
-整理日期 2026-11-24
-方案版本 1.06.1，左右 Shift 確認目前反白字後切換英文
-平台還原標籤 windows/v1.06.1
+倉頡三繁體版 13K — Windows v1.07 正式版
+整理日期 2026-12-20
+方案版本 1.07，Caps Lock 誤按保留組字，大寫狀態可正常輸入倉頡
+平台還原標籤 windows/v1.07
 既有還原標籤 windows/v1.5.1，對應原先標示的版號
 
 用途
@@ -14,7 +14,7 @@
 
 已安裝前版的電腦更新方式
 
-1. 解壓 Traditional_Cangjie3_13K_Windows_v1.06.1_Full.zip。
+1. 解壓 Traditional_Cangjie3_13K_Windows_v1.07_Full.zip。
 2. 在小狼毫安裝目錄執行 WeaselServer.exe /quit，退出算法服務。
 3. 將裡面的 Rime/ 內容複製到 %APPDATA%\Rime，合併目錄並覆寫同名檔案。
 4. 執行 WeaselServer.exe 啟動算法服務，再執行「重新部署」，等待完成。
@@ -49,13 +49,13 @@ Enter、Backspace、空白鍵與方向鍵交由原輸入流程處理，Escape �
 
 電腦端以獨立 Rime 資料目錄驗證基本輸入、完整碼、萬用碼、聯想選字、完整字根與空白標籤。
 檢查下一次輸入恢復編號、不同視窗的編號狀態、Escape／Enter／Backspace 與英文模式。
-Shift 修正已通過 379 項引擎檢查，使用者實測成功並確認發佈為 Windows v1.06.1 正式版。
+Caps Lock 修正已通過 471 項引擎檢查，使用者實測成功並確認發佈為 Windows v1.07 正式版。
 
 安裝／還原
 
 1. 在電腦安裝小狼毫，完成輸入法註冊。
    官方發佈 https://github.com/rime/weasel/releases
-2. 解壓 Traditional_Cangjie3_13K_Windows_v1.06.1_Full.zip。
+2. 解壓 Traditional_Cangjie3_13K_Windows_v1.07_Full.zip。
 3. 按 Win+R，輸入 %APPDATA%\Rime，按 Enter。
 4. 把本包 Rime/ 裡的全部內容複製到使用者資料目錄，合併資料夾並覆寫同名檔案。
    最後應直接看見 %APPDATA%\Rime\cangjie.schema.yaml，
@@ -117,8 +117,15 @@ SHA256SUMS.txt
 4. A 視窗關閉聯想，再到 B 視窗輸入，確認同步。
 5. 有聯想候選時按 Shift，確認切到英文並清除候選。
 6. su 尚未按空白鍵、或按過一次空白鍵等待選字時，按左右 Shift，確認輸出反白字並切英文。
+7. 組字中按 Caps Lock，確認反白候選保留；大寫燈亮時輸入 hqi、yrzbn，檢查選字與完整字根。
+8. 切英文測試大小寫與燈號，確認 Options+ 的 Caps Lock／Num Lock 通知正常。
 
 版本紀錄
+
+v1.07 承接已實測成功的 v1.06.2 Test1，中文模式保留 Caps Lock 誤按時的組字與反白候選。
+大寫狀態下可正常輸入倉頡與選字，英文模式可正常輸入大寫字母。
+使用者確認鍵盤燈號正常，重新開機後 Options+ 通知恢復正常。
+前一正式版的還原標籤為 windows/v1.06.1，備份為 dist/Traditional_Cangjie3_13K_Windows_v1.06.1_Full.zip。
 
 v1.06.1 在倉頡方案內將左右 Shift 統一為 commit_text，確認目前反白的中文字後切換英文。
 Windows 的 Ctrl＋空白鍵及其他輸入法設定維持原樣。使用者已確認 Test1 實測成功。

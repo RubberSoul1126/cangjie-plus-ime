@@ -7,7 +7,7 @@
 
 | 平台 | 版本 | 狀態 |
 | --- | --- | --- |
-| Windows | v1.06.1 | 正式版，左右 Shift 確認目前反白字後切換英文 |
+| Windows | v1.07 | 正式版，Caps Lock 誤按保留組字，大寫狀態可正常輸入倉頡與選字 |
 | Android | v1.07 | 正式版，升級小麥＋新酷音台灣繁體聯想詞庫、每頁 8 字候選與主鍵盤數字／標點下滑對齊 |
 | Linux | v1.06.1 | 正式版，一鍵安裝包，含提交預覽、頂端純字根顯示與 Fcitx5 統一中英切換 |
 
@@ -60,7 +60,7 @@ python tools/check_prediction.py --user-dir C:\Temp\rime-test --install-dir "C:\
 ```
 
 上例用於 Android 字根提示方案的電腦端引擎驗證。
-Windows v1.06.1 使用 `--initial-state off --all-predictions --candidate-roots --shift-commit`。
+Windows v1.07 使用 `--initial-state off --all-predictions --candidate-roots --shift-commit --caps-lock`。
 
 ## 後續功能
 

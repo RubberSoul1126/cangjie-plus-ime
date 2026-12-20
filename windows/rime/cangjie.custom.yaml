@@ -1,11 +1,11 @@
-# Cangjie 3 / 13K. v1.06.1: Shift confirms Chinese before English.
+# Cangjie 3 / 13K. v1.07: Caps Lock preserves Chinese composition.
 # Includes the v1.04 wildcard display and v1.04.1 invalid-code sound.
 # Ordinary Cangjie, Space and Enter logic are unchanged from v1.02 EnterFix.
 patch:
-  "schema/version": "1.06.1"
+  "schema/version": "1.07"
   # A scheme-local map preserves the other inherited switch-key behaviors.
   "ascii_composer/switch_key":
-    Caps_Lock: clear
+    Caps_Lock: noop
     Control_L: noop
     Control_R: noop
     Eisu_toggle: clear
@@ -21,6 +21,7 @@ patch:
   "predictor/max_iterations": 0
   "speller/auto_clear": auto
   "engine/processors":
+    - lua_processor@*cj_caps_lock
     - predictor
     - lua_processor@*cj_committed_roots
     - ascii_composer

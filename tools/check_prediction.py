@@ -70,6 +70,7 @@ def main():
     parser.add_argument("--root-preview", action="store_true")
     parser.add_argument("--candidate-roots", action="store_true")
     parser.add_argument("--shift-commit", action="store_true")
+    parser.add_argument("--caps-lock", action="store_true")
     parser.add_argument("--verify-saved-state", choices=("on", "off"))
     parser.add_argument("--save-state", choices=("on", "off"))
     parser.add_argument("--save-via-api", choices=("on", "off"))
@@ -333,6 +334,64 @@ def main():
             check("Shift+8 still enters a wildcard without committing early",
                   not output and not rime.RimeGetOption(sid, b"ascii_mode") and
                   "贏" in snapshot(sid)["candidates"], snapshot(sid))
+
+        def check_caps_lock():
+            for prediction in (False, True):
+                for code, waiting, highlighted in (
+                    ("hqi", False, 0), ("su", False, 0), ("su", True, 0),
+                    ("su", True, 1), ("yrzbn", False, 0),
+                    ("yr*bn", False, 0), ("zxab", False, 0),
+                ):
+                    sid = session(prediction)
+                    for letter in code.upper():
+                        accepted, output = key(sid, ord(letter), 2)
+                        assert accepted and not output, (letter, output, snapshot(sid))
+                    if waiting:
+                        assert not key(sid, 32, 2)[1]
+                    for _ in range(highlighted):
+                        key(sid, 0xff54, 2)
+                    before = snapshot(sid)
+                    expected = before["candidates"][highlighted]
+                    check("Caps on produces Cangjie candidates " + code,
+                          bool(expected) and not rime.RimeGetOption(sid, b"ascii_mode"), before)
+                    for mask in (0, 2):
+                        _, output = key(sid, 0xffe5, mask)
+                        check("Caps key preserves candidate and composition " + code,
+                              not output and snapshot(sid) == before and
+                              not rime.RimeGetOption(sid, b"ascii_mode"), snapshot(sid))
+                    _, output = key(sid, 0xffe1, 2)
+                    check("Shift commits the Caps-on highlighted candidate " + code,
+                          output == expected and bool(rime.RimeGetOption(sid, b"ascii_mode")) and
+                          not snapshot(sid)["candidates"], (output, expected, snapshot(sid)))
+                    check("English capitals pass through normally", key(sid, ord("A"), 2) == (False, ""), snapshot(sid))
+                    key(sid, 0xffe1, 2)
+                    for letter in "HQI":
+                        assert not key(sid, ord(letter), 2)[1]
+                    check("Returning to Chinese with Caps on works", key(sid, 0xff0d, 2)[1] == "我", snapshot(sid))
+
+            sid = session(False)
+            type_code(sid, "s")
+            key(sid, 0xffe5, 2)
+            key(sid, ord("U"), 2)
+            check("Accidental Caps in mid-code keeps earlier roots", key(sid, 0xff0d, 2)[1] == "己", snapshot(sid))
+            sid = session(False)
+            type_code(sid, "su")
+            key(sid, 32)
+            key(sid, 0xffe5, 2)
+            _, output = key(sid, ord("H"), 2)
+            check("Caps-on next root confirms a waiting homograph", output == "己", snapshot(sid))
+            for letter in "QI":
+                key(sid, ord(letter), 2)
+            check("Caps-on next root also starts the next code", key(sid, 0xff0d, 2)[1] == "我", snapshot(sid))
+            sid = session(False)
+            for letter in "HQI":
+                key(sid, ord(letter), 2)
+            check("Caps-on punctuation confirms Chinese", key(sid, ord("."), 2)[1] == "我。", snapshot(sid))
+            sid = session(False)
+            for letter in "HZ":
+                key(sid, ord(letter), 2)
+            check("Caps-on incomplete wildcard remains display-only", snapshot(sid)["candidates"] == [""], snapshot(sid))
+            check("Incomplete wildcard Enter cannot leak uppercase code", not key(sid, 0xff0d, 2)[1], snapshot(sid))
 
         def check_root_preview():
             sid = session(False)
@@ -742,6 +801,8 @@ def main():
             check_root_preview()
         if args.candidate_roots:
             check_candidate_roots()
+        if args.caps_lock:
+            check_caps_lock()
         if args.shift_commit:
             check_shift_commit()
     finally:

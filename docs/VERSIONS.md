@@ -4,12 +4,17 @@
 
 | 平台 | 版本 | 來源 | 狀態 |
 | --- | --- | --- | --- |
-| Windows | v1.06.1 | `windows/rime/` 與 `shared/` | 使用者實測成功，左右 Shift 確認反白字後切英文；還原標籤為 `windows/v1.06.1` |
+| Windows | v1.07 | `windows/rime/` 與 `shared/` | Caps Lock 修正已通過使用者實測與 471 項引擎檢查；還原標籤為 `windows/v1.07` |
 | Android | v1.07 | `android/` 與 `shared/` | 使用者實測確認發佈正式版，升級小麥＋新酷音台灣繁體聯想詞庫、每頁 8 字候選與主鍵盤下滑副字元對齊；還原標籤為 `android/v1.07` |
 | Linux | v1.06.1 | `linux/` | 使用者實測成功，一鍵安裝包（含提交預覽、純字根頂端列、切出自動提交與 Shift `noop`）；還原標籤為 `linux/v1.06.1` |
 
 三平台共用已定稿的 13K 字庫、萬用碼索引與排序；Windows 與 Android 另含繁中聯想資料。
 平台 Lua 分別處理各自的候選顯示、錯碼提示、開關保存及按鍵行為。
+
+2026-12-20 Windows 正式版定為 v1.07，承接已實測成功的 v1.06.2 Test1。
+新增 `cj_caps_lock.lua`，中文模式保留組字與反白候選，將 Caps Lock 狀態下的字母及選字按鍵正規化。
+使用者確認 Caps Lock 燈號正常切換、倉頡拆字正常，重新開機後 Options+ 通知恢復正常。
+471 項引擎檢查已通過，包含重碼、萬用碼、標點、大寫字根、英文模式及 Shift 確認選字。
 
 2026-12-14 Android 正式版升級為 v1.07：
 - `android/rime/predict.db`（來源與 TSV 置於 `third_party/tw-predict/`）：以小麥注音（McBopomofo `phrase.occ`）為主、新酷音（`libchewing-data` `tsi.csv`）補齊缺字與常用詞，對數標準化融合（4,932 開頭字、93,319 條台灣繁體聯想），取代原本僅 54,381 條且缺口語詞的 `kenspc` 詞庫。
@@ -73,7 +78,7 @@ Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
 
 執行 `tools/package_release.py` 後，Windows 與 Android 當前封裝寫入 `dist/`；Linux 封裝收錄 `linux/` 內的安裝腳本、`fcitx5/rime.conf`、`rime/` 與 `README.md`。
 
-- `Traditional_Cangjie3_13K_Windows_v1.06.1_Full.zip`
+- `Traditional_Cangjie3_13K_Windows_v1.07_Full.zip`
 - `Traditional_Cangjie3_13K_Android_v1.07_Import.zip`
 - `Traditional_Cangjie3_13K_Linux_v1.06.1.zip`
 
@@ -91,6 +96,7 @@ Windows 與 Android 封裝包含 SHA256SUMS.txt。
 | Android | `android/v1.06.1` | `39b52d9` | `android/` 與 `shared/` |
 | Linux | `linux/v1.06.1` | `3f4fd19` | `linux/` |
 | Linux | `linux/v1.06` | `71464c6` | `linux/` |
+| Windows | `windows/v1.07` | 本次 Windows 正式版提交 | `windows/` 與 `shared/` |
 | Windows | `windows/v1.06.1` | `06db6fb` | `windows/` 與 `shared/` |
 | Windows | `windows/v1.06` | `0a98bf2` | `windows/` 與 `shared/` |
 | Android | `android/v1.06` | `39a800e` | `android/` 與 `shared/` |
