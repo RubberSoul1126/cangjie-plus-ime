@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | Windows | v1.07 | 正式版，Caps Lock 誤按保留組字，大寫狀態可正常輸入倉頡與選字 |
 | Android | v1.07 | 正式版，升級小麥＋新酷音台灣繁體聯想詞庫、每頁 8 字候選與主鍵盤數字／標點下滑對齊 |
-| Linux | v1.06.1 | 正式版，一鍵安裝包，含提交預覽、頂端純字根顯示與 Fcitx5 統一中英切換 |
+| Linux | v1.07 | Caps Lock 修正已通過使用者實測，含備份與手動部署流程 |
 
 版本對照與 Git 還原標籤見 [版本紀錄](docs/VERSIONS.md)。
 安裝步驟見 [Windows 說明](docs/windows-install.txt)、[Android 說明](docs/android-install.txt) 及 [Linux 說明](linux/README.md)。

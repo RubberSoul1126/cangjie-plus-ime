@@ -6,15 +6,30 @@
 | --- | --- | --- | --- |
 | Windows | v1.07 | `windows/rime/` 與 `shared/` | Caps Lock 修正已通過使用者實測與 471 項引擎檢查；還原標籤為 `windows/v1.07` |
 | Android | v1.07 | `android/` 與 `shared/` | 使用者實測確認發佈正式版，升級小麥＋新酷音台灣繁體聯想詞庫、每頁 8 字候選與主鍵盤下滑副字元對齊；還原標籤為 `android/v1.07` |
-| Linux | v1.06.1 | `linux/` | 使用者實測成功，一鍵安裝包（含提交預覽、純字根頂端列、切出自動提交與 Shift `noop`）；還原標籤為 `linux/v1.06.1` |
+| Linux | v1.07 | `linux/` | Caps Lock 修正已通過 Linux Rime 1.10.0 使用者實測，含安全安裝流程；還原標籤為 `linux/v1.07` |
 
 三平台共用已定稿的 13K 字庫、萬用碼索引與排序；Windows 與 Android 另含繁中聯想資料。
 平台 Lua 分別處理各自的候選顯示、錯碼提示、開關保存及按鍵行為。
+
+2026-12-20 Linux 正式版定為 v1.07，承接使用者已實測成功的 Test3。
+新增 `cj_caps_lock.lua`，同時處理大寫鍵碼與 Caps Lock 旗標，保留組字及反白候選。
+使用 `KeyEvent(string)` 相容 Rime 1.10.0 搭配的 librime-lua 20230917，Rime 內部 Shift／Caps Lock 仍為 `noop`。
+使用者已在 Linux Mint 的 Fcitx5-Rime 5.1.4／Rime 1.10.0 環境確認成功。
+Windows Rime 1.17.0 搭配舊建構介面限制通過 72 項按鍵檢查，隔離安裝／還原檢查通過 15 項。
+安全安裝流程一併納入，朋友原先 Openbox 凍結的根因與原環境修復結果仍待驗證。
 
 2026-12-20 Windows 正式版定為 v1.07，承接已實測成功的 v1.06.2 Test1。
 新增 `cj_caps_lock.lua`，中文模式保留組字與反白候選，將 Caps Lock 狀態下的字母及選字按鍵正規化。
 使用者確認 Caps Lock 燈號正常切換、倉頡拆字正常，重新開機後 Options+ 通知恢復正常。
 471 項引擎檢查已通過，包含重碼、萬用碼、標點、大寫字根、英文模式及 Shift 確認選字。
+
+2026-12-01 Linux 安裝流程準備 v1.06.2 Test1，保留 `rime/` 與 `fcitx5/rime.conf` 的 v1.06.1 內容。
+舊安裝程序確實會結束／重啟 Fcitx5、自動要求部署及安裝套件；Openbox 凍結的唯一根因尚未確定。
+修正版改為只查詢依賴、預先備份將更新的檔案、保留既有 Rime 方案清單及 Fcitx5 設定，
+檔案完成後提示正常登出／登入再手動啟用及部署。不呼叫服務控制命令或套件管理員進行修改。
+當時製作 `dist/Traditional_Cangjie3_13K_Linux_v1.06.2_Test1.zip`，安全安裝流程現隨 Linux v1.07 提交；Openbox 原環境驗證仍待完成。
+Windows Git Bash 下的語法、基本靜態掃描及 15 項隔離檔案安裝／還原檢查已通過，
+可用 `bash tools/check_linux_installer.sh` 重跑；此結果不代表 Openbox 凍結已修復。
 
 2026-12-14 Android 正式版升級為 v1.07：
 - `android/rime/predict.db`（來源與 TSV 置於 `third_party/tw-predict/`）：以小麥注音（McBopomofo `phrase.occ`）為主、新酷音（`libchewing-data` `tsi.csv`）補齊缺字與常用詞，對數標準化融合（4,932 開頭字、93,319 條台灣繁體聯想），取代原本僅 54,381 條且缺口語詞的 `kenspc` 詞庫。
@@ -80,13 +95,13 @@ Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
 
 - `Traditional_Cangjie3_13K_Windows_v1.07_Full.zip`
 - `Traditional_Cangjie3_13K_Android_v1.07_Import.zip`
-- `Traditional_Cangjie3_13K_Linux_v1.06.1.zip`
+- `Traditional_Cangjie3_13K_Linux_v1.07.zip`
 
 `dist/Traditional_Cangjie3_13K_Android_v1.05.1_Import.zip` 保存前一個成功使用版本的版號修正包，供手機還原。
 `dist/Traditional_Cangjie3_13K_Windows_v1.05.1_Full.zip` 保存 Windows 前一個成功使用版本，供完整還原。
 `dist/Traditional_Cangjie3_13K_Linux_v1.06.zip` 保存 Linux 前一個扁平版備份。
 產物目錄由 Git 排除，正式發佈時以 GitHub Releases 或另存備份保存 ZIP。
-Windows 與 Android 封裝包含 SHA256SUMS.txt。
+目前三平台正式封裝均包含 SHA256SUMS.txt。
 
 ## 已提交的還原點
 
@@ -94,6 +109,7 @@ Windows 與 Android 封裝包含 SHA256SUMS.txt。
 | --- | --- | --- | --- |
 | Android | `android/v1.07` | 本次 Android 正式版提交 | `android/`、`shared/` 與 `third_party/tw-predict/` |
 | Android | `android/v1.06.1` | `39b52d9` | `android/` 與 `shared/` |
+| Linux | `linux/v1.07` | 本次 Linux 正式版提交 | `linux/` |
 | Linux | `linux/v1.06.1` | `3f4fd19` | `linux/` |
 | Linux | `linux/v1.06` | `71464c6` | `linux/` |
 | Windows | `windows/v1.07` | 本次 Windows 正式版提交 | `windows/` 與 `shared/` |

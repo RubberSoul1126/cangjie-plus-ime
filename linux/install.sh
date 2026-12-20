@@ -1,112 +1,173 @@
 #!/usr/bin/env bash
-# 倉頡三代 13K - Linux Fcitx5 / Rime v1.06.1 一鍵安裝與更新腳本
-set -euo pipefail
+# 倉頡三代 13K - Linux 安裝流程 v1.07（Caps Lock 字根處理與安全安裝）
+set -Eeuo pipefail
+umask 077
+
+STAGE="檢查安裝來源"
+BACKUP_DIR=""
+on_error() {
+  local status=$? line=$1
+  trap - ERR
+  printf '\n[錯誤] %s失敗（第 %s 行，狀態 %s）。\n' "$STAGE" "$line" "$status" >&2
+  if [[ -n "$BACKUP_DIR" ]]; then
+    printf '備份／還原指令：bash %q\n' "$BACKUP_DIR/restore.sh" >&2
+  fi
+  printf '安裝已停止。請保留以上輸出；完成登出前不要重啟輸入法服務。\n' >&2
+  exit "$status"
+}
+trap 'on_error "$LINENO"' ERR
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC_RIME="$SCRIPT_DIR/rime"
 SRC_CONF="$SCRIPT_DIR/fcitx5/rime.conf"
-
 RIME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fcitx5/rime"
 FCITX_CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/fcitx5/conf"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/cangjie3-installer"
 
-if [[ ! -d "$SRC_RIME" || ! -f "$SRC_CONF" ]]; then
-  echo "錯誤：找不到 rime/ 或 fcitx5/rime.conf，請先完整解壓 ZIP 後再執行本腳本。" >&2
+if (( $# != 0 )); then
+  printf '用法：bash install.sh（以一般使用者執行，不加 sudo）。\n' >&2
+  exit 1
+fi
+if (( EUID == 0 )); then
+  printf '[錯誤] 請以桌面登入的一般使用者執行，不要使用 sudo。\n' >&2
+  exit 1
+fi
+for directory in "$RIME_DIR" "$FCITX_CONF_DIR" "$STATE_DIR"; do
+  if [[ "$directory" != /* ]]; then
+    printf '[錯誤] HOME 與 XDG 目錄必須是絕對路徑：%s\n' "$directory" >&2
+    exit 1
+  fi
+done
+
+rime_files=(
+  cangjie.schema.yaml cangjie.custom.yaml cangjie.dict.yaml
+  cangjie_trad13053.dict.yaml default.custom.yaml
+  lua/cj_caps_lock.lua lua/cj_committed_roots.lua lua/cj_13k_star.lua lua/cj_13k_star_key.lua
+  lua/cj_13k_star_index.tsv lua/ms_cangjie_space.lua lua/cj_error_beep_linux.lua
+)
+for relative in "${rime_files[@]}"; do
+  if [[ ! -f "$SRC_RIME/$relative" ]]; then
+    printf '[錯誤] 缺少來源檔案：%s；請完整解壓安裝包。\n' "$relative" >&2
+    exit 1
+  fi
+done
+if [[ ! -f "$SRC_CONF" ]]; then
+  printf '[錯誤] 缺少來源 fcitx5/rime.conf。\n' >&2
   exit 1
 fi
 
-echo "=== 倉頡三代 13K (Linux v1.06.1) 安裝／更新 ==="
-
-# 1. 檢查並自動安裝缺少的必要套件（Ubuntu / Linux Mint 使用 apt-get）
+echo '=== 倉頡三代 13K 安裝流程 v1.07（方案 v1.07）==='
+STAGE="檢查必要套件"
+echo '[1/4] 檢查必要套件（僅查詢，不呼叫 sudo／apt、不更新套件清單）。'
+packages=(fcitx5 fcitx5-rime fcitx5-config-qt librime-plugin-lua pulseaudio-utils sound-theme-freedesktop)
 missing=()
-command -v fcitx5 >/dev/null 2>&1 || missing+=("fcitx5")
-if [[ ! -f /usr/share/fcitx5/addon/rime.conf ]]; then
-  missing+=("fcitx5-rime")
-fi
-command -v fcitx5-configtool >/dev/null 2>&1 || missing+=("fcitx5-config-qt")
-if ! find /usr/lib /usr/lib64 -name 'librime-lua.so*' -print -quit 2>/dev/null | grep -q .; then
-  missing+=("librime-plugin-lua")
-fi
-command -v paplay >/dev/null 2>&1 || missing+=("pulseaudio-utils")
-if [[ ! -f /usr/share/sounds/freedesktop/stereo/dialog-error.oga ]]; then
-  missing+=("sound-theme-freedesktop")
-fi
-
-if (( ${#missing[@]} > 0 )); then
-  echo "[0/3] 偵測到尚未安裝以下項目：${missing[*]}"
-  if command -v apt-get >/dev/null 2>&1; then
-    echo "      將透過 apt-get 自動安裝（可能需要輸入系統密碼）..."
-    if [[ "$(id -u)" -ne 0 ]] && command -v sudo >/dev/null 2>&1; then
-      sudo apt-get update
-      sudo apt-get install -y "${missing[@]}"
-    else
-      apt-get update
-      apt-get install -y "${missing[@]}"
+if command -v dpkg-query >/dev/null 2>&1; then
+  for package in "${packages[@]}"; do
+    if [[ "$(dpkg-query -W -f='${Status}' "$package" 2>/dev/null || true)" != 'install ok installed' ]]; then
+      missing+=("$package")
     fi
-    echo
-  else
-    echo "      目前系統未使用 apt-get，請自行安裝對應的 Fcitx5、Rime、Lua、paplay 與 Freedesktop 音效主題。"
-    echo
-  fi
-fi
-
-# 2. 複製倉頡方案、字庫與 Lua
-mkdir -p "$RIME_DIR/lua"
-cp -f "$SRC_RIME/cangjie.schema.yaml" \
-      "$SRC_RIME/cangjie.custom.yaml" \
-      "$SRC_RIME/cangjie.dict.yaml" \
-      "$SRC_RIME/cangjie_trad13053.dict.yaml" \
-      "$RIME_DIR/"
-cp -f "$SRC_RIME/lua/"* "$RIME_DIR/lua/"
-# 移除 v1.06 舊版不再使用的濾鏡，避免殘留
-rm -f "$RIME_DIR/lua/cj_input_roots.lua"
-echo "[1/3] 已更新倉頡方案與 Lua 到：$RIME_DIR"
-
-# 保護既有的其他 Rime 方案設定
-TARGET_DEFAULT="$RIME_DIR/default.custom.yaml"
-if [[ ! -f "$TARGET_DEFAULT" ]]; then
-  cp -f "$SRC_RIME/default.custom.yaml" "$TARGET_DEFAULT"
-  echo "      已建立 default.custom.yaml（啟用 cangjie 方案）。"
-elif cmp -s "$SRC_RIME/default.custom.yaml" "$TARGET_DEFAULT"; then
-  echo "      default.custom.yaml 已是倉頡設定，維持不變。"
-elif grep -Eq 'schema:[[:space:]]*cangjie\b' "$TARGET_DEFAULT"; then
-  echo "      保留您原本的 default.custom.yaml（已包含 cangjie 方案）。"
+  done
 else
-  echo "[注意] 偵測到您已有其他 Rime 方案設定，未覆蓋：$TARGET_DEFAULT"
-  echo "       請手動在 schema_list 加入：- schema: cangjie"
+  printf '[錯誤] 自動套件檢查適用於 Mint／Ubuntu；其他發行版請依 README 手動安裝。\n' >&2
+  exit 1
+fi
+if (( ${#missing[@]} > 0 )); then
+  printf '[缺少套件] %s\n' "${missing[*]}" >&2
+  printf '尚未寫入任何使用者設定。請另行檢視套件管理員的安裝計畫，例如：\n' >&2
+  printf '  sudo apt-get --simulate install --no-upgrade' >&2
+  printf ' %q' "${missing[@]}" >&2
+  printf '\n確認變更後自行安裝；若有套件變動，先登出／登入，再重跑本腳本。\n' >&2
+  exit 1
 fi
 
-# 3. 寫入 Fcitx5 中州韻設定（先暫停執行中的 Fcitx5，避免記憶體覆寫）
-WAS_RUNNING=0
-if pgrep -x fcitx5 >/dev/null 2>&1; then
-  WAS_RUNNING=1
-  if command -v fcitx5-remote >/dev/null 2>&1; then
-    fcitx5-remote -e >/dev/null 2>&1 || true
-    for _ in 1 2 3 4 5 6; do
-      pgrep -x fcitx5 >/dev/null 2>&1 || break
-      sleep 0.3
-    done
+# 先建立完整寫入計畫；保留既有 default.custom.yaml 與 Fcitx5 rime.conf。
+sources=()
+targets=()
+keys=()
+plan_file() {
+  local source=$1 target=$2 key=$3
+  if [[ -L "$target" || ( -e "$target" && ! -f "$target" ) ]]; then
+    printf '[錯誤] 目標不是一般檔案或為符號連結，停止寫入：%s\n' "$target" >&2
+    return 1
   fi
-fi
+  if [[ -f "$target" ]] && cmp -s "$source" "$target"; then
+    return 0
+  fi
+  sources+=("$source")
+  targets+=("$target")
+  keys+=("$key")
+}
 
-mkdir -p "$FCITX_CONF_DIR"
-cp -f "$SRC_CONF" "$FCITX_CONF_DIR/rime.conf"
-echo "[2/3] 已套用 Fcitx5 中州韻設定到：$FCITX_CONF_DIR/rime.conf"
-
-# 4. 重啟 Fcitx5 並嘗試自動觸發 Rime 重新部署
-if (( WAS_RUNNING == 1 )) && [[ -n "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ]]; then
-  if ! pgrep -x fcitx5 >/dev/null 2>&1; then
-    nohup fcitx5 -d >/dev/null 2>&1 </dev/null &
-    sleep 1.5
+STAGE="準備備份與寫入計畫"
+echo '[2/4] 保留現有輸入法清單與 Fcitx5 設定，備份將更新的檔案。'
+for directory in "$RIME_DIR" "$RIME_DIR/lua" "$FCITX_CONF_DIR"; do
+  if [[ -L "$directory" || ( -e "$directory" && ! -d "$directory" ) ]]; then
+    printf '[錯誤] 安裝目標目錄無效或為符號連結：%s\n' "$directory" >&2
+    exit 1
   fi
-  if command -v dbus-send >/dev/null 2>&1; then
-    dbus-send --session --dest=org.fcitx.Fcitx5 /rime org.fcitx.Fcitx.Rime1.Deploy >/dev/null 2>&1 || true
+done
+for relative in "${rime_files[@]}"; do
+  if [[ "$relative" == default.custom.yaml && ( -e "$RIME_DIR/$relative" || -L "$RIME_DIR/$relative" ) ]]; then
+    printf '[保留] %s；請自行確認 schema_list 包含 cangjie。\n' "$RIME_DIR/$relative"
+    continue
   fi
-  echo "[3/3] 已重新啟動 Fcitx5 並送出 Rime 重新部署請求。"
+  plan_file "$SRC_RIME/$relative" "$RIME_DIR/$relative" "rime/$relative"
+done
+if [[ -e "$FCITX_CONF_DIR/rime.conf" || -L "$FCITX_CONF_DIR/rime.conf" ]]; then
+  printf '[保留] %s；提交預覽等設定請登入後以設定介面確認。\n' "$FCITX_CONF_DIR/rime.conf"
 else
-  echo "[3/3] 檔案已就緒。請於桌面啟動 Fcitx5 後，執行「Rime → 重新部署」。"
+  plan_file "$SRC_CONF" "$FCITX_CONF_DIR/rime.conf" 'fcitx5/rime.conf'
 fi
 
-echo
-echo "安裝完成！"
-echo "若首次安裝，請在 fcitx5-configtool 把「中州韻（Rime）」加入輸入法清單。"
-echo "若切換後未立即看到新版效果，請點系統匣 Fcitx5 圖示 → Rime → 重新部署（Deploy）。"
+if (( ${#targets[@]} > 0 )); then
+  mkdir -p "$STATE_DIR"
+  BACKUP_DIR="$(mktemp -d "$STATE_DIR/$(date +%Y%m%d-%H%M%S)-XXXXXX")"
+  # 先備份所有舊檔，再寫入任何目標。還原腳本不啟停服務或觸發部署。
+  printf '#!/usr/bin/env bash\nset -euo pipefail\n' > "$BACKUP_DIR/restore.sh"
+  cat >> "$BACKUP_DIR/restore.sh" <<'RESTORE_HEADER'
+echo '還原將覆蓋本次安裝涉及的檔案，並移除本次新增的檔案。'
+echo '請先關閉工作並登出圖形桌面，在文字主控台以原使用者執行。'
+if [[ "${1:-}" != --yes ]]; then
+  read -r -p '確定還原？輸入 RESTORE：' answer
+  [[ "$answer" == RESTORE ]] || exit 1
+fi
+RESTORE_HEADER
+  : > "$BACKUP_DIR/changes.txt"
+  for i in "${!targets[@]}"; do
+    target=${targets[$i]}
+    if [[ -f "$target" ]]; then
+      original="$BACKUP_DIR/files/${keys[$i]}"
+      mkdir -p "$(dirname "$original")"
+      cp -p -- "$target" "$original"
+      printf 'cp -p -- %q %q\n' "$original" "$target" >> "$BACKUP_DIR/restore.sh"
+      printf '更新\t%s\n' "$target" >> "$BACKUP_DIR/changes.txt"
+    else
+      printf 'rm -f -- %q\n' "$target" >> "$BACKUP_DIR/restore.sh"
+      printf '新增\t%s\n' "$target" >> "$BACKUP_DIR/changes.txt"
+    fi
+  done
+  printf "echo '已還原本次安裝的檔案；請重新登入，再手動部署 Rime（若仍使用）。'\n" >> "$BACKUP_DIR/restore.sh"
+  printf '備份與變更清單：%s\n' "$BACKUP_DIR"
+fi
+
+STAGE="複製方案檔案"
+echo '[3/4] 複製方案與必要設定（不修改 Fcitx5 profile、主設定、內建倉頡及自動啟動設定）。'
+for i in "${!targets[@]}"; do
+  target=${targets[$i]}
+  mkdir -p "$(dirname "$target")"
+  printf '[寫入] %s\n' "$target"
+  cp -- "${sources[$i]}" "$target"
+done
+# 舊 cj_input_roots.lua 即使存在也保留；目前方案已不載入它。
+
+STAGE="完成檔案準備"
+echo '[4/4] 檔案準備完成；尚未啟用或部署 Rime。'
+echo '請先儲存工作，正常登出圖形桌面並重新登入。不要在目前工作階段重啟 Fcitx5。'
+echo '重新登入後，以 fcitx5-configtool 手動加入「中州韻（Rime）」，保留原本的倉頡輸入法。'
+echo '如有既有 rime.conf，請在 Rime 設定中確認「提交預覽」等選項，詳見 README。'
+echo '切換至 Rime，再由系統匣「Rime → 重新部署」手動部署，完成後選擇「傳統倉頡」。'
+if [[ -n "$BACKUP_DIR" ]]; then
+  printf '若需還原，先登出圖形桌面，再執行：bash %q\n' "$BACKUP_DIR/restore.sh"
+else
+  echo '本次沒有需要更新的檔案。'
+fi
