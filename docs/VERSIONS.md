@@ -5,11 +5,17 @@
 | 平台 | 版本 | 來源 | 狀態 |
 | --- | --- | --- | --- |
 | Windows | v1.07 | `windows/rime/` 與 `shared/` | Caps Lock 修正已通過使用者實測與 471 項引擎檢查；還原標籤為 `windows/v1.07` |
-| Android | v1.07 | `android/` 與 `shared/` | 使用者實測確認發佈正式版，升級小麥＋新酷音台灣繁體聯想詞庫、每頁 8 字候選與主鍵盤下滑副字元對齊；還原標籤為 `android/v1.07` |
+| Android | v1.07.1 | `android/` 與 `shared/` | Test1 匯入包已通過手機實測，更新聯想排序及倉頡三顯示名稱；還原標籤為 `android/v1.07.1` |
 | Linux | v1.07 | `linux/` | Caps Lock 修正已通過 Linux Rime 1.10.0 使用者實測，含安全安裝流程；還原標籤為 `linux/v1.07` |
 
 三平台共用已定稿的 13K 字庫、萬用碼索引與排序；Windows 與 Android 另含繁中聯想資料。
 平台 Lua 分別處理各自的候選顯示、錯碼提示、開關保存及按鍵行為。
+
+2026-12-20 Android 正式版定為 v1.07.1，承接使用者已在手機實測成功的 v1.07.1 Test1 Import。
+聯想詞庫以小麥注音詞彙為範圍，搭配 OpenSubtitles 台灣繁體字幕統計調整排序，收錄 4,549 個開頭字與 78,127 筆後續詞。
+更新詞頻去重處理及聯想測試預期結果，保留每頁 8 字候選、倉頡字根鍵盤與原有 Lua 行為。
+加入 `external/data/inputmethod/rime.conf`，將輸入法顯示名稱設為「倉頡三」。
+正式版移除 Test1 標記，匯入包格式與已驗收測試包相同，還原標籤為 `android/v1.07.1`。
 
 2026-12-20 Linux 正式版定為 v1.07，承接使用者已實測成功的 Test3。
 新增 `cj_caps_lock.lua`，同時處理大寫鍵碼與 Caps Lock 旗標，保留組字及反白候選。
@@ -94,7 +100,7 @@ Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
 執行 `tools/package_release.py` 後，Windows 與 Android 當前封裝寫入 `dist/`；Linux 封裝收錄 `linux/` 內的安裝腳本、`fcitx5/rime.conf`、`rime/` 與 `README.md`。
 
 - `Traditional_Cangjie3_13K_Windows_v1.07_Full.zip`
-- `Traditional_Cangjie3_13K_Android_v1.07_Import.zip`
+- `Traditional_Cangjie3_13K_Android_v1.07.1_Import.zip`
 - `Traditional_Cangjie3_13K_Linux_v1.07.zip`
 
 `dist/Traditional_Cangjie3_13K_Android_v1.05.1_Import.zip` 保存前一個成功使用版本的版號修正包，供手機還原。
@@ -107,7 +113,8 @@ Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
 
 | 平台 | 既有標籤 | 提交 | 標籤當時的來源路徑 |
 | --- | --- | --- | --- |
-| Android | `android/v1.07` | 本次 Android 正式版提交 | `android/`、`shared/` 與 `third_party/tw-predict/` |
+| Android | `android/v1.07.1` | 本次 Android 正式版提交 | `android/`、`shared/` 與 `third_party/tw-predict/` |
+| Android | `android/v1.07` | `998a272` | `android/`、`shared/` 與 `third_party/tw-predict/` |
 | Android | `android/v1.06.1` | `39b52d9` | `android/` 與 `shared/` |
 | Linux | `linux/v1.07` | 本次 Linux 正式版提交 | `linux/` |
 | Linux | `linux/v1.06.1` | `3f4fd19` | `linux/` |

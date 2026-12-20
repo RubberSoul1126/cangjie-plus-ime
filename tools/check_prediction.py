@@ -600,7 +600,7 @@ def main():
         if next_page["page_no"] > 0:
             predictions.extend(next_page["candidates"])
         if args.root_preview:
-            expected_prefix = ["們", "的", "國", "們的", "想", "不", "是", "也"]
+            expected_prefix = ["們", "的", "們的", "是", "覺得", "想", "不", "要"]
             check("Traditional prediction contents across pages",
                   predictions[:len(expected_prefix)] == expected_prefix and len(predictions) > len(expected_prefix),
                   predictions)

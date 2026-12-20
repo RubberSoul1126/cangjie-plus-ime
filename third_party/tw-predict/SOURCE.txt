@@ -1,29 +1,35 @@
-Taiwan Traditional next-word prediction database (Android v1.07)
+Taiwan Traditional next-word prediction database (Android v1.07.1)
 
 Built: 2026-12-14
 Runtime binary: android/rime/predict.db (Rime::Predict/1.0, Darts-clone + MARISA)
-Size: 914916 bytes
-SHA256: 7b227d17ff6b6019ef7901636b9e9ff2600d3b9ab7825fe6b466ea5276ee1426
-Editable TSV source: third_party/tw-predict/predict-tw-mcbopomofo-chewing.tsv
-Entries: 4932 head characters, 93319 continuations (top 80 per head)
+Size: 773168 bytes
+SHA256: 4797df7160eb8682583e2b87a6afd66fe0e16dc0ddee6b4e4291da29021a29fc
+Editable TSV source: third_party/tw-predict/predict-tw-mcbopomofo-subtitles.tsv
+Entries: 4549 head characters, 78127 continuations (top 80 per head)
 
-Upstream Taiwan Traditional phrase sources:
+Vocabulary whitelist (100% Taiwan Traditional):
 1. OpenVanilla McBopomofo (小麥注音) — Source/Data/phrase.occ
    https://github.com/openvanilla/McBopomofo
    License: MIT (see McBopomofo-LICENSE.txt)
-2. libchewing-data (新酷音) — dict/chewing/tsi.csv (2025.11.17)
-   https://github.com/chewing/libchewing-data
-   https://codeberg.org/chewing/libchewing-data
-   License: LGPL-2.1-or-later
+   (Plus automatic 台 -> 臺 head mirroring for modern traditional 臺 phrases.)
+
+Conversational weighting corpus (scoring only; adds zero external vocabulary):
+2. OPUS OpenSubtitles v2018 zh_tw (Taiwan Traditional subtitles, 1,456,479 raw lines)
+   https://opus.nlpl.eu/OpenSubtitles-v2018.php
+   https://object.pouta.csc.fi/OPUS-OpenSubtitles/v2018/mono/zh_tw.txt.gz
+   Only aggregate frequency counts on McBopomofo whitelist phrases are used.
 
 Synthesis rule:
-- Keep pure CJK phrases of length 2..4 with freq > 0 from both sources.
+- Keep pure CJK phrases of length 2..4 with freq > 0 from McBopomofo (plus 台 -> 臺 mirror).
 - Split each phrase into head (1st char) -> tail (remaining 1..3 chars).
-- Log-normalize frequencies per source: sm = ln(1 + freq_mc) / max_ln_mc,
-  sc = ln(1 + freq_chewing) / max_ln_chewing.
-- Scale libchewing by 0.78 so modern McBopomofo Taiwan frequencies lead while
-  libchewing fills missing heads/words (such as 臺-headed phrases).
-- Blended score = max(sm, 0.78 * sc) + 0.08 * min(sm, 0.78 * sc), with -0.04
-  adjustment for 3-char tails (4-char idioms), capped at top 80 per head.
+- De-nest inclusive 2-char counts in both McBopomofo and subtitle counts by subtracting
+  matching 3-char extensions: eff(AB) = max(0, raw(AB) - sum(raw(ABC))). This removes
+  clipped 1-char fragments (e.g., 沒辦, 看起, 並沒) while preserving genuine standalone
+  2-char phrases (e.g., 不知, 內政, 圖書).
+- Guard pure McBopomofo clipped fragments (eff <= 6% of raw) against subtitle simplified-char
+  leaks by capping subtitle count to McBopomofo de-nested count.
+- Log-normalize per source: sm = ln(1 + mc_eff) / max_ln_mc, ss = ln(1 + sub_eff) / max_ln_sub.
+- Weighted score = 0.70 * sm + 0.30 * ss, with +0.025 gentle tiebreaker for 2-char tails
+  (3-char phrases) and -0.03 for 3-char tails (4-char idioms), capped at top 80 per head.
 - Compiled into Rime::Predict/1.0 binary format verified bit-exact against
   librime-predict's PredictDb implementation.
