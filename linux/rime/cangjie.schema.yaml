@@ -3,7 +3,7 @@
 
 schema:
   schema_id: cangjie
-  name: 傳統倉頡
+  name: "倉頡+"
   version: "0.10"
   author:
     - 朱邦復

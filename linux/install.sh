@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 倉頡三代 13K - Linux 安裝流程 v1.07（Caps Lock 字根處理與安全安裝）
+# 倉頡+ - Linux 安裝流程 v1.07.1（Caps Lock 字根處理與安全安裝）
 set -Eeuo pipefail
 umask 077
 
@@ -9,20 +9,19 @@ on_error() {
   local status=$? line=$1
   trap - ERR
   printf '\n[錯誤] %s失敗（第 %s 行，狀態 %s）。\n' "$STAGE" "$line" "$status" >&2
-  if [[ -n "$BACKUP_DIR" ]]; then
+  if [[ -n "$BACKUP_DIR" && -f "$BACKUP_DIR/restore.sh" ]]; then
     printf '備份／還原指令：bash %q\n' "$BACKUP_DIR/restore.sh" >&2
+  elif [[ -n "$BACKUP_DIR" ]]; then
+    printf '備份尚未完成，尚未修改目標檔案。備份目錄：%s\n' "$BACKUP_DIR" >&2
   fi
   printf '安裝已停止。請保留以上輸出；完成登出前不要重啟輸入法服務。\n' >&2
   exit "$status"
 }
 trap 'on_error "$LINENO"' ERR
 
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_DIR="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 SRC_RIME="$SCRIPT_DIR/rime"
 SRC_CONF="$SCRIPT_DIR/fcitx5/rime.conf"
-RIME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fcitx5/rime"
-FCITX_CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/fcitx5/conf"
-STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/cangjie3-installer"
 
 if (( $# != 0 )); then
   printf '用法：bash install.sh（以一般使用者執行，不加 sudo）。\n' >&2
@@ -32,6 +31,15 @@ if (( EUID == 0 )); then
   printf '[錯誤] 請以桌面登入的一般使用者執行，不要使用 sudo。\n' >&2
   exit 1
 fi
+if [[ ${HOME:-} != /* ]]; then
+  printf '[錯誤] HOME 未設定或不是絕對路徑。\n' >&2
+  exit 1
+fi
+
+RIME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/fcitx5/rime"
+FCITX_CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/fcitx5/conf"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/cangjie3-installer"
+
 for directory in "$RIME_DIR" "$FCITX_CONF_DIR" "$STATE_DIR"; do
   if [[ "$directory" != /* ]]; then
     printf '[錯誤] HOME 與 XDG 目錄必須是絕對路徑：%s\n' "$directory" >&2
@@ -56,7 +64,7 @@ if [[ ! -f "$SRC_CONF" ]]; then
   exit 1
 fi
 
-echo '=== 倉頡三代 13K 安裝流程 v1.07（方案 v1.07）==='
+echo '=== 倉頡+ 安裝流程 v1.07.1（方案 v1.07.1）==='
 STAGE="檢查必要套件"
 echo '[1/4] 檢查必要套件（僅查詢，不呼叫 sudo／apt、不更新套件清單）。'
 packages=(fcitx5 fcitx5-rime fcitx5-config-qt librime-plugin-lua pulseaudio-utils sound-theme-freedesktop)
@@ -123,8 +131,13 @@ if (( ${#targets[@]} > 0 )); then
   mkdir -p "$STATE_DIR"
   BACKUP_DIR="$(mktemp -d "$STATE_DIR/$(date +%Y%m%d-%H%M%S)-XXXXXX")"
   # 先備份所有舊檔，再寫入任何目標。還原腳本不啟停服務或觸發部署。
-  printf '#!/usr/bin/env bash\nset -euo pipefail\n' > "$BACKUP_DIR/restore.sh"
-  cat >> "$BACKUP_DIR/restore.sh" <<'RESTORE_HEADER'
+  restore_pending="$BACKUP_DIR/restore.pending"
+  printf '#!/usr/bin/env bash\nset -euo pipefail\n' > "$restore_pending"
+  cat >> "$restore_pending" <<'RESTORE_HEADER'
+if (( EUID == 0 )); then
+  printf '[錯誤] 請以安裝時的同一個一般使用者執行還原，不要使用 sudo。\n' >&2
+  exit 1
+fi
 echo '還原將覆蓋本次安裝涉及的檔案，並移除本次新增的檔案。'
 echo '請先關閉工作並登出圖形桌面，在文字主控台以原使用者執行。'
 if [[ "${1:-}" != --yes ]]; then
@@ -139,24 +152,41 @@ RESTORE_HEADER
       original="$BACKUP_DIR/files/${keys[$i]}"
       mkdir -p "$(dirname "$original")"
       cp -p -- "$target" "$original"
-      printf 'cp -p -- %q %q\n' "$original" "$target" >> "$BACKUP_DIR/restore.sh"
+      printf 'cp -p -- %q %q\n' "$original" "$target" >> "$restore_pending"
       printf '更新\t%s\n' "$target" >> "$BACKUP_DIR/changes.txt"
     else
-      printf 'rm -f -- %q\n' "$target" >> "$BACKUP_DIR/restore.sh"
+      printf 'rm -f -- %q\n' "$target" >> "$restore_pending"
       printf '新增\t%s\n' "$target" >> "$BACKUP_DIR/changes.txt"
     fi
   done
-  printf "echo '已還原本次安裝的檔案；請重新登入，再手動部署 Rime（若仍使用）。'\n" >> "$BACKUP_DIR/restore.sh"
+  printf "echo '已還原本次安裝的檔案；請重新登入，再手動部署 Rime（若仍使用）。'\n" >> "$restore_pending"
+  bash -n "$restore_pending"
+  mv -fT -- "$restore_pending" "$BACKUP_DIR/restore.sh"
   printf '備份與變更清單：%s\n' "$BACKUP_DIR"
 fi
 
 STAGE="複製方案檔案"
 echo '[3/4] 複製方案與必要設定（不修改 Fcitx5 profile、主設定、內建倉頡及自動啟動設定）。'
+temp_file=""
+cleanup_temp_file() {
+  if [[ -n "$temp_file" ]]; then
+    rm -f -- "$temp_file"
+  fi
+}
+trap cleanup_temp_file EXIT
+
 for i in "${!targets[@]}"; do
   target=${targets[$i]}
-  mkdir -p "$(dirname "$target")"
+  target_dir=$(dirname -- "$target")
+  mkdir -p -- "$target_dir"
   printf '[寫入] %s\n' "$target"
-  cp -- "${sources[$i]}" "$target"
+  temp_file=$(mktemp -- "$target_dir/.cangjie3-tmp.XXXXXX")
+  cp -- "${sources[$i]}" "$temp_file"
+  if [[ -f "$target" ]]; then
+    chmod --reference="$target" -- "$temp_file"
+  fi
+  mv -fT -- "$temp_file" "$target"
+  temp_file=""
 done
 # 舊 cj_input_roots.lua 即使存在也保留；目前方案已不載入它。
 
@@ -165,7 +195,7 @@ echo '[4/4] 檔案準備完成；尚未啟用或部署 Rime。'
 echo '請先儲存工作，正常登出圖形桌面並重新登入。不要在目前工作階段重啟 Fcitx5。'
 echo '重新登入後，以 fcitx5-configtool 手動加入「中州韻（Rime）」，保留原本的倉頡輸入法。'
 echo '如有既有 rime.conf，請在 Rime 設定中確認「提交預覽」等選項，詳見 README。'
-echo '切換至 Rime，再由系統匣「Rime → 重新部署」手動部署，完成後選擇「傳統倉頡」。'
+echo '切換至 Rime，再由系統匣「Rime → 重新部署」手動部署，完成後選擇「倉頡+」。'
 if [[ -n "$BACKUP_DIR" ]]; then
   printf '若需還原，先登出圖形桌面，再執行：bash %q\n' "$BACKUP_DIR/restore.sh"
 else

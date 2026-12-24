@@ -21,7 +21,8 @@ DPKG
 cat > "$TEST_ROOT/bin/cp" <<'COPY'
 #!/usr/bin/env bash
 last=${!#}
-if [[ "${MOCK_FAIL_WRITE:-0}" == 1 && "$last" == "$XDG_DATA_HOME/fcitx5/rime/cangjie.dict.yaml" ]]; then
+if [[ "${MOCK_FAIL_WRITE:-0}" == 1 && "$2" == */cangjie.dict.yaml && "$last" == */.cangjie3-tmp.* ]]; then
+  printf 'partial file\n' > "$last"
   echo 'simulated write failure' >&2
   exit 73
 fi
@@ -77,6 +78,15 @@ pass 'Fresh install copies the unchanged scheme and Commit preview template'
 restore=$(backup_path)
 [[ -f "$restore" ]]
 bash -n "$restore"
+# Exercise the root rejection in a copy without running the test as root.
+sed 's/(( EUID == 0 ))/(( 0 == 0 ))/' "$restore" > "$CASE_DIR/restore-as-root.sh"
+if bash "$CASE_DIR/restore-as-root.sh" --yes > "$CASE_DIR/root.log" 2>&1; then
+  echo 'Expected root restore to be rejected' >&2
+  exit 1
+fi
+grep -q '不要使用 sudo' "$CASE_DIR/root.log"
+cmp "$CASE_DIR/package/rime/cangjie.custom.yaml" "$RIME_TARGET/cangjie.custom.yaml"
+pass 'Restore rejects root before modifying files (simulated EUID)'
 bash "$restore" --yes > "$CASE_DIR/restore.log"
 check_absent "$RIME_TARGET/cangjie.custom.yaml"
 check_absent "$RIME_TARGET/default.custom.yaml"
@@ -125,6 +135,22 @@ check_absent "$RIME_TARGET"
 check_absent "$XDG_STATE_HOME"
 pass 'Missing dependency stops before settings or backup writes; no package installation'
 
+new_case invalid-home
+for invalid_home in '' 'relative-home'; do
+  if (export HOME="$invalid_home" MOCK_MISSING_PACKAGE=librime-plugin-lua; unset XDG_DATA_HOME; run_install); then
+    echo 'Expected invalid HOME to be rejected' >&2
+    exit 1
+  fi
+  grep -q 'HOME 未設定或不是絕對路徑' "$CASE_DIR/install.log"
+done
+if (unset HOME XDG_DATA_HOME; export MOCK_MISSING_PACKAGE=librime-plugin-lua; run_install); then
+  echo 'Expected unset HOME to be rejected' >&2
+  exit 1
+fi
+grep -q 'HOME 未設定或不是絕對路徑' "$CASE_DIR/install.log"
+check_absent "$XDG_STATE_HOME"
+pass 'Empty, relative and unset HOME fail before checking dependencies'
+
 new_case missing-source
 rm -- "$CASE_DIR/package/rime/lua/cj_13k_star.lua"
 if run_install; then echo 'Expected a missing-source failure' >&2; exit 1; fi
@@ -135,10 +161,14 @@ pass 'Incomplete package stops before writing user files'
 new_case write-failure
 mkdir -p "$RIME_TARGET"
 printf 'old schema\n' > "$RIME_TARGET/cangjie.schema.yaml"
+printf 'old dictionary config\n' > "$RIME_TARGET/cangjie.dict.yaml"
 export MOCK_FAIL_WRITE=1
 if run_install; then echo 'Expected a write failure' >&2; exit 1; fi
 grep -q '複製方案檔案失敗' "$CASE_DIR/install.log"
 if grep -q '\[4/4\]' "$CASE_DIR/install.log"; then echo 'False success message' >&2; exit 1; fi
+[[ "$(cat "$RIME_TARGET/cangjie.dict.yaml")" == 'old dictionary config' ]]
+[[ -z "$(find "$RIME_TARGET" -name '.cangjie3-tmp.*' -print)" ]]
+pass 'Interrupted copy keeps the destination intact and removes the temporary file'
 unset MOCK_FAIL_WRITE
 restore=$(backup_path)
 bash "$restore" --yes > "$CASE_DIR/restore.log"
@@ -154,7 +184,12 @@ export MOCK_FAIL_BACKUP=1
 if run_install; then echo 'Expected a backup failure' >&2; exit 1; fi
 [[ "$(cat "$RIME_TARGET/cangjie.schema.yaml")" == 'old schema' ]]
 check_absent "$RIME_TARGET/cangjie.custom.yaml"
-pass 'Backup failure prevents all destination writes'
+grep -q '備份尚未完成' "$CASE_DIR/install.log"
+if grep -q '備份／還原指令' "$CASE_DIR/install.log" || [[ -n "$(backup_path)" ]]; then
+  echo 'Incomplete backup published a restore script or command' >&2
+  exit 1
+fi
+pass 'Backup failure prevents all destination writes and offers no restore command'
 
 new_case invalid-target
 mkdir -p "$RIME_TARGET/cangjie.custom.yaml"
