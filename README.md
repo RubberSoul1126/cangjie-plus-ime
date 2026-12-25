@@ -41,17 +41,30 @@
 
 ## 下載與安裝
 
-請在本儲存庫的 **Releases** 頁面依平台選擇對應的發行附件。各平台分別維護版本，檔名與安裝方式如下。
+請前往 [Releases 下載頁](https://github.com/RubberSoul1126/cangjie-plus-ime/releases)，依你使用的裝置下載對應的安裝壓縮檔（ZIP）。
 
-| 平台           | 正式版     | 發行附件                              | 安裝、更新與還原                               |
-| ------------ | ------- | --------------------------------- | -------------------------------------- |
-| Windows 小狼毫  | v1.08   | `CangjiePlus_Windows_v1.08.zip`   | [Windows 說明](docs/windows-install.txt) |
-| Android 小企鵝  | v1.07.1 | `CangjiePlus_Android_v1.07.1.zip` | [Android 說明](docs/android-install.txt) |
-| Linux Fcitx5 | v1.08   | `CangjiePlus_Linux_v1.08.zip`     | [Linux 說明](linux/README.md)            |
+| 系統平台 | 最新版本 | 下載檔名 | 完整安裝說明 |
+| --- | --- | --- | --- |
+| Windows（小狼毫） | v1.08 | `CangjiePlus_Windows_v1.08.zip` | [Windows 說明](docs/windows-install.txt) |
+| Linux（Fcitx5） | v1.08 | `CangjiePlus_Linux_v1.08.zip` | [Linux 說明](linux/README.md) |
+| Android（小企鵝 FX） | v1.07.1 | `CangjiePlus_Android_v1.07.1.zip` | [Android 說明](docs/android-install.txt) |
 
-- **Windows**　解壓 `CangjiePlus_Windows_v1.08.zip` 後，雙擊資料夾內的 **`install.bat`** 即可自動完成安裝與部署（若尚未安裝小狼毫，腳本會提示透過 Windows 內建 `winget` 一鍵安裝或開啟 [小狼毫下載頁](https://github.com/rime/weasel/releases)；既有 Rime 設定也會在覆寫前自動備份）。若遇到 Windows SmartScreen 藍框提示，點選「其他資訊 → 仍要執行」即可；手動安裝與 `Ctrl+Space` 設定見 [Windows 說明](docs/windows-install.txt)。
-- **Android**　先安裝支援自訂鍵盤的 Fcitx5 Android FX 與 Rime 外掛。已有小企鵝設定時，先匯出備份。從「進階 → 匯入使用者資料」選擇完整 ZIP，依提示重啟後部署 Rime，再選擇「倉頡三」。匯入包包含輸入法清單、鍵盤配置、字級與外觀偏好。
-- **Linux**　解壓 `CangjiePlus_Linux_v1.08.zip` 後，以一般桌面帳號執行 `bash install.sh`（會自動檢查 Fcitx5／Rime／Lua 相依套件、備份將更新的檔案並保留既有 Fcitx5 設定）。首次安裝請登出再重新登入，加入「中州韻（Rime）」後重新部署並選擇「倉頡+」；從舊版更新則直接從系統匣「Rime → 重新部署」即可。詳細步驟見 [Linux 說明](linux/README.md)。
+### Windows 安裝方式
+解壓 `CangjiePlus_Windows_v1.08.zip` 後，雙擊資料夾內的 **`install.bat`** 即可自動完成安裝與部署。
+- 尚未安裝小狼毫時，腳本會提示透過 Windows 內建 `winget` 一鍵安裝，或幫你開啟 [小狼毫下載頁](https://github.com/rime/weasel/releases)。
+- 若電腦已有舊版或個人 Rime 設定，覆寫前會自動備份。
+- 首次執行若跳出 Windows SmartScreen 藍框提示，點選「其他資訊 → 仍要執行」即可；手動安裝與 `Ctrl+Space` 設定見 [Windows 說明](docs/windows-install.txt)。
+
+### Linux 安裝方式
+解壓 `CangjiePlus_Linux_v1.08.zip` 後，在該資料夾開啟終端機，以一般使用者執行 `bash install.sh`（不要加 `sudo`）。
+- 腳本會自動檢查 Fcitx5／Rime／Lua 所需套件、備份將更新的檔案，並保留你原本的 Fcitx5 設定。
+- **首次安裝**：登出再重新登入，加入「中州韻（Rime）」後重新部署並選擇「倉頡+」。
+- **從舊版更新**：直接切到 Rime，從系統匣點「Rime → 重新部署」即可。詳細步驟見 [Linux 說明](linux/README.md)。
+
+### Android 安裝方式
+請先在手機安裝支援自訂鍵盤的 Fcitx5 Android FX 與 Rime 外掛（已有小企鵝設定時請先匯出備份）。
+- 開啟 App 的 **「進階 → 匯入使用者資料」**，直接選擇下載好的 `CangjiePlus_Android_v1.07.1.zip`（不用解壓）。
+- 依提示重啟並部署 Rime 後，切換選擇「倉頡三」即可使用（內含倉頡字根鍵盤、字級與外觀偏好）。詳細步驟見 [Android 說明](docs/android-install.txt)。
 
 
 ## 已測試環境
@@ -59,8 +72,8 @@
 | 平台 | 已測試的組合 |
 | --- | --- |
 | Windows | x64 小狼毫 0.18.0，Rime 1.18.0 |
-| Android | Fcitx5 Android FX `0.1.3-436-g45ff6b22-release`，Rime 1.17.0 |
 | Linux | Linux Mint 22.3、Cinnamon／X11、Fcitx5-Rime 5.1.4、Rime 1.10.0 |
+| Android | Fcitx5 Android FX `0.1.3-436-g45ff6b22-release`，Rime 1.17.0 |
 
 Linux 安裝腳本依 Mint／Ubuntu 的套件管理方式檢查相依套件。手動安裝與其他桌面環境的注意事項見 [Linux 說明](linux/README.md)。
 
