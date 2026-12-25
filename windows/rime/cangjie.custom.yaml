@@ -1,8 +1,8 @@
-# Cangjie+ (倉頡+) / 13K. v1.07.1: 倉頡+ display name and InitOnce sound path cache.
-# Includes v1.07 Caps Lock handling, v1.04 wildcard display and v1.04.1 invalid-code sound.
-# Ordinary Cangjie, Space and Enter logic are unchanged from v1.02 EnterFix.
+# Cangjie+ (倉頡+) / 13K+. v1.08: Daqian Zhuyin reverse lookup, 81 TW/JP/KR supplement,
+# 30K F4 extended layer, Ctrl+Space commit-and-toggle, and Taiwan conversational predict.db.
+# Includes v1.07.1 倉頡+ name & InitOnce sound cache, v1.07 Caps Lock, v1.04 wildcard.
 patch:
-  "schema/version": "1.07.1"
+  "schema/version": "1.08"
   # A scheme-local map preserves the other inherited switch-key behaviors.
   "ascii_composer/switch_key":
     Caps_Lock: noop
@@ -16,7 +16,7 @@ patch:
   "show_notifications": [schema, full_shape, simplification, extended_charset, ascii_punct, prediction]
   "switches/+":
     - {name: prediction, states: [關閉聯想, 開啟聯想]}
-  "predictor/db": predict-zht.db
+  "predictor/db": predict.db
   "predictor/max_candidates": 0
   "predictor/max_iterations": 0
   "speller/auto_clear": auto
@@ -25,6 +25,7 @@ patch:
     - predictor
     - lua_processor@*cj_committed_roots
     - ascii_composer
+    - lua_processor@*cj_zhuyin_lookup*processor
     - recognizer
     - lua_processor@*cj_13k_star_key
     - lua_processor@*ms_cangjie_space
@@ -35,6 +36,7 @@ patch:
     - navigator
     - express_editor
   "engine/filters/+":
+    - lua_filter@*cj_zhuyin_lookup*filter
     - lua_filter@*cj_input_roots
   # Matches initial states like h* / hz and full queries like yr*bn / yrzbn.
   # Starting z is excluded, preserving zx symbol table codes.
@@ -42,6 +44,8 @@ patch:
   "engine/translators":
     - predict_translator
     - punct_translator
+    - lua_translator@*cj_zhuyin_lookup*translator
     - reverse_lookup_translator
     - lua_translator@*cj_13k_star
     - table_translator
+    - lua_translator@*cj_extended

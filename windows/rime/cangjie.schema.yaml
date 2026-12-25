@@ -15,7 +15,7 @@ schema:
     - 選字順序固定不變，不自動記錄及建立詞庫
     - 取消整句輸出
   dependencies:
-    - luna_quanpin
+    - bopomofo
 
 switches:
   - name: ascii_mode
@@ -79,15 +79,14 @@ abc_segmentor:
     # - reverse_lookup  # 與拼音（反查碼）混打
 
 reverse_lookup:
-  dictionary: luna_pinyin
-  prism: luna_quanpin
+  dictionary: terra_pinyin
+  prism: bopomofo
   prefix: "`"
   suffix: "'"
-  tips: 〔拼音〕
+  tips: 〔注音〕
   preedit_format:
-    - xform/([nl])v/$1ü/
-    - xform/([nl])ue/$1üe/
-    - xform/([jqxy])v/$1u/
+    - "xform/^`//"
+    - "xlit|1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/- 6347'|ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦˉˊˇˋ˙ |"
   comment_format:
     - "xlit|abcdefghijklmnopqrstuvwxyz|日月金木水火土竹戈十大中一弓人心手口尸廿山女田難卜符|"
 
@@ -104,4 +103,4 @@ recognizer:
   import_preset: default
   patterns:
     punct: '^/([0-9]0?|[A-Za-z]+)$'
-    reverse_lookup: "`[a-z]*'?$|[a-z]+'$"
+    reverse_lookup: "^`[1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/ 6347-]*'?$"

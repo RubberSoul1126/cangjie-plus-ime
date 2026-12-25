@@ -21,6 +21,7 @@ import_tables:
 # - cangjie.3-cjk-stroke
 # - cangjie.3-cjkcomp
 - cangjie_trad13053
+- cangjie_tw_supplement
 # - cangjie.3-symbols-zx
 # - cangjie.5-base
 # - cangjie.5-base-dups

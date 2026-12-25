@@ -45,7 +45,7 @@ def assemble(platform, stage, version):
     copy_contents(REPO / "shared", runtime)
     copy_contents(REPO / platform / "rime", runtime)
     if platform == "windows":
-        copy_contents(REPO / "third_party/rime-predict-zh", stage / "third_party/rime-predict-zh")
+        copy_contents(REPO / "third_party/tw-predict", stage / "third_party/tw-predict")
         copy_contents(REPO / "third_party/weasel-data/data", runtime)
         for name in ("Weasel_DATA_SOURCE.txt", "Weasel_LICENSE.txt"):
             shutil.copy2(REPO / "third_party/weasel-data" / name, stage / "third_party" / name)
@@ -56,12 +56,7 @@ def assemble(platform, stage, version):
         shutil.copy2(REPO / "docs/windows-install.txt", stage / "安裝與還原說明.txt")
         return f"CangjiePlus_Windows_v{release_version}.zip"
 
-    if (runtime / "predict.db").is_file():
-        (runtime / "predict-zht.db").unlink()
-        copy_contents(REPO / "third_party/tw-predict", stage / "third_party/tw-predict")
-    else:
-        (runtime / "predict-zht.db").rename(runtime / "predict.db")
-        copy_contents(REPO / "third_party/rime-predict-zh", stage / "third_party/rime-predict-zh")
+    copy_contents(REPO / "third_party/tw-predict", stage / "third_party/tw-predict")
     copy_contents(REPO / "android/fcitx", stage / "external")
     shared_prefs = REPO / "android/shared_prefs"
     if shared_prefs.is_dir():

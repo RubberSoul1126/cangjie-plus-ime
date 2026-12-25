@@ -1,7 +1,7 @@
-Taiwan Traditional next-word prediction database (Android v1.07.1)
+Taiwan Traditional next-word prediction database (shared by Windows v1.08+ & Android v1.07.1+)
 
 Built: 2026-12-14
-Runtime binary: android/rime/predict.db (Rime::Predict/1.0, Darts-clone + MARISA)
+Runtime binary: shared/predict.db (Rime::Predict/1.0, Darts-clone + MARISA)
 Size: 773168 bytes
 SHA256: 4797df7160eb8682583e2b87a6afd66fe0e16dc0ddee6b4e4291da29021a29fc
 Editable TSV source: third_party/tw-predict/predict-tw-mcbopomofo-subtitles.tsv

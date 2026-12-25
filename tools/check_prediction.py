@@ -599,17 +599,10 @@ def main():
         next_page = snapshot(sid)
         if next_page["page_no"] > 0:
             predictions.extend(next_page["candidates"])
-        if args.root_preview:
-            expected_prefix = ["們", "的", "們的", "是", "覺得", "想", "不", "要"]
-            check("Traditional prediction contents across pages",
-                  predictions[:len(expected_prefix)] == expected_prefix and len(predictions) > len(expected_prefix),
-                  predictions)
-        else:
-            expected_predictions = ["們", "國", "軍", "方", "等", "倆"]
-            if args.all_predictions:
-                expected_predictions.extend(["行我素", "輩", "人"])
-            check("Traditional prediction contents across pages",
-                  predictions == expected_predictions, predictions)
+        expected_prefix = ["們", "的", "們的", "是", "覺得", "想", "不", "要"]
+        check("Traditional prediction contents across pages",
+              predictions[:len(expected_prefix)] == expected_prefix and len(predictions) > len(expected_prefix),
+              predictions)
 
         expected_page_size = 8 if args.root_preview else 5
         for confirm_key, label in ((32, "Space"), (0xFF0D, "Enter")):
@@ -755,8 +748,12 @@ def main():
         check("ZX symbols", "，" in snapshot(sid)["candidates"], snapshot(sid))
 
         sid = session(False)
-        type_code(sid, "`wo")
-        check("Pinyin reverse lookup dependencies", "我" in snapshot(sid)["candidates"], snapshot(sid))
+        if args.root_preview:
+            type_code(sid, "`wo")
+            check("Pinyin reverse lookup dependencies", "我" in snapshot(sid)["candidates"], snapshot(sid))
+        else:
+            type_code(sid, "`ji3")
+            check("Zhuyin reverse lookup dependencies", "我" in snapshot(sid)["candidates"], snapshot(sid))
 
         for shift_key, label in ((0xFFE1, "Left Shift"), (0xFFE2, "Right Shift")):
             sid = session()

@@ -124,10 +124,33 @@ function M.func(key, env)
   if key:release() then return 2 end
 
   local ctx = env.engine.context
+  local ch = key.keycode
+
+  -- Handle Ctrl+Space when Windows' system Ctrl+Space hotkey is disabled:
+  -- commit the highlighted Chinese candidate (if any), clear hints/predictions,
+  -- and toggle ascii_mode cleanly.
+  if key:ctrl() and not key:alt() and not key:super() and ch == 0x20 then
+    env.waiting = false
+    env.saved_input = nil
+    if ctx:get_option("ascii_mode") then
+      ctx:set_option("ascii_mode", false)
+      return 1
+    end
+    if not dismiss_prediction_menu(ctx) then
+      if ctx:is_composing() then
+        if not commit_selected_candidate(env, false) then
+          ctx:clear()
+        end
+      end
+    end
+    ctx:set_option("ascii_mode", true)
+    return 1
+  end
+
   -- Clear on Shift-down, before ascii_composer handles Shift-up. This avoids
   -- its inline-ASCII reset and Right Shift's commit_text selection behavior.
   if not key:ctrl() and not key:alt() and not key:super() and
-      (key.keycode == 0xffe1 or key.keycode == 0xffe2) then
+      (ch == 0xffe1 or ch == 0xffe2) then
     dismiss_prediction_menu(ctx)
   end
   if ctx:get_option("ascii_mode") or not ctx:is_composing() then
@@ -137,7 +160,6 @@ function M.func(key, env)
   end
 
   local code = ctx.input
-  local ch = key.keycode
   local modified = key:ctrl() or key:alt() or key:super()
 
   if env.waiting and code ~= env.saved_input then

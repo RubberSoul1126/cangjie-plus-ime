@@ -4,12 +4,21 @@
 
 | 平台 | 版本 | 來源 | 狀態 |
 | --- | --- | --- | --- |
-| Windows | v1.07.1 | `windows/rime/` 與 `shared/` | 倉頡+ 顯示名稱與錯碼音效 DLL 路徑快取優化，通過 471 項引擎檢查與實機驗證；還原標籤為 `windows/v1.07.1` |
+| Windows | v1.08 | `windows/rime/` 與 `shared/` | 大千標準注音反查（融合版 `⇧1–⇧5` ↔ `1–5`）、81 常用補字、F4 30K 擴充層（含萬用碼）、Ctrl+Space 上字切換、新版台灣聯想詞庫與新版安裝說明，已通過小狼毫 0.18.0 實測與引擎驗證；還原標籤為 `windows/v1.08` |
 | Android | v1.07.1 | `android/` 與 `shared/` | Test1 匯入包已通過手機實測，更新聯想排序及倉頡三顯示名稱；還原標籤為 `android/v1.07.1` |
 | Linux | v1.07.1 | `linux/` | 倉頡+ 顯示名稱與安裝、備份及還原修正已通過使用者實測，還原標籤為 `linux/v1.07.1` |
 
 三平台共用已定稿的 13K 字庫、萬用碼索引與排序；Windows 與 Android 另含繁中聯想資料。
 平台 Lua 分別處理各自的候選顯示、錯碼提示、開關保存及按鍵行為。
+
+2026-12-25 Windows 正式版定為 v1.08（還原標籤 `windows/v1.08`）：
+- 新增 `shared/lua/cj_zhuyin_lookup.lua` 與官方 `bopomofo`/`terra_pinyin` 大千標準注音反查：中文模式下單按 `` ` `` 顯示空白標籤的 `〔反查倉頡字根〕`（連按兩下輸出 `` ` ``）；未輸入聲調前即時顯示已打的注音符號與候選字根，編號動態切換為 `⇧1–⇧5`（支援 `Shift+1–5`、小鍵盤 `1–5`、`Enter` 或 `↓`/`Tab` 鎖定選字）；輸入聲調（空白為一聲）或鎖定後自動切換回 `1–5` 單手選字與 `-`/`=` 翻頁，並顯示 13K＋81 補字與 30K 擴充字（標註 `（擴）`）的完整倉頡字根；移除不再使用的 `luna_pinyin`。
+- 新增 `shared/cangjie_tw_supplement.dict.yaml`（81 個台灣／韓星／日星常用姓名與生活補字，含 `堃`、`喆`、`榢`、`珉`、`柾`、`堺`、`咲` 等，排在原 13K 順序之後並同步收錄至萬用碼索引，常用層合計 13,149 字）。
+- 新增 F4「常用 ⇄ 擴充」30K 差集擴充層（`shared/lua/cj_extended.lua`＋`cj3_extended.tsv`，+14,435 漢字含 BMP 與 Ext-A），常用模式零載入，擴充模式同時支援一般拆字、萬用碼（維持教育部常用字優先）與字根回顯。
+- `windows/rime/lua/ms_cangjie_space.lua` 新增 `Ctrl+Space` 組字中上字並切英文支援（搭配將 Windows 系統熱鍵移開）。
+- 移除舊版 `kenspc` 詞庫（`predict-zht.db` 與 `third_party/rime-predict-zh/`），Windows 與 Android 統一共用 `shared/predict.db`（小麥注音 70% ＋ OpenSubtitles 台灣繁體字幕 30%）。
+- 重寫 `docs/windows-install.txt`（ZIP 內為 `安裝與還原說明.txt`）並同步更新 `README.md`，改為一般使用者優先的安裝步驟、更新提醒、常用按鍵速查表與常見問題說明。
+- 已於小狼毫 0.18.0（Rime 1.18.0）通過 471 項引擎整合驗證、10 項融合版注音反查測試及使用者實機驗收。
 
 2026-12-25 Windows 正式版定為 v1.07.1，方案顯示名稱更新為「倉頡+」，並將 `tools/cj_error_sound.c` 與 `windows/rime/sounds/cj_error_sound.dll` 改為 `InitOnceExecuteOnce` 首次解析並快取 `cj_error.wav` 路徑，延續 v1.07 Caps Lock 處理與 471 項引擎檢查，還原標籤為 `windows/v1.07.1`。
 
@@ -103,8 +112,8 @@ Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
 
 執行 `tools/package_release.py` 後，Windows 與 Android 當前封裝寫入 `dist/`；Linux 封裝收錄 `linux/` 內的安裝腳本、`fcitx5/rime.conf`、`rime/` 與 `README.md`。
 
-- `Traditional_Cangjie3_13K_Windows_v1.07_Full.zip`
-- `Traditional_Cangjie3_13K_Android_v1.07.1_Import.zip`
+- `CangjiePlus_Windows_v1.08.zip`
+- `CangjiePlus_Android_v1.07.1.zip`
 - `CangjiePlus_Linux_v1.07.1.zip`
 
 `dist/Traditional_Cangjie3_13K_Android_v1.05.1_Import.zip` 保存前一個成功使用版本的版號修正包，供手機還原。
@@ -117,14 +126,16 @@ Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
 
 | 平台 | 既有標籤 | 提交 | 標籤當時的來源路徑 |
 | --- | --- | --- | --- |
-| Android | `android/v1.07.1` | 本次 Android 正式版提交 | `android/`、`shared/` 與 `third_party/tw-predict/` |
+| Windows | `windows/v1.08` | 本次 Windows 正式版提交 | `windows/`、`shared/`、`third_party/` 與 `docs/` |
+| Windows | `windows/v1.07.1` | `d095f5e` | `windows/` 與 `shared/` |
+| Android | `android/v1.07.1` | `4d8b723` | `android/`、`shared/` 與 `third_party/tw-predict/` |
 | Android | `android/v1.07` | `998a272` | `android/`、`shared/` 與 `third_party/tw-predict/` |
 | Android | `android/v1.06.1` | `39b52d9` | `android/` 與 `shared/` |
-| Linux | `linux/v1.07.1` | 本次 Linux 正式版提交 | `linux/` |
+| Linux | `linux/v1.07.1` | `1866f34` | `linux/` |
 | Linux | `linux/v1.07` | `157dfb9` | `linux/` |
 | Linux | `linux/v1.06.1` | `3f4fd19` | `linux/` |
 | Linux | `linux/v1.06` | `71464c6` | `linux/` |
-| Windows | `windows/v1.07` | 本次 Windows 正式版提交 | `windows/` 與 `shared/` |
+| Windows | `windows/v1.07` | `a2a7520` | `windows/` 與 `shared/` |
 | Windows | `windows/v1.06.1` | `06db6fb` | `windows/` 與 `shared/` |
 | Windows | `windows/v1.06` | `0a98bf2` | `windows/` 與 `shared/` |
 | Android | `android/v1.06` | `39a800e` | `android/` 與 `shared/` |
