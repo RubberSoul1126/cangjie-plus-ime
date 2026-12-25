@@ -40,7 +40,7 @@
         {"type":"CommaKey","weight":0.1},
         {"type":"LanguageKey","weight":0.1},
         {"type":"SpaceKey","weight":0},
-        {"type":"MacroKey","label":"。","weight":0.1,"tap":{"macro":[{"type":"tap","keys":[{"android":56}]}]}},
+        {"type":"SymbolKey","label":"。","weight":0.1},
         {"type":"ReturnKey","weight":0.15}
       ]
     ],

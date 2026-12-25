@@ -174,7 +174,7 @@ function M.func(key, env)
   -- punctuation: first commit the highlighted character, then let Rime's
   -- punctuation handler process the same key after the menu is cleared.
   -- This applies whether or not the first Space was pressed.
-  if not modified and (ch == 0x2e or ch == 0x2c) then
+  if not modified and (ch == 0x2e or ch == 0x2c or ch == 0x01003002) then
     local cand = ctx:get_selected_candidate()
     if code == "" and cand and cand.type == "prediction" then
       ctx.commit_history:back().type = "punct"

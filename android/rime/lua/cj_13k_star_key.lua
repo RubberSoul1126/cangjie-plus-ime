@@ -72,7 +72,7 @@ function M.func(key, env)
 
   -- A non-letter punctuation key confirms the current highlighted candidate
   -- and is then processed as normal punctuation by Rime.
-  if ch >= 33 and ch <= 126 then
+  if (ch >= 33 and ch <= 126) or ch == 0x01003002 then
     finish(env)
     return 2
   end

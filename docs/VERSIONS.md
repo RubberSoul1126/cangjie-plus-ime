@@ -14,7 +14,7 @@
 2026-12-25 Android 正式版升級為 v1.08（還原標籤 `android/v1.08`）：
 - 統一手機輸入法顯示名稱與 Rime 方案名稱為「倉頡+」（`external/data/inputmethod/rime.conf` 與 `cangjie.schema.yaml`）。
 - 同步 `shared/cangjie_tw_supplement.dict.yaml`（81 個台灣／日韓常見人名與生活補字，常用層合計 13,149 字，並同步收錄至萬用碼索引）與擴充字庫（`shared/lua/cj_extended.lua`＋`cj3_extended.tsv`，可於 Rime 選單切換「常用 ⇄ 擴充」，支援萬用碼與上方字根預覽／回顯）。
-- `TextKeyboardLayout.json` 調整：主鍵盤保留 `,` 鍵長按表情符號選單、右下 `.` 鍵改以 `MacroKey` 顯示為全形 `。`；第二層 `?123` 移除 `，`／`。` 並於空白鍵右側加入 `注` 鍵；新增第三層 5 列台灣標準注音反查虛擬鍵盤（`__layer__:zhuyin`）。
+- `TextKeyboardLayout.json` 調整：主鍵盤保留 `,` 鍵長按表情符號選單、右下 `.` 鍵改為全形 `SymbolKey` `。`（並於 Lua 支援組字、萬用碼與聯想待機時直接上字並輸出全形 `。`）；第二層 `?123` 移除 `，`／`。` 並於空白鍵右側加入 `注` 鍵；新增第三層 5 列台灣標準注音反查虛擬鍵盤（`__layer__:zhuyin`）。
 - 新增獨立自足 `cj_zhuyin.schema.yaml`／`cj_zhuyin.dict.yaml` 與 `android/rime/lua/cj_android_zhuyin.lua`：透過 Unicode 注音鍵碼直接觸發反查（與倉頡完全分離、不卡模式且可連查多字），上方提示列顯示 `〔注音〕 ㄨㄛˇ  我〔竹手戈〕`（擴充字標註 `（擴）`），橫向 8 格候選列維持純中文字，點選上字後保留字根回顯並可接續聯想。
 - 更新 `docs/android-install.txt`、`README.md` 與 `tools/check_prediction.py`，已通過獨立引擎驗證與使用者手機實測驗收。
 
