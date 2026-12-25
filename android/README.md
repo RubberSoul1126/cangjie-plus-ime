@@ -4,7 +4,7 @@
 
 ## 一、安裝與更新
 
-首次安裝時，請先在手機安裝 **Fcitx5 Android FX** 與 **Rime 外掛**，並在 Android 系統設定中啟用小企鵝鍵盤。若已有個人小企鵝設定，建議先在「進階 → 匯出使用者資料」備份。
+首次安裝時，請先在手機下載並安裝 [Fcitx5 Android FX `0.1.3-Vega-2`](https://github.com/dhangonge/fcitx5-android-fx-continued/releases/tag/0.1.3-Vega-2) 頁面中的兩個 APK（`org.fcitx.fcitx5.android-...apk` 主程式與 `plugin.rime-...apk` Rime 外掛），並在 Android 系統設定中啟用小企鵝鍵盤。若已有個人小企鵝設定，建議先在「進階 → 匯出使用者資料」備份。
 
 1. 將 `CangjiePlus_Android_v1.08.zip` 放到手機（**不需要解壓縮**）。
 2. 開啟小企鵝，進入 **「進階 → 匯入使用者資料」**，選取 `CangjiePlus_Android_v1.08.zip`。
