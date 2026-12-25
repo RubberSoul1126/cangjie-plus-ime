@@ -18,7 +18,7 @@
   以教育部的 4,808 個常用字為優先，再參考字頻排序。Windows 和 Linux 會隨輸入即時更新候選字，首頁五個位置優先顯示最常用的符合結果，減少翻頁找字。 [教育部常用字表](https://language.moe.gov.tw/material/info?m=9fe3ff5a-5a8c-4817-9e60-6337dd55a509)
 
 - **找字、選字時都能看完整字根（三平台皆支援注音反查）**\
-  萬用碼候選會提示完整拆法，確認單字後也能回顯字根，方便邊打邊記。Windows 與 Linux 支援單按 `` ~ ``（`Esc` 下方）進入注音反查字根：未按聲調前即時顯示注音與 `⇧1–⇧5` 候選（可用 `Shift+1–5`、`Enter` 或 `↓`/`Tab` 搶先選字），輸入聲調後自動切換成 `1–5` 選字，並標註擴充字庫字根。Android 則內建 5 列注音反查虛擬鍵盤（點 `?123` → `注` 進入），將即時注音與完整字根顯示在候選列上方的提示區，讓橫向候選列留出更多空間，點選上字後同樣會回顯字根。
+  萬用碼候選會提示完整拆法，確認單字後也能回顯字根，方便邊打邊記。Windows 與 Linux 支援單按 `` ~ ``（`Esc` 下方）進入注音反查字根：未按聲調前即時顯示注音與 `⇧1–⇧5` 候選（可用 `Shift+1–5`、`Enter` 或 `↓`/`Tab` 搶先選字），輸入聲調後自動切換成 `1–5` 選字，並標註擴充字庫字根。Android 則內建注音反查字根鍵盤（按 `?123` 進入符號鍵盤，再按右下方 `注` 鍵進入），將即時注音與第一候選字的完整字根顯示在候選列上方的提示區，讓橫向候選列留出更多空間，點選上字後同樣會回顯字根。
 
 - **選字、錯碼與中英切換更順手**\
   桌面版可用空白鍵或 Enter 確認候選，接著按逗號或句號也能上字並再輸出標點。打錯碼時會清除錯碼並播放柔和短提示音。組字中按左右 Shift會先確認目前的中文字，再切到英文。
@@ -45,15 +45,15 @@
 
 | 系統平台 | 最新版本 | 下載檔名 | 完整安裝說明 |
 | --- | --- | --- | --- |
-| Windows（小狼毫） | v1.08 | `CangjiePlus_Windows_v1.08.zip` | [Windows 說明](docs/windows-install.txt) |
+| Windows（小狼毫） | v1.08 | `CangjiePlus_Windows_v1.08.zip` | [Windows 說明](windows/README.md) |
 | Linux（Fcitx5） | v1.08 | `CangjiePlus_Linux_v1.08.zip` | [Linux 說明](linux/README.md) |
-| Android（小企鵝 FX） | v1.08 | `CangjiePlus_Android_v1.08.zip` | [Android 說明](docs/android-install.txt) |
+| Android（小企鵝 FX） | v1.08 | `CangjiePlus_Android_v1.08.zip` | [Android 說明](android/README.md) |
 
 ### Windows 安裝方式
 解壓 `CangjiePlus_Windows_v1.08.zip` 後，雙擊資料夾內的 **`install.bat`** 即可自動完成安裝與部署。
 - 尚未安裝小狼毫時，腳本會提示透過 Windows 內建 `winget` 一鍵安裝，或幫你開啟 [小狼毫下載頁](https://github.com/rime/weasel/releases)。
 - 若電腦已有舊版或個人 Rime 設定，覆寫前會自動備份。
-- 首次執行若跳出 Windows SmartScreen 藍框提示，點選「其他資訊 → 仍要執行」即可；手動安裝與 `Ctrl+Space` 設定見 [Windows 說明](docs/windows-install.txt)。
+- 首次執行若跳出 Windows SmartScreen 藍框提示，點選「其他資訊 → 仍要執行」即可；手動安裝與 `Ctrl+Space` 設定見 [Windows 說明](windows/README.md)。
 
 ### Linux 安裝方式
 解壓 `CangjiePlus_Linux_v1.08.zip` 後，在該資料夾開啟終端機，以一般使用者執行 `bash install.sh`（不要加 `sudo`）。
@@ -64,7 +64,7 @@
 ### Android 安裝方式
 請先在手機安裝支援自訂鍵盤的 Fcitx5 Android FX 與 Rime 外掛（已有小企鵝設定時請先匯出備份）。
 - 開啟 App 的 **「進階 → 匯入使用者資料」**，直接選擇下載好的 `CangjiePlus_Android_v1.08.zip`（不用解壓）。
-- 依提示重啟並部署 Rime 後，切換選擇「倉頡+」即可使用（內含倉頡字根鍵盤、全形 `。` 鍵、符號數字層、5 列注音反查鍵盤、擴充字庫與台灣口語聯想詞）。詳細步驟見 [Android 說明](docs/android-install.txt)。
+- 依提示重啟並部署 Rime 後，切換選擇「倉頡+」即可使用（內含倉頡字根鍵盤、全形 `。` 鍵、符號層、注音反查字根鍵盤、擴充字庫與台灣口語聯想詞）。詳細步驟見 [Android 說明](android/README.md)。
 
 
 ## 已測試環境

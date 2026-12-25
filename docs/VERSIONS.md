@@ -16,7 +16,7 @@
 - 同步 `shared/cangjie_tw_supplement.dict.yaml`（81 個台灣／日韓常見人名與生活補字，常用層合計 13,149 字，並同步收錄至萬用碼索引）與擴充字庫（`shared/lua/cj_extended.lua`＋`cj3_extended.tsv`，可於 Rime 選單切換「常用 ⇄ 擴充」，支援萬用碼與上方字根預覽／回顯）。
 - `TextKeyboardLayout.json` 調整：主鍵盤保留 `,` 鍵長按表情符號選單、右下 `.` 鍵改為全形 `SymbolKey` `。`（並於 Lua 支援組字、萬用碼與聯想待機時直接上字並輸出全形 `。`）；第二層 `?123` 移除 `，`／`。` 並於空白鍵右側加入 `注` 鍵；新增第三層 5 列台灣標準注音反查虛擬鍵盤（`__layer__:zhuyin`）。
 - 新增獨立自足 `cj_zhuyin.schema.yaml`／`cj_zhuyin.dict.yaml` 與 `android/rime/lua/cj_android_zhuyin.lua`：透過 Unicode 注音鍵碼直接觸發反查（與倉頡完全分離、不卡模式且可連查多字），上方提示列顯示 `〔注音〕 ㄨㄛˇ  我〔竹手戈〕`（擴充字標註 `（擴）`），橫向 8 格候選列維持純中文字，點選上字後保留字根回顯並可接續聯想。
-- 更新 `docs/android-install.txt`、`README.md` 與 `tools/check_prediction.py`，已通過獨立引擎驗證與使用者手機實測驗收。
+- 三平台說明文件全面統一為 `windows/README.md`、`linux/README.md` 與 `android/README.md`（並移除舊版 `.txt` 說明檔），同步更新根目錄 `README.md`、`tools/package_release.py` 與 `tools/check_prediction.py`，已通過獨立引擎驗證與使用者手機實測驗收。
 
 2026-12-25 Linux 正式版升級為 v1.08（還原標籤 `linux/v1.08`）：
 - 同步 `cangjie_tw_supplement.dict.yaml`（常用層合計 13,149 字）與 F4 擴充字庫（`cj_extended.lua`＋`cj3_extended.tsv`，支援萬用碼與字根回顯）。
@@ -31,7 +31,7 @@
 - `windows/rime/lua/ms_cangjie_space.lua` 新增 `Ctrl+Space` 組字中上字並切英文支援（搭配將 Windows 系統熱鍵移開）。
 - 移除舊版 `kenspc` 詞庫（`predict-zht.db` 與 `third_party/rime-predict-zh/`），Windows 與 Android 統一共用 `shared/predict.db`（小麥注音 70% ＋ OpenSubtitles 台灣繁體字幕 30%）。
 - 新增 Windows 一鍵安裝腳本（`windows/install.bat` 與 `windows/install.ps1`）：雙擊 `install.bat` 自動偵測小狼毫（未安裝時可透過 `winget` 一鍵安裝 `Rime.Weasel` 或開啟下載頁）、備份既有 `%APPDATA%\Rime`、安全退出服務、複製覆寫、清理舊檔並自動重啟完成部署。
-- 重寫 `docs/windows-install.txt`（ZIP 內為 `安裝與還原說明.txt`）並同步更新 `README.md`，改為一鍵安裝優先、手動安裝備案、常用按鍵速查表與常見問題說明。
+- 重寫 Windows 安裝說明（現統一為 `windows/README.md`）並同步更新根目錄 `README.md`，改為一鍵安裝優先、手動安裝備案、常用按鍵速查表與常見問題說明。
 - 已於小狼毫 0.18.0（Rime 1.18.0）通過 471 項引擎整合驗證、10 項融合版注音反查測試及使用者實機驗收。
 
 2026-12-25 Windows 正式版定為 v1.07.1，方案顯示名稱更新為「倉頡+」，並將 `tools/cj_error_sound.c` 與 `windows/rime/sounds/cj_error_sound.dll` 改為 `InitOnceExecuteOnce` 首次解析並快取 `cj_error.wav` 路徑，延續 v1.07 Caps Lock 處理與 471 項引擎檢查，還原標籤為 `windows/v1.07.1`。

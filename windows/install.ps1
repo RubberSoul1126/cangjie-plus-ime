@@ -303,7 +303,7 @@ try {
 } catch {
     Write-Host ""
     Write-Host "[錯誤] 安裝過程發生異常：$($_.Exception.Message)" -ForegroundColor Red
-    Write-Host "您也可參考同資料夾內的「安裝與還原說明.txt」進行手動安裝。" -ForegroundColor Yellow
+    Write-Host "您也可參考同資料夾內的 README.md 進行手動安裝。" -ForegroundColor Yellow
     Pause-IfInteractive
     exit 1
 }

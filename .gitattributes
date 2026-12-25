@@ -5,8 +5,6 @@ android/rime/** -text
 android/fcitx/** -text
 android/metadata.json -text
 linux/** -text
-docs/android-install.txt -text
-docs/windows-install.txt -text
 tools/check_prediction.py -text
 tools/check_linux_installer.sh text eol=lf
 tools/cj_error_sound.c -text

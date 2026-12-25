@@ -58,7 +58,7 @@ def assemble(platform, stage, version):
             shutil.copy2(REPO / "tools" / name, source_dir / name)
         shutil.copy2(REPO / "windows/install.ps1", source_dir / "install.ps1")
         shutil.copy2(REPO / "windows/install.bat", stage / "install.bat")
-        shutil.copy2(REPO / "docs/windows-install.txt", stage / "安裝與還原說明.txt")
+        shutil.copy2(REPO / "windows/README.md", stage / "README.md")
         return f"CangjiePlus_Windows_v{release_version}.zip"
 
     copy_contents(REPO / "third_party/tw-predict", stage / "third_party/tw-predict")
@@ -70,7 +70,7 @@ def assemble(platform, stage, version):
     if f"v{version} " not in metadata["versionName"]:
         raise ValueError("Android metadata and scheme versions differ")
     shutil.copy2(REPO / "android/metadata.json", stage / "metadata.json")
-    shutil.copy2(REPO / "docs/android-install.txt", stage / "安裝說明.txt")
+    shutil.copy2(REPO / "android/README.md", stage / "README.md")
     return f"CangjiePlus_Android_v{release_version}.zip"
 
 
