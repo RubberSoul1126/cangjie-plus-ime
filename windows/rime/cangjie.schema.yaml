@@ -3,7 +3,7 @@
 
 schema:
   schema_id: cangjie
-  name: 傳統倉頡
+  name: "倉頡+"
   version: "0.10"
   author:
     - 朱邦復
@@ -13,7 +13,6 @@ schema:
     原生、乾淨、模組化、遵循一致規則
 
     - 選字順序固定不變，不自動記錄及建立詞庫
-    - 超過五碼時自動上字
     - 取消整句輸出
   dependencies:
     - luna_quanpin
@@ -59,7 +58,7 @@ engine:
 speller:
   alphabet: zyxwvutsrqponmlkjihgfedcba
   delimiter: " ;"
-  max_code_length: 5  # 五碼頂字上屏
+  max_code_length: 5  # 最大碼長為五碼
 
 translator:
   dictionary: cangjie

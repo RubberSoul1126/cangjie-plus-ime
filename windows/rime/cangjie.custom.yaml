@@ -1,8 +1,8 @@
-# Cangjie 3 / 13K. v1.07: Caps Lock preserves Chinese composition.
-# Includes the v1.04 wildcard display and v1.04.1 invalid-code sound.
+# Cangjie+ (倉頡+) / 13K. v1.07.1: 倉頡+ display name and InitOnce sound path cache.
+# Includes v1.07 Caps Lock handling, v1.04 wildcard display and v1.04.1 invalid-code sound.
 # Ordinary Cangjie, Space and Enter logic are unchanged from v1.02 EnterFix.
 patch:
-  "schema/version": "1.07"
+  "schema/version": "1.07.1"
   # A scheme-local map preserves the other inherited switch-key behaviors.
   "ascii_composer/switch_key":
     Caps_Lock: noop

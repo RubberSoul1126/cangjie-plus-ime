@@ -4,12 +4,14 @@
 
 | 平台 | 版本 | 來源 | 狀態 |
 | --- | --- | --- | --- |
-| Windows | v1.07 | `windows/rime/` 與 `shared/` | Caps Lock 修正已通過使用者實測與 471 項引擎檢查；還原標籤為 `windows/v1.07` |
+| Windows | v1.07.1 | `windows/rime/` 與 `shared/` | 倉頡+ 顯示名稱與錯碼音效 DLL 路徑快取優化，通過 471 項引擎檢查與實機驗證；還原標籤為 `windows/v1.07.1` |
 | Android | v1.07.1 | `android/` 與 `shared/` | Test1 匯入包已通過手機實測，更新聯想排序及倉頡三顯示名稱；還原標籤為 `android/v1.07.1` |
 | Linux | v1.07.1 | `linux/` | 倉頡+ 顯示名稱與安裝、備份及還原修正已通過使用者實測，還原標籤為 `linux/v1.07.1` |
 
 三平台共用已定稿的 13K 字庫、萬用碼索引與排序；Windows 與 Android 另含繁中聯想資料。
 平台 Lua 分別處理各自的候選顯示、錯碼提示、開關保存及按鍵行為。
+
+2026-12-25 Windows 正式版定為 v1.07.1，方案顯示名稱更新為「倉頡+」，並將 `tools/cj_error_sound.c` 與 `windows/rime/sounds/cj_error_sound.dll` 改為 `InitOnceExecuteOnce` 首次解析並快取 `cj_error.wav` 路徑，延續 v1.07 Caps Lock 處理與 471 項引擎檢查，還原標籤為 `windows/v1.07.1`。
 
 2026-12-20 Android 正式版定為 v1.07.1，承接使用者已在手機實測成功的 v1.07.1 Test1 Import。
 聯想詞庫以小麥注音詞彙為範圍，搭配 OpenSubtitles 台灣繁體字幕統計調整排序，收錄 4,549 個開頭字與 78,127 筆後續詞。
