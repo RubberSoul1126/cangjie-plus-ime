@@ -53,6 +53,8 @@ def assemble(platform, stage, version):
         source_dir.mkdir()
         for name in ("check_prediction.py", "cj_error_sound.c"):
             shutil.copy2(REPO / "tools" / name, source_dir / name)
+        shutil.copy2(REPO / "windows/install.ps1", source_dir / "install.ps1")
+        shutil.copy2(REPO / "windows/install.bat", stage / "install.bat")
         shutil.copy2(REPO / "docs/windows-install.txt", stage / "安裝與還原說明.txt")
         return f"CangjiePlus_Windows_v{release_version}.zip"
 

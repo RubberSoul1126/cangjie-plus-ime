@@ -17,7 +17,8 @@
 - 新增可於 `F4` 設定選單切換的擴充字庫（`shared/lua/cj_extended.lua`＋`cj3_extended.tsv`），常用模式零載入，擴充模式同時支援一般拆字、萬用碼（維持教育部常用字優先）與字根回顯。
 - `windows/rime/lua/ms_cangjie_space.lua` 新增 `Ctrl+Space` 組字中上字並切英文支援（搭配將 Windows 系統熱鍵移開）。
 - 移除舊版 `kenspc` 詞庫（`predict-zht.db` 與 `third_party/rime-predict-zh/`），Windows 與 Android 統一共用 `shared/predict.db`（小麥注音 70% ＋ OpenSubtitles 台灣繁體字幕 30%）。
-- 重寫 `docs/windows-install.txt`（ZIP 內為 `安裝與還原說明.txt`）並同步更新 `README.md`，改為一般使用者優先的安裝步驟、更新提醒、常用按鍵速查表與常見問題說明。
+- 新增 Windows 一鍵安裝腳本（`windows/install.bat` 與 `windows/install.ps1`）：雙擊 `install.bat` 自動偵測小狼毫（未安裝時可透過 `winget` 一鍵安裝 `Rime.Weasel` 或開啟下載頁）、備份既有 `%APPDATA%\Rime`、安全退出服務、複製覆寫、清理舊檔並自動重啟完成部署。
+- 重寫 `docs/windows-install.txt`（ZIP 內為 `安裝與還原說明.txt`）並同步更新 `README.md`，改為一鍵安裝優先、手動安裝備案、常用按鍵速查表與常見問題說明。
 - 已於小狼毫 0.18.0（Rime 1.18.0）通過 471 項引擎整合驗證、10 項融合版注音反查測試及使用者實機驗收。
 
 2026-12-25 Windows 正式版定為 v1.07.1，方案顯示名稱更新為「倉頡+」，並將 `tools/cj_error_sound.c` 與 `windows/rime/sounds/cj_error_sound.dll` 改為 `InitOnceExecuteOnce` 首次解析並快取 `cj_error.wav` 路徑，延續 v1.07 Caps Lock 處理與 471 項引擎檢查，還原標籤為 `windows/v1.07.1`。

@@ -49,7 +49,7 @@
 | Android 小企鵝  | v1.07.1 | `CangjiePlus_Android_v1.07.1.zip` | [Android 說明](docs/android-install.txt) |
 | Linux Fcitx5 | v1.07.1 | `CangjiePlus_Linux_v1.07.1.zip`   | [Linux 說明](linux/README.md)            |
 
-- **Windows**　先安裝 64 位元 [小狼毫（Weasel）](https://github.com/rime/weasel/releases)。若已有舊版或個人 Rime 設定，請先備份並對右下角小狼毫圖示按右鍵 → **「退出算法服務」**。開啟小狼毫右鍵選單的 **「使用者資料夾」**（即 `%APPDATA%\Rime`），將解壓後 `Rime/` **裡面**的全部檔案與資料夾複製覆寫（勿多套一層 `Rime/`）。重新啟動算法服務後，右鍵點選 **「重新部署」**，切換到小狼毫即為「倉頡+」。詳細步驟與 `Ctrl+Space` 設定見 [Windows 說明](docs/windows-install.txt)。
+- **Windows**　解壓 `CangjiePlus_Windows_v1.08.zip` 後，雙擊資料夾內的 **`install.bat`** 即可自動完成安裝與部署（若尚未安裝小狼毫，腳本會提示透過 Windows 內建 `winget` 一鍵安裝或開啟 [小狼毫下載頁](https://github.com/rime/weasel/releases)；既有 Rime 設定也會在覆寫前自動備份）。若遇到 Windows SmartScreen 藍框提示，點選「其他資訊 → 仍要執行」即可；手動安裝與 `Ctrl+Space` 設定見 [Windows 說明](docs/windows-install.txt)。
 - **Android**　先安裝支援自訂鍵盤的 Fcitx5 Android FX 與 Rime 外掛。已有小企鵝設定時，先匯出備份。從「進階 → 匯入使用者資料」選擇完整 ZIP，依提示重啟後部署 Rime，再選擇「倉頡三」。匯入包包含輸入法清單、鍵盤配置、字級與外觀偏好。
 - **Linux**　依平台說明確認 Fcitx5、Rime 與 Lua 外掛等相依套件。解壓後以一般桌面帳號執行 `bash install.sh`。檔案準備完成後，正常登出桌面並重新登入，再手動啟用與部署 Rime。安裝腳本會備份將覆蓋的既有檔案，並保留當前 Fcitx5 設定。
 
