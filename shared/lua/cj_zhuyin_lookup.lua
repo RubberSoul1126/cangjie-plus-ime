@@ -71,19 +71,23 @@ local BLANK_LABELS = { " ", " ", " ", " ", " ", " ", " ", " ", " ", " " }
 local function apply_alt_labels(env, mode)
   if env.alt_label_mode == mode then return end
   local cfg = env.engine and env.engine.schema and env.engine.schema.config
-  if not cfg then return end
-  local lst = ConfigList()
-  if mode == "shift" then
-    for _, v in ipairs(SHIFT_LABELS) do
-      lst:append(ConfigValue(v).element)
+  if not cfg or not ConfigList or not ConfigValue then return end
+  local ok = pcall(function()
+    local lst = ConfigList()
+    if mode == "shift" then
+      for _, v in ipairs(SHIFT_LABELS) do
+        lst:append(ConfigValue(v).element)
+      end
+    elseif mode == "blank" then
+      for _, v in ipairs(BLANK_LABELS) do
+        lst:append(ConfigValue(v).element)
+      end
     end
-  elseif mode == "blank" then
-    for _, v in ipairs(BLANK_LABELS) do
-      lst:append(ConfigValue(v).element)
-    end
+    cfg:set_item("menu/alternative_select_labels", lst.element)
+  end)
+  if ok then
+    env.alt_label_mode = mode
   end
-  cfg:set_item("menu/alternative_select_labels", lst.element)
-  env.alt_label_mode = mode
 end
 
 local function has_real_candidates(ctx)
@@ -156,7 +160,8 @@ local function commit_candidate(env, cand)
   end
   env.engine:commit_text(cand.text)
   if ctx:get_option("prediction") then
-    ctx.commit_history:back().type = cand.type
+    local rec = ctx.commit_history:back()
+    if rec then rec.type = cand.type end
   end
   ctx:clear()
   return true

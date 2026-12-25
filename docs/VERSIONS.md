@@ -6,10 +6,16 @@
 | --- | --- | --- | --- |
 | Windows | v1.08 | `windows/rime/` 與 `shared/` | 注音反查（融合版 `⇧1–⇧5` ↔ `1–5`）、常用人名補字、擴充字庫（含萬用碼）、Ctrl+Space 上字切換、新版台灣聯想詞庫與新版安裝說明，已通過小狼毫 0.18.0 實測與引擎驗證；還原標籤為 `windows/v1.08` |
 | Android | v1.07.1 | `android/` 與 `shared/` | Test1 匯入包已通過手機實測，更新聯想排序及倉頡三顯示名稱；還原標籤為 `android/v1.07.1` |
-| Linux | v1.07.1 | `linux/` | 倉頡+ 顯示名稱與安裝、備份及還原修正已通過使用者實測，還原標籤為 `linux/v1.07.1` |
+| Linux | v1.08 | `linux/` | 同步注音反查（融合版 `⇧1–⇧5` ↔ `1–5`）、常用人名補字、擴充字庫與純 Lua 台灣口語聯想詞庫（免裝 `librime-predict`），已通過 Rime 引擎與隔離安裝檢查；還原標籤為 `linux/v1.08` |
 
-三平台共用已定稿的 13K 字庫、萬用碼索引與排序；Windows 與 Android 另含繁中聯想資料。
+三平台共用已定稿的字庫、萬用碼索引與台灣繁體口語聯想詞庫（Windows／Android 採 `predict.db`，Linux 採純 Lua 載入同源 TSV）。
 平台 Lua 分別處理各自的候選顯示、錯碼提示、開關保存及按鍵行為。
+
+2026-12-25 Linux 正式版升級為 v1.08（還原標籤 `linux/v1.08`）：
+- 同步 `cangjie_tw_supplement.dict.yaml`（常用層合計 13,149 字）與 F4 擴充字庫（`cj_extended.lua`＋`cj3_extended.tsv`，支援萬用碼與字根回顯）。
+- 新增獨立自足的 `cj_zhuyin.schema.yaml`／`cj_zhuyin.dict.yaml`（相容 Rime 1.10.0、無額外相依套件且不覆寫既有 `bopomofo`）與 `cj_zhuyin_lookup.lua` 注音反查字根（融合版 `⇧1–⇧5` ↔ `1–5`）。
+- 新增純 Lua 聯想模組 `cj_predict_linux.lua` 與同源台灣繁體口語詞庫 `cj_predict_tw.tsv`（4,549 字頭／78,127 條詞，免編譯 `librime-predict`，預設關閉，可於 `F4` 設定選單開關）。
+- 更新 `linux/install.sh` 檔案清單、`linux/README.md` 與 `tools/package_release.py --platform linux` 封裝支援，並通過 Rime 引擎整合驗證與 `tools/check_linux_installer.sh` 隔離安裝檢查。
 
 2026-12-25 Windows 正式版定為 v1.08（還原標籤 `windows/v1.08`）：
 - 新增 `shared/lua/cj_zhuyin_lookup.lua` 與官方 `bopomofo`/`terra_pinyin` 注音反查：中文模式下單按 `~` 鍵（`Esc` 下方）顯示空白標籤的 `〔反查倉頡字根〕`（連按兩下輸出 `` ` ``）；未輸入聲調前即時顯示已打的注音符號與候選字根，編號動態切換為 `⇧1–⇧5`（支援 `Shift+1–5`、小鍵盤 `1–5`、`Enter` 或 `↓`/`Tab` 鎖定選字）；輸入聲調（空白為一聲）或鎖定後自動切換回 `1–5` 選字與 `-`/`=` 翻頁，並顯示常用層與擴充字庫（標註 `（擴）`）的完整倉頡字根；移除不再使用的 `luna_pinyin`。
@@ -115,7 +121,7 @@ Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
 
 - `CangjiePlus_Windows_v1.08.zip`
 - `CangjiePlus_Android_v1.07.1.zip`
-- `CangjiePlus_Linux_v1.07.1.zip`
+- `CangjiePlus_Linux_v1.08.zip`
 
 `dist/Traditional_Cangjie3_13K_Android_v1.05.1_Import.zip` 保存前一個成功使用版本的版號修正包，供手機還原。
 `dist/Traditional_Cangjie3_13K_Windows_v1.05.1_Full.zip` 保存 Windows 前一個成功使用版本，供完整還原。
@@ -127,7 +133,8 @@ Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
 
 | 平台 | 既有標籤 | 提交 | 標籤當時的來源路徑 |
 | --- | --- | --- | --- |
-| Windows | `windows/v1.08` | 本次 Windows 正式版提交 | `windows/`、`shared/`、`third_party/` 與 `docs/` |
+| Linux | `linux/v1.08` | 本次 Linux 正式版提交 | `linux/` |
+| Windows | `windows/v1.08` | `11f896d` | `windows/`、`shared/`、`third_party/` 與 `docs/` |
 | Windows | `windows/v1.07.1` | `d095f5e` | `windows/` 與 `shared/` |
 | Android | `android/v1.07.1` | `4d8b723` | `android/`、`shared/` 與 `third_party/tw-predict/` |
 | Android | `android/v1.07` | `998a272` | `android/`、`shared/` 與 `third_party/tw-predict/` |

@@ -26,7 +26,7 @@ def copy_contents(source, destination):
 
 
 def read_version(platform):
-    if platform == "windows":
+    if platform in ("windows", "linux"):
         filename = "cangjie.custom.yaml"
         pattern = r'^\s*"schema/version":\s*"([^"]+)"'
     else:
@@ -41,6 +41,9 @@ def read_version(platform):
 
 def assemble(platform, stage, version):
     release_version = version.replace("-test", "_Test")
+    if platform == "linux":
+        copy_contents(REPO / "linux", stage)
+        return f"CangjiePlus_Linux_v{release_version}.zip"
     runtime = stage / "Rime" if platform == "windows" else stage / "external/data/rime"
     copy_contents(REPO / "shared", runtime)
     copy_contents(REPO / platform / "rime", runtime)
@@ -73,7 +76,7 @@ def assemble(platform, stage, version):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--platform", choices=("windows", "android"), required=True)
+    parser.add_argument("--platform", choices=("windows", "linux", "android"), required=True)
     args = parser.parse_args()
     version = read_version(args.platform)
     output_dir = REPO / "dist"

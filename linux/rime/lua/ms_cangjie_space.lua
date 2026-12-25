@@ -106,13 +106,24 @@ local function commit_selected_candidate(env, allow_prediction)
     return false
   end
   require("cj_committed_roots").remember(ctx, cand, allow_prediction)
+  local ok_p, pred = pcall(require, "cj_predict_linux")
+  if ok_p and pred then
+    if allow_prediction == false then
+      if pred.suppress then pred.suppress(ctx) end
+    else
+      if pred.remember then pred.remember(ctx, cand.text) end
+    end
+  end
   env.engine:commit_text(cand.text)
   -- Direct commits are recorded as "raw" by Rime. Preserve the candidate
   -- type so next-word prediction can use this Chinese commit on ctx:clear().
   if ctx:get_option("prediction") then
     -- A punctuation key will be processed next. Mark the boundary before
     -- clearing so a fresh prediction menu cannot consume that same key.
-    ctx.commit_history:back().type = allow_prediction == false and "punct" or cand.type
+    local rec = ctx.commit_history:back()
+    if rec then
+      rec.type = allow_prediction == false and "punct" or cand.type
+    end
   end
   ctx:clear()
   env.waiting = false

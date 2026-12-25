@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 倉頡+ - Linux 安裝流程 v1.07.1（Caps Lock 字根處理與安全安裝）
+# 倉頡+ - Linux 安裝流程 v1.08（注音反查、擴充字庫、聯想詞庫與安全安裝）
 set -Eeuo pipefail
 umask 077
 
@@ -49,9 +49,13 @@ done
 
 rime_files=(
   cangjie.schema.yaml cangjie.custom.yaml cangjie.dict.yaml
-  cangjie_trad13053.dict.yaml default.custom.yaml
-  lua/cj_caps_lock.lua lua/cj_committed_roots.lua lua/cj_13k_star.lua lua/cj_13k_star_key.lua
-  lua/cj_13k_star_index.tsv lua/ms_cangjie_space.lua lua/cj_error_beep_linux.lua
+  cangjie_trad13053.dict.yaml cangjie_tw_supplement.dict.yaml
+  cj_zhuyin.schema.yaml cj_zhuyin.dict.yaml default.custom.yaml
+  lua/cj_caps_lock.lua lua/cj_predict_linux.lua lua/cj_predict_tw.tsv
+  lua/cj_committed_roots.lua lua/cj_zhuyin_lookup.lua
+  lua/cj_13k_star.lua lua/cj_13k_star_key.lua lua/cj_13k_star_index.tsv
+  lua/cj_extended.lua lua/cj3_extended.tsv
+  lua/ms_cangjie_space.lua lua/cj_error_beep_linux.lua
 )
 for relative in "${rime_files[@]}"; do
   if [[ ! -f "$SRC_RIME/$relative" ]]; then
@@ -64,7 +68,7 @@ if [[ ! -f "$SRC_CONF" ]]; then
   exit 1
 fi
 
-echo '=== 倉頡+ 安裝流程 v1.07.1（方案 v1.07.1）==='
+echo '=== 倉頡+ 安裝流程 v1.08（方案 v1.08）==='
 STAGE="檢查必要套件"
 echo '[1/4] 檢查必要套件（僅查詢，不呼叫 sudo／apt、不更新套件清單）。'
 packages=(fcitx5 fcitx5-rime fcitx5-config-qt librime-plugin-lua pulseaudio-utils sound-theme-freedesktop)
@@ -192,10 +196,15 @@ done
 
 STAGE="完成檔案準備"
 echo '[4/4] 檔案準備完成；尚未啟用或部署 Rime。'
-echo '請先儲存工作，正常登出圖形桌面並重新登入。不要在目前工作階段重啟 Fcitx5。'
-echo '重新登入後，以 fcitx5-configtool 手動加入「中州韻（Rime）」，保留原本的倉頡輸入法。'
-echo '如有既有 rime.conf，請在 Rime 設定中確認「提交預覽」等選項，詳見 README。'
-echo '切換至 Rime，再由系統匣「Rime → 重新部署」手動部署，完成後選擇「倉頡+」。'
+echo ''
+echo '【首次安裝】'
+echo '  1. 儲存工作，正常登出桌面並重新登入（不要在目前工作階段手動重啟 Fcitx5）。'
+echo '  2. 登入後執行 fcitx5-configtool 加入「中州韻（Rime）」。'
+echo '  3. 切換至 Rime，從系統匣選擇「Rime → 重新部署」，完成後選擇「倉頡+」。'
+echo ''
+echo '【從舊版倉頡+ 更新】'
+echo '  直接切換至 Rime，從系統匣選擇「Rime → 重新部署」（或先登出再登入後重新部署）即可。'
+echo ''
 if [[ -n "$BACKUP_DIR" ]]; then
   printf '若需還原，先登出圖形桌面，再執行：bash %q\n' "$BACKUP_DIR/restore.sh"
 else

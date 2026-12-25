@@ -25,9 +25,18 @@ local function finish(env, show_roots)
   local cand = selected_wildcard(env)
   if cand then
     require('cj_committed_roots').remember(ctx, cand, show_roots)
+    local ok_p, pred = pcall(require, 'cj_predict_linux')
+    if ok_p and pred then
+      if show_roots == false then
+        if pred.suppress then pred.suppress(ctx) end
+      else
+        if pred.remember then pred.remember(ctx, cand.text) end
+      end
+    end
     env.engine:commit_text(cand.text)
     if ctx:get_option('prediction') then
-      ctx.commit_history:back().type = cand.type
+      local rec = ctx.commit_history:back()
+      if rec then rec.type = cand.type end
     end
   end
   -- Clear incomplete/invalid queries instead of committing raw roman letters

@@ -62,22 +62,35 @@ function M.func(input, seg, env)
   local key = prefix:sub(1, 1) .. suffix:sub(-1)
   local items = env.index[key] or {}
   local seen = {}
-  local count = 0
-  for _, item in ipairs(items) do
-    local code = item.code
-    if #code <= 5 and #code >= #prefix + #suffix and
-        code:sub(1, #prefix) == prefix and code:sub(-#suffix) == suffix and
-        not seen[item.char] then
-      seen[item.char] = true
-      count = count + 1
-      local radicals = code:gsub('[a-y]', roots)
-      local cand = Candidate('wildcard', seg.start, seg._end,
-        item.char, '〔' .. radicals .. '〕')
-      -- Keep the original typed code available in Rime's composition preedit.
-      -- In Weasel preview mode a highlighted *Chinese* candidate still takes
-      -- priority; this property does not override the frontend preview mode.
-      cand.preedit = input
-      yield(cand)
+
+  local function emit_matches(list)
+    if not list then return end
+    for _, item in ipairs(list) do
+      local code = item.code
+      if #code <= 5 and #code >= #prefix + #suffix and
+          code:sub(1, #prefix) == prefix and code:sub(-#suffix) == suffix and
+          not seen[item.char] then
+        seen[item.char] = true
+        local radicals = code:gsub('[a-y]', roots)
+        local cand = Candidate('wildcard', seg.start, seg._end,
+          item.char, '〔' .. radicals .. '〕')
+        -- Keep the original typed code available in Rime's composition preedit.
+        -- In Weasel preview mode a highlighted *Chinese* candidate still takes
+        -- priority; this property does not override the frontend preview mode.
+        cand.preedit = input
+        yield(cand)
+      end
+    end
+  end
+
+  -- Always emit common-layer matches first (MOE 4808 > top2000 freq > 13K > TW supplement).
+  emit_matches(items)
+
+  -- When F4 extended_charset is ON, append extended-layer matches strictly after common layer.
+  if env.engine.context:get_option('extended_charset') then
+    local ok, ext = pcall(require, 'cj_extended')
+    if ok and ext and ext.wildcard_bucket then
+      emit_matches(ext.wildcard_bucket(key))
     end
   end
 

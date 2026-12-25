@@ -8,8 +8,8 @@
 
 ## 主要特色
 
-- **繁體常用字表，排除異體與生僻字干擾（Windows 支援擴充字庫）**\
-  預設收錄 13,149 個以繁體為主的常用漢字與常見人名／生活補字，並固定候選順序。排除大量冷門的異體字與生僻字後，打倉頡拆字時不會再跳出一排生僻字，日常輸入更俐落；需要打冷門人名或生僻字時，在 Windows 版可按 `F4` 進入設定選單切換至擴充字庫（常用字仍優先排在前列，同樣支援萬用碼）。
+- **繁體常用字表，排除異體與生僻字干擾（桌面版支援擴充字庫）**\
+  預設收錄 13,149 個以繁體為主的常用漢字與常見人名／生活補字，並固定候選順序。排除大量冷門的異體字與生僻字後，打倉頡拆字時不會再跳出一排生僻字，日常輸入更俐落；需要打冷門人名或生僻字時，在 Windows 與 Linux 版可按 `F4` 進入設定選單切換至擴充字庫（常用字仍優先排在前列，同樣支援萬用碼）。
 
 - **`Z` 和 `*` 都能當萬用字元**\
   只要記得首碼與尾碼，就能用一個萬用字元代替中間忘記的一段字根。前後多記得幾碼，也可以照原順序補上，縮小搜尋範圍。例如「贏」可用 `yzn`、`yrzn` 或 `y*bn` 找到。
@@ -27,9 +27,9 @@
   按鍵盤上的標點鍵，可輸入或選擇對應的全形符號。在 Windows 和 Linux 上，**單按 `Z` 就能開啟常用標點選單**。
 
 - **手機也能用字根鍵盤與台灣口語聯想詞**\
-  Android 版提供倉頡字根鍵盤和台灣繁體口語下一詞聯想，Windows 版也可透過 `F4` 選單隨時開關同一套口語聯想詞庫。
+  Android 版提供倉頡字根鍵盤和台灣繁體口語下一詞聯想，Windows 與 Linux 版也可透過 `F4` 設定選單隨時開關同一套口語聯想詞庫。
 
-## 常用按鍵速查（Windows）
+## 常用按鍵速查（Windows／Linux）
 
 | 按鍵                    | 功能說明                                                          |
 | --------------------- | ------------------------------------------------------------- |
@@ -37,7 +37,7 @@
 | 單按 `Z`                | 開啟常用全形標點選單（亦保留 `ZX` 符號碼）                                      |
 | 單按 `` ~ ``鍵（`Esc` 下方） | 進入注音反查字根功能（未按聲調 `⇧1–⇧5`、按聲調或 `↓`/`Tab` 轉 `1–5`；連按兩下出 `` ` ``） |
 | `F4`                  | 開啟設定選單：可切換「常用／擴充字庫」與「關閉／開啟聯想」                                 |
-| 左右 `Shift`            | 組字中先確認目前反白字，再切換中英文                                            |
+| 左右 `Shift`（Windows）  | 組字中先確認目前反白字，再切換中英文（Linux 由 Fcitx5 管理切換）                              |
 
 ## 下載與安裝
 
@@ -47,11 +47,11 @@
 | ------------ | ------- | --------------------------------- | -------------------------------------- |
 | Windows 小狼毫  | v1.08   | `CangjiePlus_Windows_v1.08.zip`   | [Windows 說明](docs/windows-install.txt) |
 | Android 小企鵝  | v1.07.1 | `CangjiePlus_Android_v1.07.1.zip` | [Android 說明](docs/android-install.txt) |
-| Linux Fcitx5 | v1.07.1 | `CangjiePlus_Linux_v1.07.1.zip`   | [Linux 說明](linux/README.md)            |
+| Linux Fcitx5 | v1.08   | `CangjiePlus_Linux_v1.08.zip`     | [Linux 說明](linux/README.md)            |
 
 - **Windows**　解壓 `CangjiePlus_Windows_v1.08.zip` 後，雙擊資料夾內的 **`install.bat`** 即可自動完成安裝與部署（若尚未安裝小狼毫，腳本會提示透過 Windows 內建 `winget` 一鍵安裝或開啟 [小狼毫下載頁](https://github.com/rime/weasel/releases)；既有 Rime 設定也會在覆寫前自動備份）。若遇到 Windows SmartScreen 藍框提示，點選「其他資訊 → 仍要執行」即可；手動安裝與 `Ctrl+Space` 設定見 [Windows 說明](docs/windows-install.txt)。
 - **Android**　先安裝支援自訂鍵盤的 Fcitx5 Android FX 與 Rime 外掛。已有小企鵝設定時，先匯出備份。從「進階 → 匯入使用者資料」選擇完整 ZIP，依提示重啟後部署 Rime，再選擇「倉頡三」。匯入包包含輸入法清單、鍵盤配置、字級與外觀偏好。
-- **Linux**　依平台說明確認 Fcitx5、Rime 與 Lua 外掛等相依套件。解壓後以一般桌面帳號執行 `bash install.sh`。檔案準備完成後，正常登出桌面並重新登入，再手動啟用與部署 Rime。安裝腳本會備份將覆蓋的既有檔案，並保留當前 Fcitx5 設定。
+- **Linux**　解壓 `CangjiePlus_Linux_v1.08.zip` 後，以一般桌面帳號執行 `bash install.sh`（會自動檢查 Fcitx5／Rime／Lua 相依套件、備份將更新的檔案並保留既有 Fcitx5 設定）。首次安裝請登出再重新登入，加入「中州韻（Rime）」後重新部署並選擇「倉頡+」；從舊版更新則直接從系統匣「Rime → 重新部署」即可。詳細步驟見 [Linux 說明](linux/README.md)。
 
 
 ## 已測試環境
@@ -68,18 +68,19 @@ Linux 安裝腳本依 Mint／Ubuntu 的套件管理方式檢查相依套件。�
 
 - 各平台的變更與 Git 還原標籤見 [版本紀錄](docs/VERSIONS.md)。
 - 13K 基礎字表轉自 `cj3-13053.txt`，現有檔頭記錄的來源為「倉頡平台 2022／倉頡之友」[字表來源註記](shared/cangjie_trad13053.dict.yaml#L1-L5)；常用人名／生活補字與擴充字庫取自 `Arthurmcarthur/Cangjie3-Plus`（`cj3-30000.txt`）。
-- Windows 與 Android 共用新版台灣繁體口語聯想詞庫（小麥注音詞彙搭配 OpenSubtitles 台灣繁體字幕詞頻統計）。 [聯想詞庫來源](third_party/tw-predict/SOURCE.txt)
-- Windows 包附帶的小狼毫部署與注音反查基礎資料另有來源與授權說明。 [部署資料來源](third_party/weasel-data/Weasel_DATA_SOURCE.txt) · [隨附授權](third_party/weasel-data/Weasel_LICENSE.txt)
+- 三平台共用同一套台灣繁體口語聯想詞庫（小麥注音詞彙搭配 OpenSubtitles 台灣繁體字幕詞頻統計）。 [聯想詞庫來源](third_party/tw-predict/SOURCE.txt)
+- Windows 與 Linux 包附帶的部署與注音反查基礎資料另有來源與授權說明。 [部署資料來源](third_party/weasel-data/Weasel_DATA_SOURCE.txt) · [隨附授權](third_party/weasel-data/Weasel_LICENSE.txt)
 
 <details>
 <summary>原始碼與打包</summary>
 
 `shared/` 放共用字表與萬用碼，平台設定分別在 `windows/rime/`、`android/` 和 `linux/`。
 
-在專案根目錄以 Python 3 執行下列指令，可將 Windows 與 Android 的 ZIP 寫入 `dist/`。
+在專案根目錄以 Python 3 執行下列指令，可將各平台的 ZIP 寫入 `dist/`。
 
 ```text
 python tools/package_release.py --platform windows
+python tools/package_release.py --platform linux
 python tools/package_release.py --platform android
 ```
 

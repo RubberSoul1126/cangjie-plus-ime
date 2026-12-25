@@ -1,3 +1,6 @@
 patch:
+  "menu/page_size": 9
+  "switcher/save_options/+":
+    - prediction
   schema_list:
     - schema: cangjie

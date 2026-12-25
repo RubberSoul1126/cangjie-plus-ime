@@ -1,0 +1,100 @@
+# Taiwan common personal-name, intl star, and everyday supplement for Cangjie+ (81 chars).
+# Cangjie 3 codes verified against Arthurmcarthur/Cangjie3-Plus (cj3-30000.txt).
+# All characters are within BMP/GBK and imported after cangjie_trad13053 so all original
+# 13,068 candidate positions stay unchanged.
+---
+name: cangjie_tw_supplement
+version: "2026.12.25"
+sort: original
+use_preset_vocabulary: false
+columns:
+  - code
+  - text
+...
+# 台灣名人／常見姓名用字
+ysg	堃
+grgr	喆
+fjmm	煊
+iml	冲
+srtq	羣
+uapp	崐
+uhej	峯
+fbcr	烱
+eqbd	瀞
+mghhe	瓈
+mgymr	琂
+ghe	坂
+ntbh	彅
+uhaf	嶋
+djmo	榢
+mgrvp	珉
+hkr	啓
+hnhaf	鳯
+onin	伃
+jphb	寗
+vfhds	綉
+pbuc	眞
+hodbn	衞
+kmlm	瘂
+mrn	乭
+# 台灣日常／科學／美食／地名用字
+mwowy	酶
+filo	焿
+gybp	壠
+twd	菓
+kpru	疱
+dnon	櫈
+hqhqq	犇
+nfnff	鱻
+tqtqq	羴
+bkhaf	鷄
+# 台灣命名常見部首（玉／女／草）補字
+mgmca	瑨
+mgog	琟
+mgihs	珹
+mggni	璹
+mgywv	瓌
+mgyaj	琸
+mgc	琻
+mgjka	琽
+mgnhd	瑈
+mghrb	瑡
+mgfbb	瑺
+vytp	嬑
+vtlk	媖
+tvfb	蒳
+# 知名韓星正名漢字
+dmym	柾
+mgihu	玧
+atlk	暎
+okp	慜
+ombv	兪
+jtbu	寛
+doks	勑
+fgcc	爀
+# 日星、日本創作者與新聞常見姓氏
+gwcl	堺
+rcmk	咲
+bkss	脇
+fw	畑
+mghhw	瑠
+dshu	梶
+dynb	樋
+dseg	樫
+jcgru	竈
+uymy	峠
+yj	辻
+dpbc	槇
+difl	榊
+hpt	笹
+mjd	栞
+bmrw	冨
+hhp	惣
+# 日劇／動漫常見和製漢字
+hnylm	凪
+immvh	冴
+imywf	凛
+haw	畠
+mbmy	雫
+dtop	椛
+icrhr	麿
