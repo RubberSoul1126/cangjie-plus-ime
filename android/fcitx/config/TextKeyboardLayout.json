@@ -40,7 +40,7 @@
         {"type":"CommaKey","weight":0.1},
         {"type":"LanguageKey","weight":0.1},
         {"type":"SpaceKey","weight":0},
-        {"type":"SymbolKey","label":".","weight":0.1},
+        {"type":"MacroKey","label":"。","weight":0.1,"tap":{"macro":[{"type":"tap","keys":[{"android":56}]}]}},
         {"type":"ReturnKey","weight":0.15}
       ]
     ],
@@ -82,11 +82,68 @@
       ],
       [
         {"type":"LayoutSwitchKey","label":"倉","subLabel":"Text","weight":0.15},
-        {"type":"CommaKey","weight":0.1},
         {"type":"SymbolKey","label":"[","weight":0.1},
         {"type":"SpaceKey","weight":0},
         {"type":"SymbolKey","label":"]","weight":0.1},
-        {"type":"SymbolKey","label":".","weight":0.1},
+        {"type":"MacroKey","label":"注","weight":0.12,"tap":{"macro":[{"type":"layer","mode":"to","target":"zhuyin"},{"type":"tap","keys":[{"fcitx":"F12"}]}]}},
+        {"type":"ReturnKey","weight":0.15}
+      ]
+    ],
+    "__layer__:zhuyin": [
+      [
+        {"type":"SymbolKey","label":"ㄅ","weight":0.0909},
+        {"type":"SymbolKey","label":"ㄉ","weight":0.0909},
+        {"type":"SymbolKey","label":"ˇ","weight":0.0909},
+        {"type":"SymbolKey","label":"ˋ","weight":0.0909},
+        {"type":"SymbolKey","label":"ㄓ","weight":0.0909},
+        {"type":"SymbolKey","label":"ˊ","weight":0.0909},
+        {"type":"SymbolKey","label":"˙","weight":0.0909},
+        {"type":"SymbolKey","label":"ㄚ","weight":0.0909},
+        {"type":"SymbolKey","label":"ㄞ","weight":0.0909},
+        {"type":"SymbolKey","label":"ㄢ","weight":0.0909},
+        {"type":"SymbolKey","label":"ㄦ","weight":0.0909}
+      ],
+      [
+        {"type":"SymbolKey","label":"ㄆ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄊ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄍ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄐ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄔ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄗ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄧ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄛ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄟ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄣ","weight":0.1}
+      ],
+      [
+        {"type":"SymbolKey","label":"ㄇ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄋ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄎ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄑ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄕ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄘ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄨ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄜ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄠ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄤ","weight":0.1}
+      ],
+      [
+        {"type":"SymbolKey","label":"ㄈ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄌ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄏ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄒ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄖ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄙ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄩ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄝ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄡ","weight":0.1},
+        {"type":"SymbolKey","label":"ㄥ","weight":0.1}
+      ],
+      [
+        {"type":"MacroKey","label":"倉","weight":0.15,"tap":{"macro":[{"type":"tap","keys":[{"fcitx":"Escape"}]},{"type":"layer","mode":"to","target":"default"}]}},
+        {"type":"MacroKey","label":"?123","weight":0.15,"tap":{"macro":[{"type":"tap","keys":[{"fcitx":"Escape"}]},{"type":"layer","mode":"to","target":"sym"}]}},
+        {"type":"SpaceKey","weight":0},
+        {"type":"BackspaceKey","weight":0.15},
         {"type":"ReturnKey","weight":0.15}
       ]
     ]

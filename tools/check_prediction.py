@@ -749,8 +749,9 @@ def main():
 
         sid = session(False)
         if args.root_preview:
-            type_code(sid, "`wo")
-            check("Pinyin reverse lookup dependencies", "我" in snapshot(sid)["candidates"], snapshot(sid))
+            for code in (0x01003128, 0x0100311b, 0x010002c7):
+                key(sid, code)
+            check("Zhuyin reverse lookup dependencies", "我" in snapshot(sid)["candidates"], snapshot(sid))
         else:
             type_code(sid, "`ji3")
             check("Zhuyin reverse lookup dependencies", "我" in snapshot(sid)["candidates"], snapshot(sid))

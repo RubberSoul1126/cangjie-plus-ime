@@ -8,8 +8,8 @@
 
 ## 主要特色
 
-- **繁體常用字表，排除異體與生僻字干擾（桌面版支援擴充字庫）**\
-  預設收錄 13,149 個以繁體為主的常用漢字與常見人名／生活補字，並固定候選順序。排除大量冷門的異體字與生僻字後，打倉頡拆字時不會再跳出一排生僻字，日常輸入更俐落；需要打冷門人名或生僻字時，在 Windows 與 Linux 版可按 `F4` 進入設定選單切換至擴充字庫（常用字仍優先排在前列，同樣支援萬用碼）。
+- **繁體常用字表，排除異體與生僻字干擾（支援切換擴充字庫）**\
+  預設收錄 13,149 個以繁體為主的常用漢字與常見人名／生活補字，並固定候選順序。排除大量冷門的異體字與生僻字後，打倉頡拆字時不會再跳出一排生僻字，日常輸入更俐落；需要打冷門人名或生僻字時，可在 Windows／Linux 按 `F4`、或在 Android 從 Rime 設定選單切換至擴充字庫（常用字仍優先排在前列，同樣支援萬用碼）。
 
 - **`Z` 和 `*` 都能當萬用字元**\
   只要記得首碼與尾碼，就能用一個萬用字元代替中間忘記的一段字根。前後多記得幾碼，也可以照原順序補上，縮小搜尋範圍。例如「贏」可用 `yzn`、`yrzn` 或 `y*bn` 找到。
@@ -17,8 +17,8 @@
 - **萬用碼優先顯示常用字**\
   以教育部的 4,808 個常用字為優先，再參考字頻排序。Windows 和 Linux 會隨輸入即時更新候選字，首頁五個位置優先顯示最常用的符合結果，減少翻頁找字。 [教育部常用字表](https://language.moe.gov.tw/material/info?m=9fe3ff5a-5a8c-4817-9e60-6337dd55a509)
 
-- **找字、選字時都能看完整字根（支援注音反查）**\
-  萬用碼候選會提示完整拆法，確認單字後也能回顯字根，方便邊打邊記。另支援單按 `` ~ ``（`Esc` 下方）進入注音反查字根：未按聲調前即時顯示注音與 `⇧1–⇧5` 候選（可用 `Shift+1–5`、`Enter` 或 `↓`/`Tab` 搶先選字），輸入聲調後自動切換成 `1–5` 選字，並標註擴充字庫字根。Android 把完整字根放在候選列上方的提示區，讓橫向候選列留出更多空間。
+- **找字、選字時都能看完整字根（三平台皆支援注音反查）**\
+  萬用碼候選會提示完整拆法，確認單字後也能回顯字根，方便邊打邊記。Windows 與 Linux 支援單按 `` ~ ``（`Esc` 下方）進入注音反查字根：未按聲調前即時顯示注音與 `⇧1–⇧5` 候選（可用 `Shift+1–5`、`Enter` 或 `↓`/`Tab` 搶先選字），輸入聲調後自動切換成 `1–5` 選字，並標註擴充字庫字根。Android 則內建 5 列注音反查虛擬鍵盤（點 `?123` → `注` 進入），將即時注音與完整字根顯示在候選列上方的提示區，讓橫向候選列留出更多空間，點選上字後同樣會回顯字根。
 
 - **選字、錯碼與中英切換更順手**\
   桌面版可用空白鍵或 Enter 確認候選，接著按逗號或句號也能上字並再輸出標點。打錯碼時會清除錯碼並播放柔和短提示音。組字中按左右 Shift會先確認目前的中文字，再切到英文。
@@ -47,7 +47,7 @@
 | --- | --- | --- | --- |
 | Windows（小狼毫） | v1.08 | `CangjiePlus_Windows_v1.08.zip` | [Windows 說明](docs/windows-install.txt) |
 | Linux（Fcitx5） | v1.08 | `CangjiePlus_Linux_v1.08.zip` | [Linux 說明](linux/README.md) |
-| Android（小企鵝 FX） | v1.07.1 | `CangjiePlus_Android_v1.07.1.zip` | [Android 說明](docs/android-install.txt) |
+| Android（小企鵝 FX） | v1.08 | `CangjiePlus_Android_v1.08.zip` | [Android 說明](docs/android-install.txt) |
 
 ### Windows 安裝方式
 解壓 `CangjiePlus_Windows_v1.08.zip` 後，雙擊資料夾內的 **`install.bat`** 即可自動完成安裝與部署。
@@ -63,8 +63,8 @@
 
 ### Android 安裝方式
 請先在手機安裝支援自訂鍵盤的 Fcitx5 Android FX 與 Rime 外掛（已有小企鵝設定時請先匯出備份）。
-- 開啟 App 的 **「進階 → 匯入使用者資料」**，直接選擇下載好的 `CangjiePlus_Android_v1.07.1.zip`（不用解壓）。
-- 依提示重啟並部署 Rime 後，切換選擇「倉頡三」即可使用（內含倉頡字根鍵盤、字級與外觀偏好）。詳細步驟見 [Android 說明](docs/android-install.txt)。
+- 開啟 App 的 **「進階 → 匯入使用者資料」**，直接選擇下載好的 `CangjiePlus_Android_v1.08.zip`（不用解壓）。
+- 依提示重啟並部署 Rime 後，切換選擇「倉頡+」即可使用（內含倉頡字根鍵盤、全形 `。` 鍵、符號數字層、5 列注音反查鍵盤、擴充字庫與台灣口語聯想詞）。詳細步驟見 [Android 說明](docs/android-install.txt)。
 
 
 ## 已測試環境
@@ -82,7 +82,7 @@ Linux 安裝腳本依 Mint／Ubuntu 的套件管理方式檢查相依套件。�
 - 各平台的變更與 Git 還原標籤見 [版本紀錄](docs/VERSIONS.md)。
 - 13K 基礎字表轉自 `cj3-13053.txt`，現有檔頭記錄的來源為「倉頡平台 2022／倉頡之友」[字表來源註記](shared/cangjie_trad13053.dict.yaml#L1-L5)；常用人名／生活補字與擴充字庫取自 `Arthurmcarthur/Cangjie3-Plus`（`cj3-30000.txt`）。
 - 三平台共用同一套台灣繁體口語聯想詞庫（小麥注音詞彙搭配 OpenSubtitles 台灣繁體字幕詞頻統計）。 [聯想詞庫來源](third_party/tw-predict/SOURCE.txt)
-- Windows 與 Linux 包附帶的部署與注音反查基礎資料另有來源與授權說明。 [部署資料來源](third_party/weasel-data/Weasel_DATA_SOURCE.txt) · [隨附授權](third_party/weasel-data/Weasel_LICENSE.txt)
+- 三平台附帶的部署與注音反查基礎資料另有來源與授權說明。 [部署資料來源](third_party/weasel-data/Weasel_DATA_SOURCE.txt) · [隨附授權](third_party/weasel-data/Weasel_LICENSE.txt)
 
 <details>
 <summary>原始碼與打包</summary>

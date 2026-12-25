@@ -29,6 +29,34 @@ local function candidate_label(cand, input)
   if fallback then
     return cand.text .. "〔" .. fallback:gsub("[a-z]", radicals) .. "〕"
   end
+  local ok, ext = pcall(require, "cj_extended")
+  if ok and ext then
+    local ext_codes = nil
+    local is_rev = input:sub(1, 1) == "`"
+    if is_rev and ext.lookup_codes_any then
+      ext_codes = ext.lookup_codes_any(cand:get_genuine().text)
+    elseif ext.lookup_codes then
+      ext_codes = ext.lookup_codes(cand:get_genuine().text)
+    end
+    if ext_codes then
+      local ext_fallback
+      for _, code in ipairs(ext_codes) do
+        ext_fallback = ext_fallback or code
+        local matches = (not is_rev) and (code:sub(1, #input) == input)
+        if prefix then
+          matches = #code >= #prefix + #suffix and
+            code:sub(1, #prefix) == prefix and code:sub(#code - #suffix + 1) == suffix
+        end
+        if matches then
+          return cand.text .. "〔" .. code:gsub("[a-z]", radicals) .. "〕"
+        end
+      end
+      if ext_fallback then
+        local suffix_tag = is_rev and "（擴）" or ""
+        return cand.text .. "〔" .. ext_fallback:gsub("[a-z]", radicals) .. suffix_tag .. "〕"
+      end
+    end
+  end
   return ""
 end
 

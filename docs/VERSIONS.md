@@ -5,11 +5,18 @@
 | 平台 | 版本 | 來源 | 狀態 |
 | --- | --- | --- | --- |
 | Windows | v1.08 | `windows/rime/` 與 `shared/` | 注音反查（融合版 `⇧1–⇧5` ↔ `1–5`）、常用人名補字、擴充字庫（含萬用碼）、Ctrl+Space 上字切換、新版台灣聯想詞庫與新版安裝說明，已通過小狼毫 0.18.0 實測與引擎驗證；還原標籤為 `windows/v1.08` |
-| Android | v1.07.1 | `android/` 與 `shared/` | Test1 匯入包已通過手機實測，更新聯想排序及倉頡三顯示名稱；還原標籤為 `android/v1.07.1` |
+| Android | v1.08 | `android/` 與 `shared/` | 統一顯示名稱「倉頡+」、81 常用人名補字、擴充字庫（Rime 選單切換）、全形 `。` 鍵與 5 列注音反查虛擬鍵盤（`?123 → 注`），已通過手機實測與引擎驗證；還原標籤為 `android/v1.08` |
 | Linux | v1.08 | `linux/` | 同步注音反查（融合版 `⇧1–⇧5` ↔ `1–5`）、常用人名補字、擴充字庫與純 Lua 台灣口語聯想詞庫（免裝 `librime-predict`），已通過 Rime 引擎與隔離安裝檢查；還原標籤為 `linux/v1.08` |
 
 三平台共用已定稿的字庫、萬用碼索引與台灣繁體口語聯想詞庫（Windows／Android 採 `predict.db`，Linux 採純 Lua 載入同源 TSV）。
 平台 Lua 分別處理各自的候選顯示、錯碼提示、開關保存及按鍵行為。
+
+2026-12-25 Android 正式版升級為 v1.08（還原標籤 `android/v1.08`）：
+- 統一手機輸入法顯示名稱與 Rime 方案名稱為「倉頡+」（`external/data/inputmethod/rime.conf` 與 `cangjie.schema.yaml`）。
+- 同步 `shared/cangjie_tw_supplement.dict.yaml`（81 個台灣／日韓常見人名與生活補字，常用層合計 13,149 字，並同步收錄至萬用碼索引）與擴充字庫（`shared/lua/cj_extended.lua`＋`cj3_extended.tsv`，可於 Rime 選單切換「常用 ⇄ 擴充」，支援萬用碼與上方字根預覽／回顯）。
+- `TextKeyboardLayout.json` 調整：主鍵盤保留 `,` 鍵長按表情符號選單、右下 `.` 鍵改以 `MacroKey` 顯示為全形 `。`；第二層 `?123` 移除 `，`／`。` 並於空白鍵右側加入 `注` 鍵；新增第三層 5 列台灣標準注音反查虛擬鍵盤（`__layer__:zhuyin`）。
+- 新增獨立自足 `cj_zhuyin.schema.yaml`／`cj_zhuyin.dict.yaml` 與 `android/rime/lua/cj_android_zhuyin.lua`：透過 Unicode 注音鍵碼直接觸發反查（與倉頡完全分離、不卡模式且可連查多字），上方提示列顯示 `〔注音〕 ㄨㄛˇ  我〔竹手戈〕`（擴充字標註 `（擴）`），橫向 8 格候選列維持純中文字，點選上字後保留字根回顯並可接續聯想。
+- 更新 `docs/android-install.txt`、`README.md` 與 `tools/check_prediction.py`，已通過獨立引擎驗證與使用者手機實測驗收。
 
 2026-12-25 Linux 正式版升級為 v1.08（還原標籤 `linux/v1.08`）：
 - 同步 `cangjie_tw_supplement.dict.yaml`（常用層合計 13,149 字）與 F4 擴充字庫（`cj_extended.lua`＋`cj3_extended.tsv`，支援萬用碼與字根回顯）。
@@ -120,8 +127,8 @@ Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
 執行 `tools/package_release.py` 後，Windows 與 Android 當前封裝寫入 `dist/`；Linux 封裝收錄 `linux/` 內的安裝腳本、`fcitx5/rime.conf`、`rime/` 與 `README.md`。
 
 - `CangjiePlus_Windows_v1.08.zip`
-- `CangjiePlus_Android_v1.07.1.zip`
 - `CangjiePlus_Linux_v1.08.zip`
+- `CangjiePlus_Android_v1.08.zip`
 
 `dist/Traditional_Cangjie3_13K_Android_v1.05.1_Import.zip` 保存前一個成功使用版本的版號修正包，供手機還原。
 `dist/Traditional_Cangjie3_13K_Windows_v1.05.1_Full.zip` 保存 Windows 前一個成功使用版本，供完整還原。
@@ -133,7 +140,8 @@ Android 原先標示 `1.5.2-test1` 的版本整理為 `1.05.2-test1`。
 
 | 平台 | 既有標籤 | 提交 | 標籤當時的來源路徑 |
 | --- | --- | --- | --- |
-| Linux | `linux/v1.08` | 本次 Linux 正式版提交 | `linux/` |
+| Android | `android/v1.08` | 本次 Android 正式版提交 | `android/`、`shared/` 與 `third_party/tw-predict/` |
+| Linux | `linux/v1.08` | `16e581d` | `linux/` |
 | Windows | `windows/v1.08` | `11f896d` | `windows/`、`shared/`、`third_party/` 與 `docs/` |
 | Windows | `windows/v1.07.1` | `d095f5e` | `windows/` 與 `shared/` |
 | Android | `android/v1.07.1` | `4d8b723` | `android/`、`shared/` 與 `third_party/tw-predict/` |

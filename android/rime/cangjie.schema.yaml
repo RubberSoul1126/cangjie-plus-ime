@@ -1,10 +1,10 @@
-# Traditional Cangjie 3 / 13K for Fcitx5 Android FX, v1.07.1.
+# Traditional Cangjie 3 / 13K+ for Fcitx5 Android FX, v1.08.
 # encoding: utf-8
 
 schema:
   schema_id: cangjie
-  name: "倉頡三"
-  version: "1.07.1"
+  name: "倉頡+"
+  version: "1.08"
   author:
     - 朱邦復
   description: |
@@ -16,7 +16,7 @@ schema:
     - 超過五碼時自動上字
     - 取消整句輸出
   dependencies:
-    - luna_quanpin
+    - cj_zhuyin
 
 switches:
   - name: ascii_mode
@@ -47,6 +47,7 @@ engine:
     - lua_processor@*cj_input_roots*processor
     - predictor
     - ascii_composer
+    - lua_processor@*cj_android_zhuyin*processor
     - recognizer
     - lua_processor@*cj_13k_star_key
     - lua_processor@*ms_cangjie_space
@@ -68,10 +69,12 @@ engine:
     - reverse_lookup_translator
     - lua_translator@*cj_13k_star
     - table_translator
+    - lua_translator@*cj_extended
   filters:
     - simplifier
     - uniquifier
     - single_char_filter
+    - lua_filter@*cj_android_zhuyin*filter
     - lua_filter@*cj_input_roots
 
 speller:
@@ -99,15 +102,14 @@ abc_segmentor:
     # - reverse_lookup  # 與拼音（反查碼）混打
 
 reverse_lookup:
-  dictionary: luna_pinyin
-  prism: luna_quanpin
+  dictionary: cj_zhuyin
+  prism: cj_zhuyin
   prefix: "`"
   suffix: "'"
-  tips: 〔拼音〕
+  tips: ""
   preedit_format:
-    - xform/([nl])v/$1ü/
-    - xform/([nl])ue/$1üe/
-    - xform/([jqxy])v/$1u/
+    - "xform/^`//"
+    - "xlit|1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/- 6347'|ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄧㄨㄩㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦˉˊˇˋ˙ |"
   comment_format:
     - "xlit|abcdefghijklmnopqrstuvwxyz|日月金木水火土竹戈十大中一弓人心手口尸廿山女田難卜符|"
 
@@ -125,4 +127,4 @@ recognizer:
   patterns:
     cj_star: '^[a-y]+[z*][a-y]*$'
     punct: '^/([0-9]0?|[A-Za-z]+)$'
-    reverse_lookup: "`[a-z]*'?$|[a-z]+'$"
+    reverse_lookup: "^`[1qaz2wsxedcrfv5tgbyhnujm8ik,9ol.0p;/ 6347-]*'?$"
