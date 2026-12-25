@@ -72,7 +72,9 @@
 - **從舊版更新**：直接切到 Rime，從系統匣點「Rime → 重新部署」即可。詳細步驟見 [Linux 說明](linux/README.md)。
 
 ### Android 安裝方式
-請先在手機下載並安裝 [Fcitx5 Android FX `0.1.3-Vega-2`](https://github.com/dhangonge/fcitx5-android-fx-continued/releases/tag/0.1.3-Vega-2) 頁面中的兩個 APK（請選 `org.fcitx.fcitx5.android-...apk` 主程式與 `plugin.rime-...apk` Rime 外掛；已有小企鵝設定時請先匯出備份）。
+請先在手機下載並安裝以下兩個 APK（已有小企鵝設定時請先匯出備份）：
+- **Fcitx5 Android FX 主程式（arm64）**：[點此下載 APK](https://github.com/dhangonge/fcitx5-android-fx-continued/releases/download/0.1.3-Vega-2/org.fcitx.fcitx5.android-0.1.3-Vega-2-0-g3bb9fff8-arm64-v8a-release.apk)
+- **Rime 外掛（arm64）**：[點此下載 APK](https://github.com/dhangonge/fcitx5-android-fx-continued/releases/download/0.1.3-Vega-2/org.fcitx.fcitx5.android.plugin.rime-0.1.3-Vega-2-0-g3bb9fff8-arm64-v8a-release.apk)
 - 開啟 App 的 **「進階 → 匯入使用者資料」**，直接選擇下載好的 `CangjiePlus_Android_v1.08.zip`（不用解壓）。
 - 依提示重啟並部署 Rime 後，切換選擇「倉頡+」即可使用（內含倉頡字根鍵盤、全形 `。` 鍵、符號層、注音反查字根鍵盤、擴充字庫與台灣口語聯想詞）。詳細步驟見 [Android 說明](android/README.md)。
 
