@@ -32,7 +32,7 @@
 使用者手機匯出的程式版本為 0.1.3-436-g45ff6b22-release，Rime 核心為 1.17.0。
 首次安裝時，先完成小企鵝及 Rime 外掛的安裝，並在 Android 啟用小企鵝鍵盤。
 
-1. 將 Traditional_Cangjie3_13K_Android_v1.07.1_Import.zip 放到手機。
+1. 將 CangjiePlus_Android_v1.07.1.zip 放到手機。
 2. 在小企鵝「進階 → 匯入使用者資料」選取完整 ZIP。
 3. 依提示重新啟動小企鵝，再執行 Rime 的「部署 / Deploy」。
 4. 選擇 Rime 的「倉頡三」，確認鍵盤顯示倉頡字根。

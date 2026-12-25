@@ -54,7 +54,7 @@ def assemble(platform, stage, version):
         for name in ("check_prediction.py", "cj_error_sound.c"):
             shutil.copy2(REPO / "tools" / name, source_dir / name)
         shutil.copy2(REPO / "docs/windows-install.txt", stage / "安裝與還原說明.txt")
-        return f"Traditional_Cangjie3_13K_Windows_v{release_version}_Full.zip"
+        return f"CangjiePlus_Windows_v{release_version}.zip"
 
     if (runtime / "predict.db").is_file():
         (runtime / "predict-zht.db").unlink()
@@ -71,7 +71,7 @@ def assemble(platform, stage, version):
         raise ValueError("Android metadata and scheme versions differ")
     shutil.copy2(REPO / "android/metadata.json", stage / "metadata.json")
     shutil.copy2(REPO / "docs/android-install.txt", stage / "安裝說明.txt")
-    return f"Traditional_Cangjie3_13K_Android_v{release_version}_Import.zip"
+    return f"CangjiePlus_Android_v{release_version}.zip"
 
 
 def main():

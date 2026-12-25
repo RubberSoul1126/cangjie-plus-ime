@@ -14,7 +14,7 @@
 
 已安裝前版的電腦更新方式
 
-1. 解壓 Traditional_Cangjie3_13K_Windows_v1.07.1_Full.zip。
+1. 解壓 CangjiePlus_Windows_v1.07.1.zip。
 2. 在小狼毫安裝目錄執行 WeaselServer.exe /quit，退出算法服務。
 3. 將裡面的 Rime/ 內容複製到 %APPDATA%\Rime，合併目錄並覆寫同名檔案。
 4. 執行 WeaselServer.exe 啟動算法服務，再執行「重新部署」，等待完成。
@@ -55,7 +55,7 @@ Caps Lock 修正與 v1.07.1 變更已通過 471 項引擎檢查，使用者實�
 
 1. 在電腦安裝小狼毫，完成輸入法註冊。
    官方發佈 https://github.com/rime/weasel/releases
-2. 解壓 Traditional_Cangjie3_13K_Windows_v1.07.1_Full.zip。
+2. 解壓 CangjiePlus_Windows_v1.07.1.zip。
 3. 按 Win+R，輸入 %APPDATA%\Rime，按 Enter。
 4. 把本包 Rime/ 裡的全部內容複製到使用者資料目錄，合併資料夾並覆寫同名檔案。
    最後應直接看見 %APPDATA%\Rime\cangjie.schema.yaml，

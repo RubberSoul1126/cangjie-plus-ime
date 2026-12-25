@@ -1,73 +1,78 @@
-# 倉頡三繁體版 13K
+# 倉頡+ 輸入法
 
-以 Rime 製作的繁體倉頡三輸入方案，提供 Windows 小狼毫、Android 小企鵝與 Linux Fcitx5 版本。
-採用已定稿的 13K 字庫，支援 z／* 萬用碼、中文字根提示；Windows 與 Android 另含繁中聯想。
+**Cangjie+ Input Method**
 
-## 目前版本
+倉頡+ 是一套繁體倉頡輸入法，以開源輸入法引擎 Rime 打造，針對 Windows（小狼毫）、Linux（Fcitx5）與 Android（Fcitx5 FX）提供各自的設定與安裝包。它保留微軟倉頡三代的拆字手感與固定選字順序，再補上傳統倉頡最缺的現代升級——以收錄約一萬三千多字（13,068 字）、排除異體字與生僻字的繁體字表減少無謂重碼，用常用字優先的 `Z`／`*` 萬用碼快速找字，搭配完整字根提示、快捷標點與手機字根聯想鍵盤，讓倉頡打得快、不怕忘碼、也能跨平台延續同樣的習慣。
 
-| 平台 | 版本 | 狀態 |
-| --- | --- | --- |
-| Windows | v1.07 | 正式版，Caps Lock 誤按保留組字，大寫狀態可正常輸入倉頡與選字 |
-| Android | v1.07.1 | 正式版，小麥注音詞彙搭配字幕語料聯想排序，保留每頁 8 字候選與倉頡字根鍵盤 |
-| Linux | v1.07 | Caps Lock 修正已通過使用者實測，含備份與手動部署流程 |
+## 主要特色
 
-版本對照與 Git 還原標籤見 [版本紀錄](docs/VERSIONS.md)。
-安裝步驟見 [Windows 說明](docs/windows-install.txt)、[Android 說明](docs/android-install.txt) 及 [Linux 說明](linux/README.md)。
+- **繁體字表，排除異體與生僻字干擾**\
+  收錄 13,068 個以繁體為主的漢字，並固定候選順序。排除大量冷門的異體字與生僻字後，打倉頡拆字時不會再跳出一排生僻字，日常輸入更俐落。
 
-## 修改程式的位置
+- **`Z` 和 `*` 都能當萬用字元**\
+  只要記得首碼與尾碼，就能用一個萬用字元代替中間忘記的一段字根。前後多記得幾碼，也可以照原順序補上，縮小搜尋範圍。例如「贏」可用 `yzn`、`yrzn` 或 `y*bn` 找到。
 
-| 目錄 | 內容 |
+- **萬用碼優先顯示常用字**\
+  以教育部的 4,808 個常用字為優先，再參考字頻排序。Windows 和 Linux 會隨輸入即時更新候選字，首頁五個位置優先顯示最常用的符合結果，減少翻頁找字。 [教育部常用字表](https://language.moe.gov.tw/material/info?m=9fe3ff5a-5a8c-4817-9e60-6337dd55a509)
+
+- **找字、選字時都能看完整字根**\
+  萬用碼候選會提示完整拆法，確認單字後也能回顯字根，方便邊打邊記。Android 把完整字根放在候選列上方的提示區，讓橫向候選列留出更多空間。
+
+- **選字、錯碼與中英切換更順手**\
+  桌面版可用空白鍵或 Enter 確認候選，接著按逗號或句號也能上字並再輸出標點。打錯碼時會清除錯碼並播放短提示音。Windows 上，組字中按 Shift 會先確認目前的中文字，再切到英文。
+
+- **標點直接用鍵盤選**\
+  按鍵盤上的標點鍵，可輸入或選擇對應的全形符號。在 Windows 和 Linux 上，**單按 `Z` 就能開啟常用標點選單**。
+
+- **手機也能用字根鍵盤**\
+  Android 版提供倉頡字根鍵盤和繁體下一詞聯想，在手機上也能用熟悉的字根打字。
+
+## 下載與安裝
+
+請在本儲存庫的 **Releases** 頁面依平台選擇對應的發行附件。各平台分別維護版本，檔名與安裝方式如下。
+
+| 平台 | 正式版 | 發行附件 | 安裝、更新與還原 |
+| --- | --- | --- | --- |
+| Windows 小狼毫 | v1.07.1 | `CangjiePlus_Windows_v1.07.1.zip` | [Windows 說明](docs/windows-install.txt) |
+| Android 小企鵝 | v1.07.1 | `CangjiePlus_Android_v1.07.1.zip` | [Android 說明](docs/android-install.txt) |
+| Linux Fcitx5 | v1.07.1 | `CangjiePlus_Linux_v1.07.1.zip` | [Linux 說明](linux/README.md) |
+
+- **Windows**　先安裝小狼毫。已有 Rime 設定時，先備份 `%APPDATA%\Rime`。將解壓後 `Rime/` 裡的檔案放入該目錄，再從小狼毫系統列選單「重新部署」，選擇「倉頡+」。
+- **Android**　先安裝支援自訂鍵盤的 Fcitx5 Android FX 與 Rime 外掛。已有小企鵝設定時，先匯出備份。從「進階 → 匯入使用者資料」選擇完整 ZIP，依提示重啟後部署 Rime，再選擇「倉頡三」。匯入包包含輸入法清單、鍵盤配置、字級與外觀偏好。
+- **Linux**　依平台說明確認 Fcitx5、Rime 與 Lua 外掛等相依套件。解壓後以一般桌面帳號執行 `bash install.sh`。檔案準備完成後，正常登出桌面並重新登入，再手動啟用與部署 Rime。安裝腳本會備份將覆蓋的既有檔案，並保留當前 Fcitx5 設定。
+
+
+## 已測試環境
+
+| 平台 | 已測試的組合 |
 | --- | --- |
-| `shared/` | 共用 13K 字庫、萬用碼搜尋與索引、繁中聯想詞庫 |
-| `windows/rime/` | Windows 設定、平台 Lua、錯碼聲音 |
-| `android/rime/` | Android 設定、平台 Lua、字根回顯 |
-| `android/fcitx/` | 手機倉頡字根鍵盤（含符號數字層）、中英文清單、`rime.conf` 與字級設定 |
-| `android/shared_prefs/` | 手機小企鵝鍵距、鍵盤高度與外觀偏好 |
-| `android/metadata.json` | Android 匯入包的版本與套件標記 |
-| `linux/` | Linux Fcitx5 / Rime 一鍵安裝腳本、`fcitx5/rime.conf`、倉頡方案與說明 |
-| `tools/` | 打包、引擎驗證及聲音 DLL 原始碼 |
-| `third_party/` | 外部資料、對應來源與授權 |
-| `docs/` | 安裝、版本及歷史紀錄 |
-| `dist/` | 打包產出的 ZIP |
+| Windows | x64 小狼毫 0.17.4.98，Rime 1.17.0 |
+| Android | Fcitx5 Android FX `0.1.3-436-g45ff6b22-release`，Rime 1.17.0 |
+| Linux | Linux Mint 22.3、Cinnamon／X11、Fcitx5-Rime 5.1.4、Rime 1.10.0 |
 
-`shared/` 與 Windows／Android 的 `rime/` 目錄由打包工具合併為可安裝的檔案結構。
-`linux/` 為獨立一鍵安裝包來源（含 `install.sh`、`fcitx5/rime.conf` 與 `rime/`，無 Windows DLL、暫不啟用聯想詞）。
-共用資料中的 `predict-zht.db` 在 Android 包內採用 `predict.db` 名稱。
-Android 包內的 `external/config/` 提供倉頡字根鍵盤，輸入法清單預設使用 `rime` 並啟用 `keyboard-us`。
-Windows 完整包另包含 `third_party/weasel-data/data/` 的部署相依資料。
+Linux 安裝腳本依 Mint／Ubuntu 的套件管理方式檢查相依套件。手動安裝與其他桌面環境的注意事項見 [Linux 說明](linux/README.md)。
 
-## 打包
+## 版本紀錄與資料來源
 
-以 Python 3 執行下列指令。
+- 各平台的變更與 Git 還原標籤見 [版本紀錄](docs/VERSIONS.md)。
+- 13K 字表轉自 `cj3-13053.txt`，現有檔頭記錄的來源為「倉頡平台 2022／倉頡之友」。 [字表來源註記](shared/cangjie_trad13053.dict.yaml#L1-L5)
+- Windows 與 Android 的聯想詞庫各有來源紀錄。Android v1.07.1 使用小麥注音詞彙搭配台灣繁體字幕的詞頻統計。 [Windows 詞庫來源](third_party/rime-predict-zh/SOURCE.txt) · [Android 詞庫來源](third_party/tw-predict/SOURCE.txt)
+- Windows 包附帶的小狼毫部署資料另有來源與授權說明。 [部署資料來源](third_party/weasel-data/Weasel_DATA_SOURCE.txt) · [隨附授權](third_party/weasel-data/Weasel_LICENSE.txt)
 
-```powershell
+<details>
+<summary>原始碼與打包</summary>
+
+`shared/` 放共用字表與萬用碼，平台設定分別在 `windows/rime/`、`android/` 和 `linux/`。
+
+在專案根目錄以 Python 3 執行下列指令，可將 Windows 與 Android 的 ZIP 寫入 `dist/`。
+
+```text
 python tools/package_release.py --platform windows
 python tools/package_release.py --platform android
 ```
 
-產物會寫入 `dist/`，每個 ZIP 內包含檔案 SHA256 清單。
-Windows 上字後的字根由 `windows/rime/lua/cj_committed_roots.lua` 放入原候選窗顯示。
-方案內的版本欄位決定封裝檔名。Android 的 `metadata.json` 也需使用相同版號。
-`dist/` 已由 Git 排除，正式封裝可於發佈時作為 GitHub Release 附件保存。
+Linux 安裝包以 `linux/` 目錄內的安裝腳本、設定與方案檔組成。各平台發行包內附 `SHA256SUMS.txt`。
 
-## 引擎驗證
+引擎與安裝檢查見 [Rime 驗證工具](tools/check_prediction.py) 與 [Linux 安裝檢查](tools/check_linux_installer.sh)。
 
-將 ZIP 內的 Rime 內容解壓至獨立測試資料夾，再執行 `tools/check_prediction.py`。
-Windows 引擎與 Android 手機分別驗證各自的輸入介面。
-
-```powershell
-python tools/check_prediction.py --user-dir C:\Temp\rime-test --install-dir "C:\Program Files\Rime\weasel-0.17.4" --initial-state on --all-predictions --root-preview
-```
-
-上例用於 Android 字根提示方案的電腦端引擎驗證。
-Windows v1.07 使用 `--initial-state off --all-predictions --candidate-roots --shift-commit --caps-lock`。
-
-## 後續功能
-
-使用者決定留待下一次主要更新的功能記錄於 [後續功能](docs/TODO.md)。
-
-## 資料來源
-
-13K 字庫的來源註記位於 `shared/cangjie_trad13053.dict.yaml`。
-聯想詞庫的來源、對應 TSV 與授權位於 `third_party/rime-predict-zh/`（Windows）與 `third_party/tw-predict/`（Android v1.07 小麥＋新酷音台灣繁體版）。
-Windows 部署相依資料的來源與授權位於 `third_party/weasel-data/`。
+</details>
