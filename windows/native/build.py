@@ -39,7 +39,7 @@ def compile_native(work):
         '@echo off',
         'call "%CANGJIE_VCVARS%" >nul',
         'if errorlevel 1 exit /b 1',
-        common + ' engine.cpp /Fe:CangjiePlusEngine.exe /link shell32.lib ole32.lib advapi32.lib',
+        common + ' engine.cpp /Fe:CangjiePlusEngine.exe /link /SUBSYSTEM:WINDOWS /ENTRY:wmainCRTStartup shell32.lib ole32.lib advapi32.lib',
         'if errorlevel 1 exit /b 1',
         'rc /nologo /fo icons.res icons.rc',
         'if errorlevel 1 exit /b 1',
