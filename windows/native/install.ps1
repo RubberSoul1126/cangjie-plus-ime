@@ -6,8 +6,8 @@
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
-$version = '1.1-beta2'
-$displayVersion = '1.1 Beta 2'
+$version = '1.1-beta3'
+$displayVersion = '1.1 Beta 3'
 $base = Join-Path $env:ProgramFiles 'CangjiePlus'
 $destination = Join-Path $base $version
 $payload = $PSScriptRoot

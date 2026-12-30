@@ -60,8 +60,14 @@ install(FILES
     DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/status"
 )
 
-# Matching dark_temple Fcitx5 ClassicUI theme
-install(DIRECTORY theme/cangjie-plus-dark
+# Matching Fcitx5 ClassicUI dark themes (5 palettes + dark alias)
+install(DIRECTORY
+    theme/cangjie-plus-indigo
+    theme/cangjie-plus-amber-sky
+    theme/cangjie-plus-amber-sage
+    theme/cangjie-plus-navy
+    theme/cangjie-plus-teal
+    theme/cangjie-plus-dark
     DESTINATION "${CMAKE_INSTALL_DATADIR}/fcitx5/themes"
 )
 

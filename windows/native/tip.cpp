@@ -17,15 +17,44 @@ using namespace cangjie;
 namespace {
 HMODULE module = nullptr;
 
-// dark_temple-inspired color palette
+// 5 refined dark palettes (candidate characters stay uniform crisp white)
+struct Palette {
+  COLORREF hilite_bg;
+  COLORREF accent_bar;
+  COLORREF num_normal;
+  COLORREF num_hilite;
+  COLORREF text_normal;
+  COLORREF text_hilite;
+  COLORREF comment_normal;
+  COLORREF comment_hilite;
+};
+
 constexpr COLORREF kBgColor = RGB(34, 34, 34);
 constexpr COLORREF kBorderColor = RGB(62, 62, 62);
-constexpr COLORREF kHiliteBgColor = RGB(52, 52, 52);
-constexpr COLORREF kHoverBgColor = RGB(43, 45, 50);
-constexpr COLORREF kHiliteTextColor = RGB(216, 231, 123);
-constexpr COLORREF kHiliteCommentColor = RGB(216, 231, 123);
-constexpr COLORREF kTextColor = RGB(240, 240, 240);
-constexpr COLORREF kCommentColor = RGB(217, 107, 82);
+constexpr COLORREF kHoverBgColor = RGB(44, 46, 56);
+constexpr COLORREF kHintMutedColor = RGB(160, 164, 174);
+
+constexpr Palette kPalettes[5] = {
+    // 0: 靛灰杏橘 (Scheme E - Default)
+    {RGB(52, 56, 76), RGB(139, 153, 230), RGB(184, 184, 184), RGB(196, 204, 245),
+     RGB(240, 240, 240), RGB(255, 255, 255), RGB(212, 157, 114), RGB(240, 196, 158)},
+    // 1: 琥珀天藍 (Scheme A)
+    {RGB(62, 53, 38), RGB(226, 171, 61), RGB(184, 184, 184), RGB(240, 212, 148),
+     RGB(240, 240, 240), RGB(255, 255, 255), RGB(127, 179, 222), RGB(178, 214, 245)},
+    // 2: 琥珀鼠尾草 (Scheme B)
+    {RGB(61, 53, 39), RGB(223, 168, 62), RGB(184, 184, 184), RGB(237, 211, 154),
+     RGB(240, 240, 240), RGB(255, 255, 255), RGB(130, 191, 155), RGB(178, 224, 196)},
+    // 3: 海軍陶土橘 (Scheme C)
+    {RGB(37, 70, 102), RGB(92, 159, 224), RGB(184, 184, 184), RGB(168, 209, 245),
+     RGB(240, 240, 240), RGB(255, 255, 255), RGB(219, 143, 110), RGB(245, 190, 159)},
+    // 4: 松石香檳金 (Scheme D)
+    {RGB(34, 69, 74), RGB(84, 169, 173), RGB(184, 184, 184), RGB(163, 219, 222),
+     RGB(240, 240, 240), RGB(255, 255, 255), RGB(207, 176, 122), RGB(235, 210, 164)},
+};
+
+const Palette& palette_for(uint32_t id) {
+  return kPalettes[id < ARRAYSIZE(kPalettes) ? id : 0];
+}
 
 D2D1_COLOR_F to_d2d_color(COLORREF c) {
   return D2D1::ColorF(GetRValue(c) / 255.0f, GetGValue(c) / 255.0f, GetBValue(c) / 255.0f, 1.0f);
@@ -89,6 +118,7 @@ struct CandidateViewState {
   uint32_t count = 0;
   int32_t highlighted = -1;
   int32_t hovered = -1;
+  uint32_t theme_id = 0;
   bool tracking_mouse = false;
   bool win11_rounded = false;
   UINT dpi = 96;
@@ -846,6 +876,7 @@ class TextService final : public ITfTextInputProcessorEx,
     view_.count = std::min<uint32_t>(reply.candidate_count, kMaxCandidates);
     view_.highlighted = reply.highlighted;
     view_.hovered = -1;
+    view_.theme_id = reply.theme_id < ARRAYSIZE(kPalettes) ? reply.theme_id : 0;
     view_.dpi = dpi;
     for (uint32_t i = 0; i < view_.count; ++i) {
       view_.items[i] = reply.candidates[i];
@@ -858,13 +889,22 @@ class TextService final : public ITfTextInputProcessorEx,
       float max_label = 0.0f;
       float max_text = 0.0f;
       float max_comment = 0.0f;
+      float max_hint_only = 0.0f;
       float text_h = 24.0f;
       float dummy_w = 0.0f;
       measure_dwrite(L"中", dummy_w, text_h);
 
       for (uint32_t i = 0; i < view_.count; ++i) {
         const auto& item = view_.items[i];
+        const bool hint_only = (!item.label[0] && !item.text[0] && item.comment[0]);
         float w = 0.0f, h = 0.0f;
+        if (hint_only) {
+          if (measure_dwrite(item.comment, w, h)) {
+            max_hint_only = std::max(max_hint_only, w);
+            text_h = std::max(text_h, h);
+          }
+          continue;
+        }
         if (measure_dwrite(item.label, w, h)) {
           max_label = std::max(max_label, w);
           text_h = std::max(text_h, h);
@@ -880,7 +920,7 @@ class TextService final : public ITfTextInputProcessorEx,
       }
 
       view_.outer_pad_dip = 8.0f;
-      view_.row_pad_x_dip = 10.0f;
+      view_.row_pad_x_dip = 11.0f;
       view_.row_pad_y_dip = 4.0f;
       view_.label_gap_dip = 7.0f;
       view_.col_gap_dip = 12.0f;
@@ -895,6 +935,7 @@ class TextService final : public ITfTextInputProcessorEx,
         content_dip += (content_dip > 0.0f ? view_.label_gap_dip : 0.0f) + view_.text_col_dip;
       if (max_comment > 0.0f)
         content_dip += (content_dip > 0.0f ? view_.col_gap_dip : 0.0f) + std::ceil(max_comment);
+      content_dip = std::max(content_dip, std::ceil(max_hint_only));
 
       const float work_w_dip = static_cast<float>(work.right - work.left) / scale - 16.0f;
       const float work_h_dip = static_cast<float>(work.bottom - work.top) / scale;
@@ -1017,17 +1058,28 @@ bool paint_candidates_d2d(HWND window, CandidateViewState* state, int w, int h) 
   }
 
   ID2D1HwndRenderTarget* rt = state->render_target.Get();
+  const Palette& pal = palette_for(state->theme_id);
   ComPtr<ID2D1SolidColorBrush> hilite_bg_brush;
+  ComPtr<ID2D1SolidColorBrush> accent_bar_brush;
   ComPtr<ID2D1SolidColorBrush> hover_bg_brush;
-  ComPtr<ID2D1SolidColorBrush> hilite_text_brush;
-  ComPtr<ID2D1SolidColorBrush> text_brush;
-  ComPtr<ID2D1SolidColorBrush> comment_brush;
+  ComPtr<ID2D1SolidColorBrush> num_normal_brush;
+  ComPtr<ID2D1SolidColorBrush> num_hilite_brush;
+  ComPtr<ID2D1SolidColorBrush> text_normal_brush;
+  ComPtr<ID2D1SolidColorBrush> text_hilite_brush;
+  ComPtr<ID2D1SolidColorBrush> comment_normal_brush;
+  ComPtr<ID2D1SolidColorBrush> comment_hilite_brush;
+  ComPtr<ID2D1SolidColorBrush> hint_muted_brush;
   ComPtr<ID2D1SolidColorBrush> border_brush;
-  if (FAILED(rt->CreateSolidColorBrush(to_d2d_color(kHiliteBgColor), hilite_bg_brush.GetAddressOf())) ||
+  if (FAILED(rt->CreateSolidColorBrush(to_d2d_color(pal.hilite_bg), hilite_bg_brush.GetAddressOf())) ||
+      FAILED(rt->CreateSolidColorBrush(to_d2d_color(pal.accent_bar), accent_bar_brush.GetAddressOf())) ||
       FAILED(rt->CreateSolidColorBrush(to_d2d_color(kHoverBgColor), hover_bg_brush.GetAddressOf())) ||
-      FAILED(rt->CreateSolidColorBrush(to_d2d_color(kHiliteTextColor), hilite_text_brush.GetAddressOf())) ||
-      FAILED(rt->CreateSolidColorBrush(to_d2d_color(kTextColor), text_brush.GetAddressOf())) ||
-      FAILED(rt->CreateSolidColorBrush(to_d2d_color(kCommentColor), comment_brush.GetAddressOf())) ||
+      FAILED(rt->CreateSolidColorBrush(to_d2d_color(pal.num_normal), num_normal_brush.GetAddressOf())) ||
+      FAILED(rt->CreateSolidColorBrush(to_d2d_color(pal.num_hilite), num_hilite_brush.GetAddressOf())) ||
+      FAILED(rt->CreateSolidColorBrush(to_d2d_color(pal.text_normal), text_normal_brush.GetAddressOf())) ||
+      FAILED(rt->CreateSolidColorBrush(to_d2d_color(pal.text_hilite), text_hilite_brush.GetAddressOf())) ||
+      FAILED(rt->CreateSolidColorBrush(to_d2d_color(pal.comment_normal), comment_normal_brush.GetAddressOf())) ||
+      FAILED(rt->CreateSolidColorBrush(to_d2d_color(pal.comment_hilite), comment_hilite_brush.GetAddressOf())) ||
+      FAILED(rt->CreateSolidColorBrush(to_d2d_color(kHintMutedColor), hint_muted_brush.GetAddressOf())) ||
       FAILED(rt->CreateSolidColorBrush(to_d2d_color(kBorderColor), border_brush.GetAddressOf())))
     return false;
 
@@ -1046,10 +1098,28 @@ bool paint_candidates_d2d(HWND window, CandidateViewState* state, int w, int h) 
     const D2D1_RECT_F& r = state->row_dips[i];
     const bool is_hilite = (static_cast<int32_t>(i) == state->highlighted);
     const bool is_hover = (!is_hilite && static_cast<int32_t>(i) == state->hovered);
+    const bool is_hint_only = (!item.text[0] && !item.label[0]);
 
     if (is_hilite || is_hover) {
       rt->FillRoundedRectangle(D2D1::RoundedRect(r, kPillRadius, kPillRadius),
                                is_hilite ? hilite_bg_brush.Get() : hover_bg_brush.Get());
+      if (is_hilite) {
+        const D2D1_RECT_F bar = D2D1::RectF(r.left, r.top + 3.0f, r.left + 3.0f, r.bottom - 3.0f);
+        rt->FillRoundedRectangle(D2D1::RoundedRect(bar, 1.5f, 1.5f), accent_bar_brush.Get());
+      }
+    }
+
+    if (is_hint_only) {
+      if (item.comment[0]) {
+        const D2D1_RECT_F cr = D2D1::RectF(
+            r.left + state->row_pad_x_dip, r.top,
+            std::max(r.left + state->row_pad_x_dip, r.right - state->row_pad_x_dip), r.bottom);
+        ID2D1SolidColorBrush* brush = (state->count == 1)
+            ? comment_hilite_brush.Get() : hint_muted_brush.Get();
+        rt->DrawText(item.comment, static_cast<UINT32>(wcslen(item.comment)),
+                     state->text_format.Get(), cr, brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+      }
+      continue;
     }
 
     float x = r.left + state->row_pad_x_dip;
@@ -1058,7 +1128,7 @@ bool paint_candidates_d2d(HWND window, CandidateViewState* state, int w, int h) 
         const D2D1_RECT_F lr = D2D1::RectF(x, r.top, x + state->label_col_dip + 2.0f, r.bottom);
         rt->DrawText(item.label, static_cast<UINT32>(wcslen(item.label)),
                      state->text_format.Get(), lr,
-                     is_hilite ? hilite_text_brush.Get() : text_brush.Get(),
+                     is_hilite ? num_hilite_brush.Get() : num_normal_brush.Get(),
                      D2D1_DRAW_TEXT_OPTIONS_CLIP);
       }
       x += state->label_col_dip + state->label_gap_dip;
@@ -1069,20 +1139,18 @@ bool paint_candidates_d2d(HWND window, CandidateViewState* state, int w, int h) 
         const D2D1_RECT_F tr = D2D1::RectF(x, r.top, x + state->text_col_dip + 2.0f, r.bottom);
         rt->DrawText(item.text, static_cast<UINT32>(wcslen(item.text)),
                      state->text_format.Get(), tr,
-                     is_hilite ? hilite_text_brush.Get() : text_brush.Get(),
+                     is_hilite ? text_hilite_brush.Get() : text_normal_brush.Get(),
                      D2D1_DRAW_TEXT_OPTIONS_CLIP);
       }
       x += state->text_col_dip + state->col_gap_dip;
     }
 
     if (item.comment[0]) {
-      const bool is_hint_only = (!item.text[0] && !item.label[0]);
-      ID2D1SolidColorBrush* brush = is_hilite
-          ? hilite_text_brush.Get()
-          : (is_hint_only ? hilite_text_brush.Get() : comment_brush.Get());
       const D2D1_RECT_F cr = D2D1::RectF(x, r.top, std::max(x, r.right - state->row_pad_x_dip), r.bottom);
       rt->DrawText(item.comment, static_cast<UINT32>(wcslen(item.comment)),
-                   state->text_format.Get(), cr, brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+                   state->text_format.Get(), cr,
+                   is_hilite ? comment_hilite_brush.Get() : comment_normal_brush.Get(),
+                   D2D1_DRAW_TEXT_OPTIONS_CLIP);
     }
   }
 
@@ -1183,17 +1251,20 @@ LRESULT CALLBACK paint_candidates(HWND window, UINT message, WPARAM wparam, LPAR
   const auto old_font = font ? SelectObject(target, font) : nullptr;
   SetBkMode(target, TRANSPARENT);
 
+  const Palette& pal = palette_for(state->theme_id);
   const int radius = scale_dpi(6, state->dpi);
   const int label_gap = scale_dpi(7, state->dpi);
+  const int bar_w = std::max(2, scale_dpi(3, state->dpi));
 
   for (uint32_t i = 0; i < state->count; ++i) {
     const auto& item = state->items[i];
     const RECT& r = state->row_rects[i];
     const bool is_hilite = (static_cast<int32_t>(i) == state->highlighted);
     const bool is_hover = (!is_hilite && static_cast<int32_t>(i) == state->hovered);
+    const bool is_hint_only = (!item.text[0] && !item.label[0]);
 
     if (is_hilite || is_hover) {
-      HBRUSH pill = CreateSolidBrush(is_hilite ? kHiliteBgColor : kHoverBgColor);
+      HBRUSH pill = CreateSolidBrush(is_hilite ? pal.hilite_bg : kHoverBgColor);
       HPEN null_pen = CreatePen(PS_NULL, 0, 0);
       HGDIOBJ p0 = SelectObject(target, null_pen);
       HGDIOBJ b0 = SelectObject(target, pill);
@@ -1202,14 +1273,28 @@ LRESULT CALLBACK paint_candidates(HWND window, UINT message, WPARAM wparam, LPAR
       SelectObject(target, p0);
       DeleteObject(null_pen);
       DeleteObject(pill);
+      if (is_hilite) {
+        HBRUSH bar = CreateSolidBrush(pal.accent_bar);
+        RECT br{r.left, r.top + 3, r.left + bar_w, r.bottom - 3};
+        FillRect(target, &br, bar);
+        DeleteObject(bar);
+      }
+    }
+
+    const int text_top = r.top + state->row_pad_y;
+    if (is_hint_only) {
+      if (item.comment[0]) {
+        SetTextColor(target, state->count == 1 ? pal.comment_hilite : kHintMutedColor);
+        RECT cr{r.left + state->row_pad_x, text_top, r.right - state->row_pad_x, r.bottom};
+        DrawTextW(target, item.comment, -1, &cr, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+      }
+      continue;
     }
 
     int x = r.left + state->row_pad_x;
-    const int text_top = r.top + state->row_pad_y;
-
     if (state->label_col_w > 0) {
       if (item.label[0]) {
-        SetTextColor(target, is_hilite ? kHiliteTextColor : kTextColor);
+        SetTextColor(target, is_hilite ? pal.num_hilite : pal.num_normal);
         RECT lr{x, text_top, x + state->label_col_w, r.bottom};
         DrawTextW(target, item.label, -1, &lr, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX);
       }
@@ -1218,7 +1303,7 @@ LRESULT CALLBACK paint_candidates(HWND window, UINT message, WPARAM wparam, LPAR
 
     if (state->text_col_w > 0) {
       if (item.text[0]) {
-        SetTextColor(target, is_hilite ? kHiliteTextColor : kTextColor);
+        SetTextColor(target, is_hilite ? pal.text_hilite : pal.text_normal);
         RECT tr{x, text_top, x + state->text_col_w, r.bottom};
         DrawTextW(target, item.text, -1, &tr, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX);
       }
@@ -1226,9 +1311,7 @@ LRESULT CALLBACK paint_candidates(HWND window, UINT message, WPARAM wparam, LPAR
     }
 
     if (item.comment[0]) {
-      const bool is_hint_only = (!item.text[0] && !item.label[0]);
-      SetTextColor(target, is_hilite ? kHiliteCommentColor
-                                     : (is_hint_only ? kHiliteTextColor : kCommentColor));
+      SetTextColor(target, is_hilite ? pal.comment_hilite : pal.comment_normal);
       RECT cr{x, text_top, r.right - state->row_pad_x, r.bottom};
       DrawTextW(target, item.comment, -1, &cr, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
     }

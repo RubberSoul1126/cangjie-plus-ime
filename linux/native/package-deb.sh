@@ -6,7 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 DISTRO_TAG="${1:-ubuntu24.04}"
 OUT_DIR="${2:-$REPO_ROOT/dist}"
-VERSION="1.1~beta2"
+VERSION="1.1~beta3"
 ARCH="$(dpkg --print-architecture)"
 
 WORK_DIR="$(mktemp -d -t cangjie-plus-deb-XXXXXX)"
@@ -98,13 +98,12 @@ if command -v gtk-update-icon-cache >/dev/null 2>&1; then
 fi
 echo ""
 echo "========================================"
-echo "  倉頡+ (Cangjie+) Linux 1.1 Beta 2 安裝完成！"
+echo "  倉頡+ (Cangjie+) Linux 1.1 Beta 3 安裝完成！"
 echo "========================================"
 echo "【下一步】"
 echo "1. 請登出並重新登入桌面（或重新啟動 Fcitx5）。"
 echo "2. 開啟「Fcitx5 設定 (fcitx5-configtool)」，從右側加入「倉頡+」。"
-echo "3. 如想套用對齊 Windows 版的深色圓角候選窗主題，可執行："
-echo "   bash /usr/share/cangjie-plus/apply-theme.sh"
+echo "3. 首次切換至「倉頡+」時將自動套用專屬深色配色（免下指令），按 F4 可即時調整字體大小、粗細、候選字數與 5 套主題配色。"
 echo ""
 EOF
 chmod 0755 "$STAGE_DIR/DEBIAN/postinst"
@@ -119,7 +118,7 @@ EOF
 chmod 0755 "$STAGE_DIR/DEBIAN/postrm"
 
 mkdir -p "$OUT_DIR"
-DEB_PATH="$OUT_DIR/fcitx5-cangjie-plus_1.1-beta2_${DISTRO_TAG}_${ARCH}.deb"
+DEB_PATH="$OUT_DIR/fcitx5-cangjie-plus_1.1-beta3_${DISTRO_TAG}_${ARCH}.deb"
 dpkg-deb --build --root-owner-group "$STAGE_DIR" "$DEB_PATH"
 sha256sum "$DEB_PATH" | tee "${DEB_PATH}.sha256"
 echo "Built: $DEB_PATH"

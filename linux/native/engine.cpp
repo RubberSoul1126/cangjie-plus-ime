@@ -6,6 +6,7 @@
 #include <sys/stat.h>
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -13,13 +14,11 @@
 #include <fstream>
 #include <iostream>
 #include <map>
-#include <set>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <vector>
-#include <chrono>
 
 namespace fs = std::filesystem;
 using namespace cangjie;
@@ -76,28 +75,164 @@ std::string format_comment(const std::string& raw) {
   return out;
 }
 
-void ensure_default_settings_ini(const fs::path& path) {
-  if (fs::is_regular_file(path)) return;
-  fs::create_directories(path.parent_path());
-  std::ofstream out(path);
-  if (!out) return;
-  out << "; 倉頡+ Linux 1.1 Beta 2 設定檔\n"
-      << "; page_size 存檔後即時生效；修改字型／大小／字重後執行 bash /usr/share/cangjie-plus/apply-theme.sh 套用\n"
-      << "[ui]\n"
-      << "; 候選窗字型名稱（例：Noto Sans CJK TC、WenQuanYi Micro Hei、Sans）\n"
-      << "font_face=Noto Sans CJK TC\n"
-      << "; 字體大小（pt，範圍 10 ~ 36）\n"
-      << "font_size=14\n"
-      << "; 字重（400=一般、700=粗體）\n"
-      << "font_weight=700\n"
-      << "; 每次顯示最多候選字數（範圍 5 ~ 9）\n"
-      << "page_size=5\n";
+constexpr size_t kThemeCount = 5;
+constexpr const char* kThemeKeys[kThemeCount] = {
+    "indigo-apricot", "amber-sky", "amber-sage", "navy-terracotta", "teal-champagne",
+};
+constexpr const char* kThemeDirs[kThemeCount] = {
+    "cangjie-plus-indigo",
+    "cangjie-plus-amber-sky",
+    "cangjie-plus-amber-sage",
+    "cangjie-plus-navy",
+    "cangjie-plus-teal",
+};
+constexpr const char* kThemeNames[kThemeCount] = {
+    "靛灰杏橘", "琥珀天藍", "琥珀鼠尾草", "海軍陶土橘", "松石香檳金",
+};
+constexpr uint32_t kFontSizeSteps[] = {12, 14, 15, 16, 18};
+constexpr uint32_t kFontWeightSteps[] = {300, 400, 700};
+
+struct UiSettings {
+  std::string font_face = "Noto Sans CJK TC";
+  uint32_t font_size = 14;
+  uint32_t font_weight = 700;
+  int page_size = 5;
+  uint32_t theme_id = 0;
+  bool extended_charset = false;
+  bool prediction = false;
+  bool simplification = false;
+};
+
+uint32_t parse_theme_id(const std::string& val) {
+  for (uint32_t i = 0; i < kThemeCount; ++i) {
+    if (val == kThemeKeys[i] || val == kThemeDirs[i]) return i;
+  }
+  try {
+    int n = std::stoi(val);
+    if (n >= 0 && n < static_cast<int>(kThemeCount)) return static_cast<uint32_t>(n);
+  } catch (...) {}
+  return 0;
 }
 
-int parse_page_size_ini(const fs::path& path) {
-  int page_size = 5;
+const char* font_weight_label(uint32_t w) {
+  if (w <= 350) return "細體";
+  if (w < 600) return "標準";
+  return "粗體";
+}
+
+uint32_t step_font_size(uint32_t cur, int delta) {
+  constexpr int n = static_cast<int>(sizeof(kFontSizeSteps) / sizeof(kFontSizeSteps[0]));
+  int idx = 1;  // default 14
+  for (int i = 0; i < n; ++i) {
+    if (kFontSizeSteps[i] == cur) { idx = i; break; }
+    if (kFontSizeSteps[i] > cur) { idx = std::max(0, i - 1); break; }
+  }
+  return kFontSizeSteps[(idx + delta + n) % n];
+}
+
+uint32_t step_font_weight(uint32_t cur, int delta) {
+  constexpr int n = static_cast<int>(sizeof(kFontWeightSteps) / sizeof(kFontWeightSteps[0]));
+  int idx = (cur <= 350) ? 0 : (cur < 600 ? 1 : 2);
+  return kFontWeightSteps[(idx + delta + n) % n];
+}
+
+fs::path classicui_conf_path() {
+  if (const char* xdg = std::getenv("XDG_CONFIG_HOME"); xdg && xdg[0]) {
+    return fs::path(xdg) / "fcitx5" / "conf" / "classicui.conf";
+  }
+  if (const char* home = std::getenv("HOME"); home && home[0]) {
+    return fs::path(home) / ".config" / "fcitx5" / "conf" / "classicui.conf";
+  }
+  return {};
+}
+
+bool write_classicui_conf(const UiSettings& s, bool backup_if_new) {
+  const fs::path conf = classicui_conf_path();
+  if (conf.empty()) return false;
+  std::error_code ec;
+  fs::create_directories(conf.parent_path(), ec);
+  if (backup_if_new && fs::is_regular_file(conf)) {
+    const fs::path bak = conf.string() + ".cangjie-plus.bak";
+    if (!fs::exists(bak)) fs::copy_file(conf, bak, ec);
+  }
+
+  std::vector<std::string> lines;
+  if (fs::is_regular_file(conf)) {
+    std::ifstream in(conf);
+    std::string line;
+    while (std::getline(in, line)) lines.push_back(line);
+  }
+
+  const uint32_t tid = s.theme_id < kThemeCount ? s.theme_id : 0;
+  const char* weight_word = (s.font_weight >= 600) ? " Bold" : ((s.font_weight <= 350) ? " Light" : "");
+  const std::string font_spec = s.font_face + weight_word + " " + std::to_string(s.font_size);
+
+  const std::map<std::string, std::string> updates = {
+      {"Vertical Candidate List", "True"},
+      {"Theme", kThemeDirs[tid]},
+      {"DarkTheme", kThemeDirs[tid]},
+      {"UseDarkTheme", "True"},
+      {"Font", font_spec},
+  };
+
+  std::map<std::string, bool> seen;
+  std::vector<std::string> out;
+  out.reserve(lines.size() + updates.size());
+  for (const auto& line : lines) {
+    const std::string t = trim_spaces(line);
+    if (!t.empty() && t[0] != '#') {
+      const auto eq = t.find('=');
+      if (eq != std::string::npos) {
+        const std::string key = trim_spaces(t.substr(0, eq));
+        const auto it = updates.find(key);
+        if (it != updates.end()) {
+          out.push_back(key + "=" + it->second);
+          seen[key] = true;
+          continue;
+        }
+      }
+    }
+    out.push_back(line);
+  }
+  for (const auto& [k, v] : updates) {
+    if (!seen[k]) out.push_back(k + "=" + v);
+  }
+
+  std::ofstream fout(conf, std::ios::trunc);
+  if (!fout) return false;
+  for (const auto& line : out) fout << line << '\n';
+  return true;
+}
+
+void write_settings_ini(const fs::path& path, const UiSettings& s) {
+  std::error_code ec;
+  fs::create_directories(path.parent_path(), ec);
+  std::ofstream out(path, std::ios::trunc);
+  if (!out) return;
+  const uint32_t tid = s.theme_id < kThemeCount ? s.theme_id : 0;
+  out << "; 倉頡+ Linux 1.1 Beta 3 設定檔\n"
+      << "; 可直接按 F4 在選單內即時調整，或手動編輯此檔\n"
+      << "[ui]\n"
+      << "; 候選窗字型名稱（例：Noto Sans CJK TC、WenQuanYi Micro Hei、Sans）\n"
+      << "font_face=" << s.font_face << "\n"
+      << "; 字體大小（pt，範圍 10 ~ 36）\n"
+      << "font_size=" << s.font_size << "\n"
+      << "; 字重（300=細體、400=標準、700=粗體）\n"
+      << "font_weight=" << s.font_weight << "\n"
+      << "; 每次顯示最多候選字數（範圍 5 ~ 9）\n"
+      << "page_size=" << s.page_size << "\n"
+      << "; 主題配色（indigo-apricot / amber-sky / amber-sage / navy-terracotta / teal-champagne）\n"
+      << "theme=" << kThemeKeys[tid] << "\n"
+      << "; 模式偏好（0=關 / 1=開，永久記憶）\n"
+      << "extended_charset=" << (s.extended_charset ? 1 : 0) << "\n"
+      << "prediction=" << (s.prediction ? 1 : 0) << "\n"
+      << "simplification=" << (s.simplification ? 1 : 0) << "\n";
+}
+
+UiSettings parse_settings_ini(const fs::path& path) {
+  UiSettings s;
   std::ifstream in(path);
-  if (!in) return page_size;
+  if (!in) return s;
   std::string line;
   std::string section;
   while (std::getline(in, line)) {
@@ -112,13 +247,26 @@ int parse_page_size_ini(const fs::path& path) {
     if (eq == std::string::npos) continue;
     const std::string key = trim_spaces(t.substr(0, eq));
     const std::string val = trim_spaces(t.substr(eq + 1));
-    if (key == "page_size" && !val.empty()) {
-      try {
-        page_size = std::clamp(std::stoi(val), 1, kMaxCandidates);
-      } catch (...) {}
+    if (val.empty()) continue;
+    if (key == "font_face") {
+      s.font_face = val;
+    } else if (key == "font_size") {
+      try { s.font_size = static_cast<uint32_t>(std::clamp(std::stoi(val), 10, 36)); } catch (...) {}
+    } else if (key == "font_weight") {
+      try { s.font_weight = static_cast<uint32_t>(std::clamp(std::stoi(val), 100, 900)); } catch (...) {}
+    } else if (key == "page_size") {
+      try { s.page_size = std::clamp(std::stoi(val), 1, kMaxCandidates); } catch (...) {}
+    } else if (key == "theme") {
+      s.theme_id = parse_theme_id(val);
+    } else if (key == "extended_charset") {
+      s.extended_charset = (val == "1" || val == "true" || val == "True");
+    } else if (key == "prediction") {
+      s.prediction = (val == "1" || val == "true" || val == "True");
+    } else if (key == "simplification") {
+      s.simplification = (val == "1" || val == "true" || val == "True");
     }
   }
-  return page_size;
+  return s;
 }
 
 bool apply_page_size_to_custom_yaml(const fs::path& custom_yaml, int page_size) {
@@ -177,7 +325,6 @@ void sync_shared_to_user(const fs::path& shared, const fs::path& user) {
                         : (fs::copy_options::recursive | fs::copy_options::skip_existing);
   fs::copy(shared, user, opts);
   if (refresh) {
-    // Remove stale compiled build artifacts so librime rebuilds cleanly on version upgrade.
     std::error_code ec;
     fs::remove_all(user / "build", ec);
     std::ofstream out(marker);
@@ -189,10 +336,12 @@ class Engine {
  public:
   ~Engine() {
     if (initialized_ && api_) {
-      for (const auto& [client_id, rime_id] : sessions_) api_->destroy_session(rime_id);
+      for (const auto& [cid, info] : sessions_) api_->destroy_session(info.rime_id);
       api_->finalize();
     }
   }
+
+  void set_persist(bool persist) { persist_ = persist; }
 
   void start(const fs::path& shared, const fs::path& user) {
     if (!fs::is_regular_file(shared / "cangjie.custom.yaml")) {
@@ -202,12 +351,22 @@ class Engine {
     user_dir_ = user;
     user_str_ = user.string();
     ini_path_ = user.parent_path() / "settings.ini";
+    theme_marker_ = user.parent_path() / ".theme_initialized_v113";
 
     sync_shared_to_user(shared, user);
-    ensure_default_settings_ini(ini_path_);
-    reload_settings_if_changed(true);
+    if (persist_) {
+      if (!fs::is_regular_file(ini_path_)) write_settings_ini(ini_path_, UiSettings{});
+      reload_settings_if_changed(true);
+      if (!fs::is_regular_file(theme_marker_)) {
+        if (write_classicui_conf(settings_, true)) {
+          std::ofstream mk(theme_marker_);
+          mk << kVersion << '\n';
+          pending_ui_reload_ = true;
+        }
+      }
+    }
     const bool page_size_changed =
-        apply_page_size_to_custom_yaml(user / "cangjie.custom.yaml", page_size_);
+        apply_page_size_to_custom_yaml(user / "cangjie.custom.yaml", settings_.page_size);
 
     api_ = rime_get_api();
     if (!api_) throw std::runtime_error("Failed to acquire librime API");
@@ -226,7 +385,7 @@ class Engine {
   Response run(const Request& req) {
     Response reply{};
     if (req.version != kProtocol || !api_) return reply;
-    reload_settings_if_changed(false);
+    if (persist_) reload_settings_if_changed(false);
 
     const uint64_t client_id = req.session;
     if (req.operation == Operation::Open) {
@@ -237,20 +396,29 @@ class Engine {
         return reply;
       }
       const uint64_t handle = next_client_id_++;
-      sessions_[handle] = created;
+      sessions_[handle] = {created, false, 0};
       api_->set_option(created, "ascii_mode", False);
-      api_->set_option(created, "prediction", False);
+      api_->set_option(created, "extended_charset", settings_.extended_charset ? True : False);
+      api_->set_option(created, "prediction", settings_.prediction ? True : False);
+      api_->set_option(created, "simplification", settings_.simplification ? True : False);
       reply.session = handle;
       reply.ok = 1;
       reply.ascii_mode = api_->get_option(created, "ascii_mode") ? 1 : 0;
+      reply.theme_id = settings_.theme_id;
+      if (pending_ui_reload_) {
+        reply.ui_changed = 1;
+        pending_ui_reload_ = false;
+      }
       return reply;
     }
 
     const auto it = sessions_.find(client_id);
     if (it == sessions_.end()) return reply;
-    const RimeSessionId id = it->second;
+    SessionInfo& info = it->second;
+    const RimeSessionId id = info.rime_id;
     reply.session = client_id;
     reply.ok = 1;
+    reply.theme_id = settings_.theme_id;
 
     switch (req.operation) {
       case Operation::Close:
@@ -258,14 +426,74 @@ class Engine {
         sessions_.erase(it);
         break;
       case Operation::Clear:
+        info.menu_open = false;
         api_->clear_composition(id);
         reply.ascii_mode = api_->get_option(id, "ascii_mode") ? 1 : 0;
         break;
-      case Operation::Key:
+      case Operation::Key: {
+        const bool released = (req.modifiers & kRelease) != 0;
+        if (req.key == 0xffc1) {  // F4 toggles our single-layer settings menu
+          if (released) {
+            reply.eaten = 1;
+            if (info.menu_open) fill_f4_menu(info, reply);
+            else reply.ascii_mode = api_->get_option(id, "ascii_mode") ? 1 : 0;
+            return reply;
+          }
+          api_->clear_composition(id);
+          info.menu_open = !info.menu_open;
+          reply.eaten = 1;
+          if (info.menu_open) {
+            info.menu_cursor = 0;
+            fill_f4_menu(info, reply);
+          } else {
+            reply.ascii_mode = api_->get_option(id, "ascii_mode") ? 1 : 0;
+          }
+          return reply;
+        }
+        if (info.menu_open) {
+          reply.eaten = 1;
+          if (released) {
+            fill_f4_menu(info, reply);
+            return reply;
+          }
+          if (req.key == 0xff1b) {  // Esc
+            info.menu_open = false;
+            reply.ascii_mode = api_->get_option(id, "ascii_mode") ? 1 : 0;
+          } else if (req.key == 0xff52) {  // Up
+            info.menu_cursor = (info.menu_cursor + 6) % 7;
+            fill_f4_menu(info, reply);
+          } else if (req.key == 0xff54) {  // Down
+            info.menu_cursor = (info.menu_cursor + 1) % 7;
+            fill_f4_menu(info, reply);
+          } else if (req.key == 0xff51) {  // Left
+            activate_f4_item(info, info.menu_cursor, -1, reply);
+          } else if (req.key == 0xff53) {  // Right
+            activate_f4_item(info, info.menu_cursor, +1, reply);
+          } else if (req.key == 0xff0d || req.key == 0xff8d || req.key == ' ') {
+            activate_f4_item(info, info.menu_cursor, +1, reply);
+          } else if (req.key >= '1' && req.key <= '7') {
+            activate_f4_item(info, req.key - '1', +1, reply);
+          } else if (req.key >= 0xffb1 && req.key <= 0xffb7) {
+            activate_f4_item(info, req.key - 0xffb1, +1, reply);
+          } else {
+            fill_f4_menu(info, reply);
+          }
+          return reply;
+        }
         reply.eaten = api_->process_key(id, req.key, req.modifiers) ? 1 : 0;
         fill_state(id, reply);
         break;
+      }
       case Operation::Select:
+        if (info.menu_open) {
+          if (req.key >= 0 && req.key < 7) {
+            activate_f4_item(info, req.key, +1, reply);
+          } else {
+            reply.eaten = 1;
+            fill_f4_menu(info, reply);
+          }
+          return reply;
+        }
         if (req.key >= 0 && req.key < kMaxCandidates) {
           reply.eaten = api_->select_candidate_on_current_page(
                             id, static_cast<size_t>(req.key))
@@ -275,6 +503,7 @@ class Engine {
         fill_state(id, reply);
         break;
       case Operation::ToggleAscii: {
+        info.menu_open = false;
         const Bool cur = api_->get_option(id, "ascii_mode");
         api_->clear_composition(id);
         api_->set_option(id, "ascii_mode", cur ? False : True);
@@ -290,6 +519,12 @@ class Engine {
   }
 
  private:
+  struct SessionInfo {
+    RimeSessionId rime_id = 0;
+    bool menu_open = false;
+    int menu_cursor = 0;
+  };
+
   void fill_traits(RimeTraits& traits) const {
     traits.shared_data_dir = shared_str_.c_str();
     traits.user_data_dir = user_str_.c_str();
@@ -301,22 +536,142 @@ class Engine {
     traits.min_log_level = 2;
   }
 
+  void persist_settings(bool update_classicui) {
+    if (!persist_) return;
+    write_settings_ini(ini_path_, settings_);
+    struct stat st{};
+    if (stat(ini_path_.c_str(), &st) == 0) {
+      ini_mtime_ = st.st_mtim;
+      has_ini_mtime_ = true;
+    }
+    if (update_classicui) {
+      write_classicui_conf(settings_, false);
+    }
+  }
+
+  void sync_mode_options_all_sessions() {
+    for (const auto& [cid, info] : sessions_) {
+      api_->set_option(info.rime_id, "extended_charset", settings_.extended_charset ? True : False);
+      api_->set_option(info.rime_id, "prediction", settings_.prediction ? True : False);
+      api_->set_option(info.rime_id, "simplification", settings_.simplification ? True : False);
+    }
+  }
+
+  void fill_f4_menu(const SessionInfo& info, Response& reply) const {
+    reply.ascii_mode = api_->get_option(info.rime_id, "ascii_mode") ? 1 : 0;
+    reply.composing = 0;
+    reply.candidate_count = 8;
+    reply.highlighted = std::clamp(info.menu_cursor, 0, 6);
+    reply.theme_id = settings_.theme_id;
+
+    auto set_row = [&](int i, const char* label, const std::string& text,
+                       const std::string& comment) {
+      copy_str(reply.candidates[i].label, label);
+      copy_str(reply.candidates[i].text, text);
+      copy_str(reply.candidates[i].comment, comment);
+    };
+
+    const uint32_t tid = settings_.theme_id < kThemeCount ? settings_.theme_id : 0;
+    set_row(0, "1", "字庫模式",
+            settings_.extended_charset ? "擴充　［切換 → 常用］" : "常用　［切換 → 擴充］");
+    set_row(1, "2", "聯想詞　",
+            settings_.prediction ? "開啟　［切換 → 關閉］" : "關閉　［切換 → 開啟］");
+    set_row(2, "3", "候選字數",
+            "◀ " + std::to_string(settings_.page_size) + " 字 ▶");
+    set_row(3, "4", "字體大小",
+            "◀ " + std::to_string(settings_.font_size) + " pt ▶");
+    set_row(4, "5", "字體粗細",
+            std::string("◀ ") + font_weight_label(settings_.font_weight) + " ▶");
+    set_row(5, "6", "主題配色",
+            std::string("◀ ") + kThemeNames[tid] + " ▶");
+    set_row(6, "7", "繁簡輸出",
+            settings_.simplification ? "簡體　［切換 → 繁體］" : "繁體　［切換 → 簡體］");
+    set_row(7, "", "", "［數字/Enter 切換，←/→ 調整，Esc 關閉］");
+  }
+
+  void activate_f4_item(SessionInfo& info, int item, int delta, Response& reply) {
+    info.menu_cursor = std::clamp(item, 0, 6);
+    bool close_after = false;
+    bool ui_changed = false;
+
+    switch (info.menu_cursor) {
+      case 0:
+        settings_.extended_charset = !settings_.extended_charset;
+        sync_mode_options_all_sessions();
+        persist_settings(false);
+        close_after = true;
+        break;
+      case 1:
+        settings_.prediction = !settings_.prediction;
+        sync_mode_options_all_sessions();
+        persist_settings(false);
+        close_after = true;
+        break;
+      case 2: {
+        constexpr int kMinPage = 5;
+        constexpr int kCount = 5;
+        const int cur = std::clamp(settings_.page_size, kMinPage, 9) - kMinPage;
+        settings_.page_size = kMinPage + ((cur + delta + kCount) % kCount);
+        persist_settings(false);
+        if (persist_ &&
+            apply_page_size_to_custom_yaml(user_dir_ / "cangjie.custom.yaml", settings_.page_size)) {
+          redeploy_for_page_size();
+        }
+        break;
+      }
+      case 3:
+        settings_.font_size = step_font_size(settings_.font_size, delta);
+        persist_settings(true);
+        ui_changed = true;
+        break;
+      case 4:
+        settings_.font_weight = step_font_weight(settings_.font_weight, delta);
+        persist_settings(true);
+        ui_changed = true;
+        break;
+      case 5:
+        settings_.theme_id = static_cast<uint32_t>(
+            (static_cast<int>(settings_.theme_id) + delta + static_cast<int>(kThemeCount)) %
+            static_cast<int>(kThemeCount));
+        persist_settings(true);
+        ui_changed = true;
+        break;
+      case 6:
+        settings_.simplification = !settings_.simplification;
+        sync_mode_options_all_sessions();
+        persist_settings(false);
+        close_after = true;
+        break;
+    }
+
+    reply.eaten = 1;
+    reply.ui_changed = ui_changed ? 1 : 0;
+    reply.theme_id = settings_.theme_id;
+    if (close_after) {
+      info.menu_open = false;
+      reply.ascii_mode = api_->get_option(info.rime_id, "ascii_mode") ? 1 : 0;
+    } else {
+      fill_f4_menu(info, reply);
+    }
+  }
+
   void redeploy_for_page_size() {
     struct SavedOpts {
-      Bool ascii_mode, prediction, extended_charset, full_shape, simplification, ascii_punct;
+      Bool ascii_mode, full_shape, ascii_punct;
+      bool menu_open;
+      int menu_cursor;
     };
     std::vector<std::pair<uint64_t, SavedOpts>> saved;
     saved.reserve(sessions_.size());
-    for (const auto& [client_id, rime_id] : sessions_) {
+    for (const auto& [client_id, info] : sessions_) {
       saved.push_back({client_id, {
-          api_->get_option(rime_id, "ascii_mode"),
-          api_->get_option(rime_id, "prediction"),
-          api_->get_option(rime_id, "extended_charset"),
-          api_->get_option(rime_id, "full_shape"),
-          api_->get_option(rime_id, "simplification"),
-          api_->get_option(rime_id, "ascii_punct"),
+          api_->get_option(info.rime_id, "ascii_mode"),
+          api_->get_option(info.rime_id, "full_shape"),
+          api_->get_option(info.rime_id, "ascii_punct"),
+          info.menu_open,
+          info.menu_cursor,
       }});
-      api_->destroy_session(rime_id);
+      api_->destroy_session(info.rime_id);
     }
     sessions_.clear();
 
@@ -336,12 +691,12 @@ class Engine {
         continue;
       }
       api_->set_option(created, "ascii_mode", opts.ascii_mode);
-      api_->set_option(created, "prediction", opts.prediction);
-      api_->set_option(created, "extended_charset", opts.extended_charset);
+      api_->set_option(created, "extended_charset", settings_.extended_charset ? True : False);
+      api_->set_option(created, "prediction", settings_.prediction ? True : False);
+      api_->set_option(created, "simplification", settings_.simplification ? True : False);
       api_->set_option(created, "full_shape", opts.full_shape);
-      api_->set_option(created, "simplification", opts.simplification);
       api_->set_option(created, "ascii_punct", opts.ascii_punct);
-      sessions_[client_id] = created;
+      sessions_[client_id] = {created, opts.menu_open, opts.menu_cursor};
     }
   }
 
@@ -361,17 +716,34 @@ class Engine {
     }
     ini_mtime_ = st.st_mtim;
     has_ini_mtime_ = true;
-    const int old_page_size = page_size_;
-    page_size_ = parse_page_size_ini(ini_path_);
-    if (initialized_ && page_size_ != old_page_size) {
-      if (apply_page_size_to_custom_yaml(user_dir_ / "cangjie.custom.yaml", page_size_)) {
-        redeploy_for_page_size();
+    const UiSettings old = settings_;
+    settings_ = parse_settings_ini(ini_path_);
+    if (initialized_) {
+      if (settings_.extended_charset != old.extended_charset ||
+          settings_.prediction != old.prediction ||
+          settings_.simplification != old.simplification) {
+        sync_mode_options_all_sessions();
+      }
+      if (settings_.page_size != old.page_size) {
+        if (apply_page_size_to_custom_yaml(user_dir_ / "cangjie.custom.yaml", settings_.page_size)) {
+          redeploy_for_page_size();
+        }
+      }
+      if (settings_.font_face != old.font_face || settings_.font_size != old.font_size ||
+          settings_.font_weight != old.font_weight || settings_.theme_id != old.theme_id) {
+        write_classicui_conf(settings_, false);
+        pending_ui_reload_ = true;
       }
     }
   }
 
   void fill_state(RimeSessionId id, Response& reply) {
     reply.ascii_mode = api_->get_option(id, "ascii_mode") ? 1 : 0;
+    reply.theme_id = settings_.theme_id;
+    if (pending_ui_reload_) {
+      reply.ui_changed = 1;
+      pending_ui_reload_ = false;
+    }
 
     RIME_STRUCT(RimeCommit, commit);
     if (api_->get_commit(id, &commit)) {
@@ -419,16 +791,19 @@ class Engine {
 
   RimeApi* api_ = nullptr;
   bool initialized_ = false;
+  bool persist_ = true;
+  bool pending_ui_reload_ = false;
   uint64_t next_client_id_ = 1;
-  std::map<uint64_t, RimeSessionId> sessions_;
+  std::map<uint64_t, SessionInfo> sessions_;
   std::string shared_str_;
   std::string user_str_;
   fs::path user_dir_;
   fs::path ini_path_;
+  fs::path theme_marker_;
   timespec ini_mtime_{};
   bool has_ini_mtime_ = false;
   std::chrono::steady_clock::time_point last_ini_check_{};
-  int page_size_ = 5;
+  UiSettings settings_{};
 };
 
 template <class Run>
@@ -524,7 +899,32 @@ bool run_self_test(Run run) {
   }
   type(b, 0xff1b);  // Escape
 
-  // 4. ToggleAscii
+  // 4. Custom single-layer F4 menu (7 items + 1 hint; theme live cycle & Esc close)
+  auto f4 = type(b, 0xffc1);
+  if (f4.candidate_count != 8 || std::string(f4.candidates[0].text) != "字庫模式" ||
+      std::string(f4.candidates[5].text) != "主題配色" ||
+      std::string(f4.candidates[6].text) != "繁簡輸出") {
+    std::cerr << "FAIL: F4 menu structure mismatch\n";
+    return false;
+  }
+  const uint32_t orig_theme = f4.theme_id;
+  auto f4_next = type(b, '6');
+  if (f4_next.candidate_count != 8 || f4_next.theme_id == orig_theme || !f4_next.ui_changed) {
+    std::cerr << "FAIL: F4 theme cycle failed\n";
+    return false;
+  }
+  auto f4_back = type(b, 0xff51);  // Left arrow back
+  if (f4_back.theme_id != orig_theme) {
+    std::cerr << "FAIL: F4 Left arrow restore failed\n";
+    return false;
+  }
+  auto f4_closed = type(b, 0xff1b);  // Esc
+  if (f4_closed.candidate_count != 0) {
+    std::cerr << "FAIL: F4 Esc close failed\n";
+    return false;
+  }
+
+  // 5. ToggleAscii
   auto en = run(Request{kProtocol, Operation::ToggleAscii, b, 0, 0});
   auto cn = run(Request{kProtocol, Operation::ToggleAscii, b, 0, 0});
   const bool ok = en.ok && en.ascii_mode == 1 && cn.ok && cn.ascii_mode == 0;
@@ -620,7 +1020,7 @@ int main(int argc, char** argv) {
           })) {
         throw std::runtime_error("Self-test failed through Unix socket IPC");
       }
-      std::cout << "PASS: hqi, yr*bn, click select, Zhuyin lookup, and mode toggle through IPC\n";
+      std::cout << "PASS: hqi, yr*bn, click select, Zhuyin lookup, F4 menu, and mode toggle through IPC\n";
       return 0;
     }
 
@@ -633,25 +1033,26 @@ int main(int argc, char** argv) {
       if (lock_fd < 0) throw std::runtime_error("Cannot open engine lock file");
       if (flock(lock_fd, LOCK_EX | LOCK_NB) != 0) {
         close(lock_fd);
-        return 0;  // Another instance is already serving this user session.
+        return 0;
       }
       signal(SIGPIPE, SIG_IGN);
       struct sigaction sa{};
       sa.sa_handler = handle_signal;
       sigemptyset(&sa.sa_mask);
-      sa.sa_flags = 0;  // Do NOT set SA_RESTART so SIGTERM/SIGINT wakes accept4() immediately.
+      sa.sa_flags = 0;
       sigaction(SIGINT, &sa, nullptr);
       sigaction(SIGTERM, &sa, nullptr);
     }
 
     Engine engine;
+    if (self_test) engine.set_persist(false);
     engine.start(shared_dir, user_dir);
 
     if (self_test) {
       if (!run_self_test([&](const Request& req) { return engine.run(req); })) {
         throw std::runtime_error("In-process self-test failed");
       }
-      std::cout << "PASS: independent Rime sessions, hqi, yr*bn, click select, Zhuyin lookup, and mode toggle\n";
+      std::cout << "PASS: independent Rime sessions, hqi, yr*bn, click select, Zhuyin lookup, F4 menu, and mode toggle\n";
     } else {
       serve(engine, socket_path);
     }

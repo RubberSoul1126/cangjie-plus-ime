@@ -11,9 +11,9 @@
 
 namespace cangjie {
 
-constexpr uint32_t kProtocol = 1;
+constexpr uint32_t kProtocol = 2;
 constexpr int kMaxCandidates = 9;
-constexpr char kVersion[] = "1.1-beta2";
+constexpr char kVersion[] = "1.1-beta3";
 
 // X11 / Rime modifier masks
 constexpr int32_t kShift = 1 << 0;
@@ -55,6 +55,8 @@ struct Response {
   uint32_t ascii_mode = 0;
   uint32_t candidate_count = 0;
   int32_t highlighted = -1;
+  uint32_t theme_id = 0;
+  uint32_t ui_changed = 0;
   char commit[2048]{};
   char preedit[512]{};
   char preview[512]{};
@@ -63,10 +65,10 @@ struct Response {
 
 inline std::string default_socket_path() {
   if (const char* runtime = std::getenv("XDG_RUNTIME_DIR"); runtime && runtime[0]) {
-    std::string path = std::string(runtime) + "/cangjie-plus-v1.sock";
+    std::string path = std::string(runtime) + "/cangjie-plus-v2.sock";
     if (path.size() < sizeof(sockaddr_un::sun_path)) return path;
   }
-  return "/tmp/cangjie-plus-v1-" + std::to_string(static_cast<unsigned long>(getuid())) + ".sock";
+  return "/tmp/cangjie-plus-v2-" + std::to_string(static_cast<unsigned long>(getuid())) + ".sock";
 }
 
 inline bool send_all(int fd, const void* data, size_t len) {

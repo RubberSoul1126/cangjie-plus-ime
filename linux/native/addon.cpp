@@ -21,6 +21,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 #include <chrono>
+#include <cstdlib>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <utility>
@@ -63,19 +65,44 @@ class CangjieState final : public fcitx::InputContextProperty {
   bool ascii_mode_ = false;
 };
 
+bool is_cangjie_theme_active() {
+  std::string path;
+  if (const char* xdg = std::getenv("XDG_CONFIG_HOME"); xdg && xdg[0]) {
+    path = std::string(xdg) + "/fcitx5/conf/classicui.conf";
+  } else if (const char* home = std::getenv("HOME"); home && home[0]) {
+    path = std::string(home) + "/.config/fcitx5/conf/classicui.conf";
+  } else {
+    return false;
+  }
+  std::ifstream in(path);
+  if (!in) return false;
+  std::string line;
+  while (std::getline(in, line)) {
+    if (line.rfind("Theme=cangjie-plus-", 0) == 0 ||
+        line.rfind("DarkTheme=cangjie-plus-", 0) == 0) {
+      return true;
+    }
+  }
+  return false;
+}
+
 class CangjieCandidateWord final : public fcitx::CandidateWord {
  public:
   CangjieCandidateWord(CangjiePlusEngine* engine, int index, std::string text,
-                       std::string comment)
+                       std::string comment, bool color_comment)
       : engine_(engine), index_(index), selectable_(!text.empty()) {
     fcitx::Text display;
     if (text.empty() && !comment.empty()) {
-      display.append(std::move(comment));
+      display.append(std::move(comment),
+                     color_comment ? fcitx::TextFormatFlag::HighLight
+                                   : fcitx::TextFormatFlag::None);
     } else {
       display.append(std::move(text));
       if (!comment.empty()) {
         display.append(" ");
-        display.append(std::move(comment));
+        display.append(std::move(comment),
+                       color_comment ? fcitx::TextFormatFlag::HighLight
+                                     : fcitx::TextFormatFlag::None);
       }
     }
     setText(std::move(display));
@@ -277,6 +304,10 @@ class CangjiePlusEngine final : public fcitx::InputMethodEngineV2 {
     }
     state->set_session(opened.session);
     state->set_ascii_mode(opened.ascii_mode != 0);
+    if (opened.ui_changed) {
+      instance_->reloadAddonConfig("classicui");
+    }
+    color_comments_ = is_cangjie_theme_active();
     return state->session() != 0;
   }
 
@@ -290,6 +321,11 @@ class CangjiePlusEngine final : public fcitx::InputMethodEngineV2 {
   void apply_response(fcitx::InputContext* ic, CangjieState* state, const Response& reply) {
     state->set_ascii_mode(reply.ascii_mode != 0);
     update_action(ic, state->ascii_mode());
+
+    if (reply.ui_changed) {
+      instance_->reloadAddonConfig("classicui");
+      color_comments_ = is_cangjie_theme_active();
+    }
 
     if (reply.commit[0] != '\0') {
       ic->commitString(reply.commit);
@@ -305,8 +341,7 @@ class CangjiePlusEngine final : public fcitx::InputMethodEngineV2 {
         client_preedit.append(shown, fcitx::TextFormatFlag::Underline);
         client_preedit.setCursor(static_cast<int>(client_preedit.textLength()));
         panel.setClientPreedit(client_preedit);
-      }
-      if (reply.preedit[0]) {
+      } else if (reply.preedit[0]) {
         fcitx::Text panel_preedit;
         panel_preedit.append(reply.preedit);
         panel_preedit.setCursor(static_cast<int>(panel_preedit.textLength()));
@@ -326,7 +361,7 @@ class CangjiePlusEngine final : public fcitx::InputMethodEngineV2 {
         if (!lbl.empty()) lbl.push_back(' ');
         labels.push_back(std::move(lbl));
         candidates->append(std::make_unique<CangjieCandidateWord>(
-            this, static_cast<int>(i), item.text, item.comment));
+            this, static_cast<int>(i), item.text, item.comment, color_comments_));
       }
       candidates->setLabels(labels);
       if (reply.highlighted >= 0 &&
@@ -345,6 +380,7 @@ class CangjiePlusEngine final : public fcitx::InputMethodEngineV2 {
   fcitx::FactoryFor<CangjieState> factory_;
   std::unique_ptr<fcitx::SimpleAction> toggle_action_;
   fcitx::ScopedConnection toggle_conn_;
+  bool color_comments_ = true;
   std::chrono::steady_clock::time_point last_launch_{};
 };
 
