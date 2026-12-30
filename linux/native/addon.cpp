@@ -68,14 +68,17 @@ class CangjieCandidateWord final : public fcitx::CandidateWord {
   CangjieCandidateWord(CangjiePlusEngine* engine, int index, std::string text,
                        std::string comment)
       : engine_(engine), index_(index), selectable_(!text.empty()) {
+    fcitx::Text display;
     if (text.empty() && !comment.empty()) {
-      setText(fcitx::Text(std::move(comment)));
+      display.append(std::move(comment));
     } else {
-      setText(fcitx::Text(std::move(text)));
+      display.append(std::move(text));
       if (!comment.empty()) {
-        setComment(fcitx::Text(" " + std::move(comment)));
+        display.append(" ");
+        display.append(std::move(comment));
       }
     }
+    setText(std::move(display));
   }
 
   void select(fcitx::InputContext* ic) const override;
@@ -315,13 +318,13 @@ class CangjiePlusEngine final : public fcitx::InputMethodEngineV2 {
       auto candidates = std::make_unique<fcitx::CommonCandidateList>();
       candidates->setLayoutHint(fcitx::CandidateLayoutHint::Vertical);
       candidates->setPageSize(static_cast<int>(reply.candidate_count));
-      std::vector<fcitx::Text> labels;
+      std::vector<std::string> labels;
       labels.reserve(reply.candidate_count);
       for (uint32_t i = 0; i < reply.candidate_count; ++i) {
         const auto& item = reply.candidates[i];
         std::string lbl = item.label;
         if (!lbl.empty()) lbl.push_back(' ');
-        labels.emplace_back(std::move(lbl));
+        labels.push_back(std::move(lbl));
         candidates->append(std::make_unique<CangjieCandidateWord>(
             this, static_cast<int>(i), item.text, item.comment));
       }
