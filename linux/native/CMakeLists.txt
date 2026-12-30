@@ -74,6 +74,16 @@ install(PROGRAMS apply-theme.sh
 set(REPO_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../..")
 install(DIRECTORY "${REPO_ROOT}/linux/rime/"
     DESTINATION "${CMAKE_INSTALL_DATADIR}/cangjie-plus/rime"
+    PATTERN "cangjie.custom.yaml" EXCLUDE
+)
+# Generate rime.lua-backed cangjie.custom.yaml so older librime-lua (Ubuntu 22.04) also works cleanly.
+file(READ "${REPO_ROOT}/linux/rime/cangjie.custom.yaml" CANGJIE_CUSTOM_YAML)
+string(REPLACE "@*" "@" CANGJIE_CUSTOM_YAML "${CANGJIE_CUSTOM_YAML}")
+file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/cangjie.custom.yaml" "${CANGJIE_CUSTOM_YAML}")
+install(FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/cangjie.custom.yaml"
+    "${CMAKE_CURRENT_SOURCE_DIR}/rime.lua"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/cangjie-plus/rime"
 )
 install(FILES
     "${REPO_ROOT}/third_party/weasel-data/data/default.yaml"
