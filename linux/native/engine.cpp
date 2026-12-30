@@ -84,7 +84,7 @@ void ensure_default_settings_ini(const fs::path& path) {
   out << "; 倉頡+ Linux 1.1 Beta 2 設定檔\n"
       << "; page_size 存檔後即時生效；修改字型／大小／字重後執行 bash /usr/share/cangjie-plus/apply-theme.sh 套用\n"
       << "[ui]\n"
-      << "; 候選窗字型名稱（例：Noto Sans CJK TC、Microsoft JhengHei UI、Sans）\n"
+      << "; 候選窗字型名稱（例：Noto Sans CJK TC、WenQuanYi Micro Hei、Sans）\n"
       << "font_face=Noto Sans CJK TC\n"
       << "; 字體大小（pt，範圍 10 ~ 36）\n"
       << "font_size=14\n"
