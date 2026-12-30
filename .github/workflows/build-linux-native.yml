@@ -21,8 +21,6 @@ jobs:
         include:
           - distro: ubuntu24.04
             image: ubuntu:24.04
-          - distro: ubuntu22.04
-            image: ubuntu:22.04
           - distro: debian12
             image: debian:12
 

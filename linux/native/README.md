@@ -4,9 +4,8 @@
 
 ## 安裝方式（Ubuntu / Linux Mint / Debian）
 
-1. 依你的系統下載對應的 `.deb` 安裝包：
+1. 依你的系統下載對應的 `.deb` 安裝包（需 Debian 12 / Ubuntu 24.04 / Linux Mint 22 以上版本）：
    - **Linux Mint 22.x / Ubuntu 24.04**：`fcitx5-cangjie-plus_1.1-beta_ubuntu24.04_amd64.deb`
-   - **Linux Mint 21.x / Ubuntu 22.04**：`fcitx5-cangjie-plus_1.1-beta_ubuntu22.04_amd64.deb`
    - **Debian 12**：`fcitx5-cangjie-plus_1.1-beta_debian12_amd64.deb`
 2. 雙擊 `.deb` 檔安裝，或在終端機執行：
    ```bash
