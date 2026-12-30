@@ -95,14 +95,14 @@ class CangjieCandidateWord final : public fcitx::CandidateWord {
     if (text.empty() && !comment.empty()) {
       display.append(std::move(comment),
                      color_comment ? fcitx::TextFormatFlag::HighLight
-                                   : fcitx::TextFormatFlag::None);
+                                   : fcitx::TextFormatFlag::NoFlag);
     } else {
       display.append(std::move(text));
       if (!comment.empty()) {
         display.append(" ");
         display.append(std::move(comment),
                        color_comment ? fcitx::TextFormatFlag::HighLight
-                                     : fcitx::TextFormatFlag::None);
+                                     : fcitx::TextFormatFlag::NoFlag);
       }
     }
     setText(std::move(display));
