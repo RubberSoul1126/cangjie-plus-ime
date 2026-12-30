@@ -103,7 +103,7 @@ template<size_t N> void copy_text(wchar_t (&target)[N], const std::wstring& text
 
 struct UiSettings {
   std::wstring font_face = L"Microsoft JhengHei UI";
-  uint32_t font_size = 16;
+  uint32_t font_size = 15;
   uint32_t font_weight = 700;
   int page_size = 5;
   uint32_t theme_id = 0;  // 0=indigo-apricot (E), 1=amber-sky (A), 2=amber-sage (B), 3=navy-terracotta (C), 4=teal-champagne (D)
@@ -120,7 +120,7 @@ constexpr const wchar_t* kThemeNames[kThemeCount] = {
     L"靛灰杏橘", L"琥珀天藍", L"琥珀鼠尾草", L"海軍陶土橘", L"松石香檳金",
 };
 constexpr uint32_t kFontSizeSteps[] = {14, 15, 16, 18, 20};
-constexpr uint32_t kFontWeightSteps[] = {300, 400, 700};
+constexpr uint32_t kFontWeightSteps[] = {400, 700};
 
 uint32_t parse_theme_id(const std::string& val) {
   for (uint32_t i = 0; i < kThemeCount; ++i) {
@@ -145,14 +145,12 @@ std::string wide_to_utf8(const std::wstring& w) {
 }
 
 const wchar_t* font_weight_label(uint32_t w) {
-  if (w <= 350) return L"細體";
-  if (w < 600) return L"標準";
-  return L"粗體";
+  return w < 600 ? L"標準" : L"粗體";
 }
 
 uint32_t step_font_size(uint32_t cur, int delta) {
   constexpr int n = static_cast<int>(ARRAYSIZE(kFontSizeSteps));
-  int idx = 2;  // default 16
+  int idx = 1;  // default 15
   for (int i = 0; i < n; ++i) {
     if (kFontSizeSteps[i] == cur) { idx = i; break; }
     if (kFontSizeSteps[i] > cur) { idx = std::max(0, i - 1); break; }
@@ -162,7 +160,7 @@ uint32_t step_font_size(uint32_t cur, int delta) {
 
 uint32_t step_font_weight(uint32_t cur, int delta) {
   constexpr int n = static_cast<int>(ARRAYSIZE(kFontWeightSteps));
-  int idx = (cur <= 350) ? 0 : (cur < 600 ? 1 : 2);
+  int idx = (cur < 600) ? 0 : 1;
   return kFontWeightSteps[(idx + delta + n) % n];
 }
 
@@ -190,14 +188,14 @@ void write_settings_ini(const fs::path& path, const UiSettings& s) {
   const unsigned char bom[] = {0xEF, 0xBB, 0xBF};
   out.write(reinterpret_cast<const char*>(bom), sizeof(bom));
   const uint32_t tid = s.theme_id < kThemeCount ? s.theme_id : 0;
-  out << "; 倉頡+ Windows 1.1 Beta 3 設定檔\r\n"
+  out << "; 倉頡+ Windows 1.1 Beta 設定檔\r\n"
       << "; 可直接按 F4 在選單內即時調整，或手動編輯此檔存檔即生效\r\n"
       << "[ui]\r\n"
       << "; 候選窗字型名稱（例：Microsoft JhengHei UI、Microsoft YaHei、Noto Sans TC）\r\n"
       << "font_face=" << wide_to_utf8(s.font_face) << "\r\n"
-      << "; 字體大小（pt，範圍 10 ~ 36）\r\n"
+      << "; 字體大小（pt，範圍 10 ~ 36，預設 15）\r\n"
       << "font_size=" << s.font_size << "\r\n"
-      << "; 字重（300=細體、400=標準、700=粗體）\r\n"
+      << "; 字重（400=標準、700=粗體）\r\n"
       << "font_weight=" << s.font_weight << "\r\n"
       << "; 每次顯示最多候選字數（範圍 5 ~ 9）\r\n"
       << "page_size=" << s.page_size << "\r\n"
@@ -337,7 +335,7 @@ class Engine {
     traits.log_dir = user_path_utf8_.c_str();
     traits.distribution_name = "Cangjie+";
     traits.distribution_code_name = "cangjie-plus";
-    traits.distribution_version = "1.1-beta3";
+    traits.distribution_version = "1.1-beta";
     traits.app_name = "rime.cangjie_plus";
     traits.min_log_level = 2;
     return traits;
@@ -402,19 +400,16 @@ class Engine {
 
   void activate_f4_item(SessionInfo& info, int item, int delta, Response& reply) {
     info.menu_cursor = std::clamp(item, 0, 6);
-    bool close_after = false;
     switch (info.menu_cursor) {
       case 0:  // 字庫模式
         settings_.extended_charset = !settings_.extended_charset;
         sync_mode_options_all_sessions();
         persist_settings();
-        close_after = true;
         break;
       case 1:  // 聯想詞
         settings_.prediction = !settings_.prediction;
         sync_mode_options_all_sessions();
         persist_settings();
-        close_after = true;
         break;
       case 2: {  // 候選字數 5..9
         constexpr int kMinPage = 5;
@@ -446,18 +441,11 @@ class Engine {
         settings_.simplification = !settings_.simplification;
         sync_mode_options_all_sessions();
         persist_settings();
-        close_after = true;
         break;
     }
 
     reply.eaten = 1;
-    if (close_after) {
-      info.menu_open = false;
-      reply.ascii_mode = !!get_option_(info.rime_id, "ascii_mode");
-      attach_ui_settings(reply);
-    } else {
-      fill_f4_menu(info, reply);
-    }
+    fill_f4_menu(info, reply);
   }
 
   void redeploy_for_page_size() {

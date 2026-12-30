@@ -54,7 +54,7 @@ jobs:
       - name: Smoke-test installing .deb and running installed engine self-test
         run: |
           export DEBIAN_FRONTEND=noninteractive
-          apt-get install -y ./dist/fcitx5-cangjie-plus_1.1-beta3_${{ matrix.distro }}_*.deb
+          apt-get install -y ./dist/fcitx5-cangjie-plus_1.1-beta_${{ matrix.distro }}_*.deb
           test -f /usr/share/fcitx5/addon/cangjieplus.conf
           test -f /usr/share/fcitx5/inputmethod/cangjie-plus.conf
           test -f /usr/share/fcitx5/themes/cangjie-plus-indigo/theme.conf
@@ -70,5 +70,5 @@ jobs:
         with:
           name: fcitx5-cangjie-plus-${{ matrix.distro }}
           path: |
-            dist/fcitx5-cangjie-plus_1.1-beta3_${{ matrix.distro }}_*.deb
-            dist/fcitx5-cangjie-plus_1.1-beta3_${{ matrix.distro }}_*.deb.sha256
+            dist/fcitx5-cangjie-plus_1.1-beta_${{ matrix.distro }}_*.deb
+            dist/fcitx5-cangjie-plus_1.1-beta_${{ matrix.distro }}_*.deb.sha256

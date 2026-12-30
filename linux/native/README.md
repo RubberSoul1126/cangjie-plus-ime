@@ -1,31 +1,30 @@
-# 倉頡+（Cangjie+）Linux 1.1 Beta 3（原生 Fcitx5 外掛版）
+# 倉頡+（Cangjie+）Linux 1.1 Beta
 
-這是專為 Linux Fcitx5 打造的**獨立原生輸入法外掛**（`fcitx5-cangjie-plus`）。它在背景啟動獨立的 Rime 引擎程序，**不依賴 `fcitx5-rime`，也完全不與你原本的 Rime 設定共用或衝突**，在 Fcitx5 輸入法清單中直接顯示為獨立的 **「倉頡+」**（搭配藍色 `倉` 圖示）。
+專為 Linux Fcitx5 打造的獨立繁體倉頡輸入法外掛（`fcitx5-cangjie-plus`），在輸入法清單中直接顯示為獨立的 **「倉頡+」**（藍色 `倉` 圖示），安裝即用且不干擾系統其他輸入法設定。
 
 ## 安裝方式（Ubuntu 24.04 / Linux Mint 22.x / Debian 12）
 
 1. 依你的系統下載對應的 `.deb` 安裝包：
-   - **Linux Mint 22.x / Ubuntu 24.04**：`fcitx5-cangjie-plus_1.1-beta3_ubuntu24.04_amd64.deb`
-   - **Debian 12**：`fcitx5-cangjie-plus_1.1-beta3_debian12_amd64.deb`
+   - **Linux Mint 22.x / Ubuntu 24.04**：`fcitx5-cangjie-plus_1.1-beta_ubuntu24.04_amd64.deb`
+   - **Debian 12**：`fcitx5-cangjie-plus_1.1-beta_debian12_amd64.deb`
 2. 雙擊 `.deb` 檔安裝，或在終端機執行：
    ```bash
-   sudo apt install ./fcitx5-cangjie-plus_1.1-beta3_*.deb
+   sudo apt install ./fcitx5-cangjie-plus_1.1-beta_*.deb
    ```
-   （`apt` 會自動補齊 `fcitx5`、`librime` 與 `librime-plugin-lua`，不需要安裝 `fcitx5-rime`。）
 3. **登出並重新登入桌面**（或右鍵系統匣 Fcitx5 → 重新啟動）。
 4. 開啟 **Fcitx5 設定**（`fcitx5-configtool`），在右側輸入法清單搜尋並加入 **「倉頡+」** 即可開始打字。
-   - **首次切到「倉頡+」會自動備份原本的 `classicui.conf` 並套用「靛灰杏橘」深色圓角主題與柔彩字根著色，不需手動下指令！**
+   - 首次啟用時會自動備份原本的 `classicui.conf` 並套用預設的「靛灰杏橘」深色圓角主題與柔彩字根著色，不需手動下指令。
 
-## `F4` 專屬一層式設定選單
+## `F4` 一層式設定選單
 
-按 **`F4`** 即可開啟倉頡+ 專屬設定選單，全部選項即時生效並永久記憶於 `~/.local/share/cangjie-plus/settings.ini`：
+按 **`F4`** 開啟設定選單，所有選項調整後即時生效並永久記憶於 `~/.local/share/cangjie-plus/settings.ini`，調完統一按 **`Esc`**（或再按一次 `F4`）關閉：
 
 1. **字庫模式**：常用 ⇄ 擴充
 2. **聯想詞**：關閉 ⇄ 開啟（預設關閉）
 3. **候選字數**：`5 / 6 / 7 / 8 / 9` 字（支援 `←` / `→` 調整）
-4. **字體大小**：`12 / 14 / 15 / 16 / 18` pt（即時套用至 Fcitx5）
-5. **字體粗細**：細體 / 標準 / 粗體（即時套用至 Fcitx5）
-6. **主題配色**：5 套「白字＋左側細亮條＋柔彩字根」深色主題（預設 **靛灰杏橘**，可切換 琥珀天藍 / 琥珀鼠尾草 / 海軍陶土橘 / 松石香檳金，即時套用）
+4. **字體大小**：`14 / 15 / 16 / 18 / 20` pt（預設 **15 pt**，即時套用）
+5. **字體粗細**：標準 / 粗體（預設 **粗體**，即時套用）
+6. **主題配色**：5 套「中文字恆定白＋左側細亮條＋柔彩字根」深色主題（預設 **靛灰杏橘**，可切換 琥珀天藍 / 琥珀鼠尾草 / 海軍陶土橘 / 松石香檳金，即時套用）
 7. **繁簡輸出**：繁體 ⇄ 簡體
 
 ## 主要功能與快速鍵

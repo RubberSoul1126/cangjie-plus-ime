@@ -89,12 +89,12 @@ constexpr const char* kThemeDirs[kThemeCount] = {
 constexpr const char* kThemeNames[kThemeCount] = {
     "靛灰杏橘", "琥珀天藍", "琥珀鼠尾草", "海軍陶土橘", "松石香檳金",
 };
-constexpr uint32_t kFontSizeSteps[] = {12, 14, 15, 16, 18};
-constexpr uint32_t kFontWeightSteps[] = {300, 400, 700};
+constexpr uint32_t kFontSizeSteps[] = {14, 15, 16, 18, 20};
+constexpr uint32_t kFontWeightSteps[] = {400, 700};
 
 struct UiSettings {
   std::string font_face = "Noto Sans CJK TC";
-  uint32_t font_size = 14;
+  uint32_t font_size = 15;
   uint32_t font_weight = 700;
   int page_size = 5;
   uint32_t theme_id = 0;
@@ -115,14 +115,12 @@ uint32_t parse_theme_id(const std::string& val) {
 }
 
 const char* font_weight_label(uint32_t w) {
-  if (w <= 350) return "細體";
-  if (w < 600) return "標準";
-  return "粗體";
+  return w < 600 ? "標準" : "粗體";
 }
 
 uint32_t step_font_size(uint32_t cur, int delta) {
   constexpr int n = static_cast<int>(sizeof(kFontSizeSteps) / sizeof(kFontSizeSteps[0]));
-  int idx = 1;  // default 14
+  int idx = 1;  // default 15
   for (int i = 0; i < n; ++i) {
     if (kFontSizeSteps[i] == cur) { idx = i; break; }
     if (kFontSizeSteps[i] > cur) { idx = std::max(0, i - 1); break; }
@@ -132,7 +130,7 @@ uint32_t step_font_size(uint32_t cur, int delta) {
 
 uint32_t step_font_weight(uint32_t cur, int delta) {
   constexpr int n = static_cast<int>(sizeof(kFontWeightSteps) / sizeof(kFontWeightSteps[0]));
-  int idx = (cur <= 350) ? 0 : (cur < 600 ? 1 : 2);
+  int idx = (cur < 600) ? 0 : 1;
   return kFontWeightSteps[(idx + delta + n) % n];
 }
 
@@ -164,7 +162,7 @@ bool write_classicui_conf(const UiSettings& s, bool backup_if_new) {
   }
 
   const uint32_t tid = s.theme_id < kThemeCount ? s.theme_id : 0;
-  const char* weight_word = (s.font_weight >= 600) ? " Bold" : ((s.font_weight <= 350) ? " Light" : "");
+  const char* weight_word = (s.font_weight >= 600) ? " Bold" : "";
   const std::string font_spec = s.font_face + weight_word + " " + std::to_string(s.font_size);
 
   const std::map<std::string, std::string> updates = {
@@ -210,14 +208,14 @@ void write_settings_ini(const fs::path& path, const UiSettings& s) {
   std::ofstream out(path, std::ios::trunc);
   if (!out) return;
   const uint32_t tid = s.theme_id < kThemeCount ? s.theme_id : 0;
-  out << "; 倉頡+ Linux 1.1 Beta 3 設定檔\n"
+  out << "; 倉頡+ Linux 1.1 Beta 設定檔\n"
       << "; 可直接按 F4 在選單內即時調整，或手動編輯此檔\n"
       << "[ui]\n"
       << "; 候選窗字型名稱（例：Noto Sans CJK TC、WenQuanYi Micro Hei、Sans）\n"
       << "font_face=" << s.font_face << "\n"
-      << "; 字體大小（pt，範圍 10 ~ 36）\n"
+      << "; 字體大小（pt，範圍 10 ~ 36，預設 15）\n"
       << "font_size=" << s.font_size << "\n"
-      << "; 字重（300=細體、400=標準、700=粗體）\n"
+      << "; 字重（400=標準、700=粗體）\n"
       << "font_weight=" << s.font_weight << "\n"
       << "; 每次顯示最多候選字數（範圍 5 ~ 9）\n"
       << "page_size=" << s.page_size << "\n"
@@ -591,7 +589,6 @@ class Engine {
 
   void activate_f4_item(SessionInfo& info, int item, int delta, Response& reply) {
     info.menu_cursor = std::clamp(item, 0, 6);
-    bool close_after = false;
     bool ui_changed = false;
 
     switch (info.menu_cursor) {
@@ -599,13 +596,11 @@ class Engine {
         settings_.extended_charset = !settings_.extended_charset;
         sync_mode_options_all_sessions();
         persist_settings(false);
-        close_after = true;
         break;
       case 1:
         settings_.prediction = !settings_.prediction;
         sync_mode_options_all_sessions();
         persist_settings(false);
-        close_after = true;
         break;
       case 2: {
         constexpr int kMinPage = 5;
@@ -640,19 +635,13 @@ class Engine {
         settings_.simplification = !settings_.simplification;
         sync_mode_options_all_sessions();
         persist_settings(false);
-        close_after = true;
         break;
     }
 
     reply.eaten = 1;
     reply.ui_changed = ui_changed ? 1 : 0;
     reply.theme_id = settings_.theme_id;
-    if (close_after) {
-      info.menu_open = false;
-      reply.ascii_mode = api_->get_option(info.rime_id, "ascii_mode") ? 1 : 0;
-    } else {
-      fill_f4_menu(info, reply);
-    }
+    fill_f4_menu(info, reply);
   }
 
   void redeploy_for_page_size() {

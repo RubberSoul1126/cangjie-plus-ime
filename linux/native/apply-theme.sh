@@ -20,7 +20,7 @@ conf_path = pathlib.Path(sys.argv[1])
 ini_path = pathlib.Path(sys.argv[2])
 
 font_face = "Noto Sans CJK TC"
-font_size = 14
+font_size = 15
 font_weight = 700
 
 if ini_path.exists():
@@ -50,8 +50,8 @@ font_spec = f"{font_face}{weight_word} {font_size}"
 lines = conf_path.read_text(encoding="utf-8").splitlines() if conf_path.exists() else []
 updates = {
     "Vertical Candidate List": "True",
-    "Theme": "cangjie-plus-dark",
-    "DarkTheme": "cangjie-plus-dark",
+    "Theme": "cangjie-plus-indigo",
+    "DarkTheme": "cangjie-plus-indigo",
     "UseDarkTheme": "True",
     "Font": font_spec,
 }

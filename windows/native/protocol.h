@@ -8,7 +8,7 @@
 namespace cangjie {
 constexpr wchar_t kName[] = L"倉頡+";
 constexpr wchar_t kDataFolder[] = L"CangjiePlus";
-constexpr wchar_t kVersion[] = L"1.1-beta3";
+constexpr wchar_t kVersion[] = L"1.1-beta";
 constexpr CLSID kService = {0xe7c64a1a, 0x5a47, 0x4d91, {0x94,0x15,0x2f,0xa9,0xa4,0x27,0x66,0x85}};
 constexpr GUID kProfile = {0xc51930d2, 0x6dbb, 0x4c8d, {0x8f,0x16,0x6d,0x75,0x4c,0x2d,0x4e,0xf0}};
 constexpr LANGID kLanguage = 0x0404;  // Traditional Chinese (Taiwan)
@@ -46,7 +46,7 @@ struct Response {
   uint32_t ascii_mode = 0;
   uint32_t candidate_count = 0;
   int32_t highlighted = -1;
-  uint32_t font_size = 16;
+  uint32_t font_size = 15;
   uint32_t font_weight = 700;
   uint32_t theme_id = 0;
   wchar_t font_face[64]{};

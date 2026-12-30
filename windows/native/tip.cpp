@@ -490,7 +490,7 @@ class TextService final : public ITfTextInputProcessorEx,
   HFONT candidate_font_ = nullptr;
   UINT candidate_dpi_ = 0;
   std::wstring ui_font_face_ = L"Microsoft JhengHei UI";
-  uint32_t ui_font_size_ = 16;
+  uint32_t ui_font_size_ = 15;
   uint32_t ui_font_weight_ = 700;
   CandidateViewState view_{};
   struct TestedKey {
@@ -849,7 +849,7 @@ class TextService final : public ITfTextInputProcessorEx,
     const std::wstring want_face =
         reply.font_face[0] ? std::wstring(reply.font_face) : L"Microsoft JhengHei UI";
     const uint32_t want_size =
-        (reply.font_size >= 10 && reply.font_size <= 36) ? reply.font_size : 16;
+        (reply.font_size >= 10 && reply.font_size <= 36) ? reply.font_size : 15;
     const uint32_t want_weight =
         (reply.font_weight >= 100 && reply.font_weight <= 900) ? reply.font_weight : 700;
 
