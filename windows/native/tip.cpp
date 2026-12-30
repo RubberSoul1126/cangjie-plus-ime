@@ -459,6 +459,9 @@ class TextService final : public ITfTextInputProcessorEx,
   HWND panel_ = nullptr;
   HFONT candidate_font_ = nullptr;
   UINT candidate_dpi_ = 0;
+  std::wstring ui_font_face_ = L"Microsoft JhengHei UI";
+  uint32_t ui_font_size_ = 16;
+  uint32_t ui_font_weight_ = 700;
   CandidateViewState view_{};
   struct TestedKey {
     WPARAM key = 0;
@@ -732,7 +735,7 @@ class TextService final : public ITfTextInputProcessorEx,
     return false;
   }
 
-  void ensure_dwrite() {
+  void ensure_dwrite(const std::wstring& font_face, uint32_t font_size, uint32_t font_weight) {
     if (!view_.d2d_factory) {
       D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED,
                         view_.d2d_factory.GetAddressOf());
@@ -741,12 +744,22 @@ class TextService final : public ITfTextInputProcessorEx,
       DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED, __uuidof(IDWriteFactory),
                           reinterpret_cast<IUnknown**>(view_.dwrite_factory.GetAddressOf()));
     }
+    if (font_face != ui_font_face_ || font_size != ui_font_size_ ||
+        font_weight != ui_font_weight_) {
+      ui_font_face_ = font_face;
+      ui_font_size_ = font_size;
+      ui_font_weight_ = font_weight;
+      view_.text_format.Reset();
+      candidate_dpi_ = 0;  // Force GDI fallback font refresh too.
+    }
     if (view_.dwrite_factory && !view_.text_format) {
-      constexpr float kFontDip = 16.0f * 96.0f / 72.0f;  // 16pt
+      const float font_dip = static_cast<float>(ui_font_size_) * 96.0f / 72.0f;
+      const auto weight = static_cast<DWRITE_FONT_WEIGHT>(
+          std::clamp<uint32_t>(ui_font_weight_, 100, 900));
       if (SUCCEEDED(view_.dwrite_factory->CreateTextFormat(
-              L"Microsoft JhengHei UI", nullptr, DWRITE_FONT_WEIGHT_BOLD,
+              ui_font_face_.c_str(), nullptr, weight,
               DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL,
-              kFontDip, L"zh-TW", view_.text_format.GetAddressOf()))) {
+              font_dip, L"zh-TW", view_.text_format.GetAddressOf()))) {
         view_.text_format->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
         view_.text_format->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
         view_.text_format->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_LEADING);
@@ -803,14 +816,22 @@ class TextService final : public ITfTextInputProcessorEx,
     const UINT dpi = window_dpi ? window_dpi : 96;
     const float scale = static_cast<float>(dpi) / 96.0f;
 
-    ensure_dwrite();
+    const std::wstring want_face =
+        reply.font_face[0] ? std::wstring(reply.font_face) : L"Microsoft JhengHei UI";
+    const uint32_t want_size =
+        (reply.font_size >= 10 && reply.font_size <= 36) ? reply.font_size : 16;
+    const uint32_t want_weight =
+        (reply.font_weight >= 100 && reply.font_weight <= 900) ? reply.font_weight : 700;
 
-    // Keep a GDI bold font ready as fallback in case Direct2D is unavailable.
+    ensure_dwrite(want_face, want_size, want_weight);
+
+    // Keep a GDI font ready as fallback in case Direct2D is unavailable.
     const HFONT fallback = static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
     if (dpi != candidate_dpi_) {
-      const HFONT font = CreateFontW(-MulDiv(16, dpi, 72), 0, 0, 0, FW_BOLD,
+      const HFONT font = CreateFontW(-MulDiv(static_cast<int>(ui_font_size_), dpi, 72),
+                                     0, 0, 0, static_cast<int>(ui_font_weight_),
                                      FALSE, FALSE, FALSE, DEFAULT_CHARSET, 0, 0,
-                                     CLEARTYPE_QUALITY, 0, L"Microsoft JhengHei UI");
+                                     CLEARTYPE_QUALITY, 0, ui_font_face_.c_str());
       SendMessageW(panel_, WM_SETFONT, reinterpret_cast<WPARAM>(font ? font : fallback), FALSE);
       if (candidate_font_) DeleteObject(candidate_font_);
       candidate_font_ = font;

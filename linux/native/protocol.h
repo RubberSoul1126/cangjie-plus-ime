@@ -13,7 +13,7 @@ namespace cangjie {
 
 constexpr uint32_t kProtocol = 1;
 constexpr int kMaxCandidates = 9;
-constexpr char kVersion[] = "1.1-beta";
+constexpr char kVersion[] = "1.1-beta2";
 
 // X11 / Rime modifier masks
 constexpr int32_t kShift = 1 << 0;

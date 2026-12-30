@@ -12,10 +12,14 @@
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <map>
 #include <set>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <vector>
+#include <chrono>
 
 namespace fs = std::filesystem;
 using namespace cangjie;
@@ -33,9 +37,113 @@ void handle_signal(int) {
 }
 
 std::string trim_spaces(std::string s) {
-  while (!s.empty() && (s.front() == ' ' || s.front() == '\t')) s.erase(s.begin());
-  while (!s.empty() && (s.back() == ' ' || s.back() == '\t')) s.pop_back();
+  while (!s.empty() && (s.front() == ' ' || s.front() == '\t' || s.front() == '\r' || s.front() == '\n'))
+    s.erase(s.begin());
+  while (!s.empty() && (s.back() == ' ' || s.back() == '\t' || s.back() == '\r' || s.back() == '\n'))
+    s.pop_back();
   return s;
+}
+
+std::string format_comment(const std::string& raw) {
+  // Replace 〔 (E3 80 94) -> ［ (EF BC BB), 〕 (E3 80 95) -> ］ (EF BC BD),
+  // and leading/space-preceded ～ (EF BD 9E) -> "+ ".
+  std::string out;
+  out.reserve(raw.size() + 8);
+  for (size_t i = 0; i < raw.size();) {
+    if (i + 3 <= raw.size() &&
+        static_cast<unsigned char>(raw[i]) == 0xE3 &&
+        static_cast<unsigned char>(raw[i + 1]) == 0x80 &&
+        static_cast<unsigned char>(raw[i + 2]) == 0x94) {
+      out.append("\xEF\xBC\xBB");  // ［
+      i += 3;
+    } else if (i + 3 <= raw.size() &&
+               static_cast<unsigned char>(raw[i]) == 0xE3 &&
+               static_cast<unsigned char>(raw[i + 1]) == 0x80 &&
+               static_cast<unsigned char>(raw[i + 2]) == 0x95) {
+      out.append("\xEF\xBC\xBD");  // ］
+      i += 3;
+    } else if (i + 3 <= raw.size() &&
+               static_cast<unsigned char>(raw[i]) == 0xEF &&
+               static_cast<unsigned char>(raw[i + 1]) == 0xBD &&
+               static_cast<unsigned char>(raw[i + 2]) == 0x9E &&
+               (i == 0 || raw[i - 1] == ' ')) {
+      out.append("+ ");
+      i += 3;
+    } else {
+      out.push_back(raw[i++]);
+    }
+  }
+  return out;
+}
+
+void ensure_default_settings_ini(const fs::path& path) {
+  if (fs::is_regular_file(path)) return;
+  fs::create_directories(path.parent_path());
+  std::ofstream out(path);
+  if (!out) return;
+  out << "; 倉頡+ Linux 1.1 Beta 2 設定檔\n"
+      << "; page_size 存檔後即時生效；修改字型／大小／字重後執行 bash /usr/share/cangjie-plus/apply-theme.sh 套用\n"
+      << "[ui]\n"
+      << "; 候選窗字型名稱（例：Noto Sans CJK TC、Microsoft JhengHei UI、Sans）\n"
+      << "font_face=Noto Sans CJK TC\n"
+      << "; 字體大小（pt，範圍 10 ~ 36）\n"
+      << "font_size=14\n"
+      << "; 字重（400=一般、700=粗體）\n"
+      << "font_weight=700\n"
+      << "; 每次顯示最多候選字數（範圍 5 ~ 9）\n"
+      << "page_size=5\n";
+}
+
+int parse_page_size_ini(const fs::path& path) {
+  int page_size = 5;
+  std::ifstream in(path);
+  if (!in) return page_size;
+  std::string line;
+  std::string section;
+  while (std::getline(in, line)) {
+    std::string t = trim_spaces(line);
+    if (t.empty() || t[0] == ';' || t[0] == '#') continue;
+    if (t.front() == '[' && t.back() == ']') {
+      section = trim_spaces(t.substr(1, t.size() - 2));
+      continue;
+    }
+    if (!section.empty() && section != "ui" && section != "UI") continue;
+    const auto eq = t.find('=');
+    if (eq == std::string::npos) continue;
+    const std::string key = trim_spaces(t.substr(0, eq));
+    const std::string val = trim_spaces(t.substr(eq + 1));
+    if (key == "page_size" && !val.empty()) {
+      try {
+        page_size = std::clamp(std::stoi(val), 1, kMaxCandidates);
+      } catch (...) {}
+    }
+  }
+  return page_size;
+}
+
+bool apply_page_size_to_custom_yaml(const fs::path& custom_yaml, int page_size) {
+  std::ifstream in(custom_yaml, std::ios::binary);
+  if (!in) return false;
+  std::string content((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+  in.close();
+
+  const std::string needle = "\"menu/page_size\":";
+  const auto pos = content.find(needle);
+  std::string updated;
+  if (pos != std::string::npos) {
+    const auto eol = content.find('\n', pos);
+    const bool has_cr = (eol != std::string::npos && eol > pos && content[eol - 1] == '\r');
+    const size_t end = (eol == std::string::npos) ? content.size() : (has_cr ? eol - 1 : eol);
+    updated = content.substr(0, pos) + needle + " " + std::to_string(page_size) +
+              content.substr(end);
+  } else {
+    updated = content + "\n  \"menu/page_size\": " + std::to_string(page_size) + "\n";
+  }
+  if (updated == content) return false;
+  std::ofstream out(custom_yaml, std::ios::binary | std::ios::trunc);
+  if (!out) return false;
+  out.write(updated.data(), static_cast<std::streamsize>(updated.size()));
+  return true;
 }
 
 template <size_t N>
@@ -81,7 +189,7 @@ class Engine {
  public:
   ~Engine() {
     if (initialized_ && api_) {
-      for (RimeSessionId id : sessions_) api_->destroy_session(id);
+      for (const auto& [client_id, rime_id] : sessions_) api_->destroy_session(rime_id);
       api_->finalize();
     }
   }
@@ -90,28 +198,27 @@ class Engine {
     if (!fs::is_regular_file(shared / "cangjie.custom.yaml")) {
       throw std::runtime_error("Missing bundled Cangjie+ Rime scheme in: " + shared.string());
     }
+    shared_str_ = shared.string();
+    user_dir_ = user;
+    user_str_ = user.string();
+    ini_path_ = user.parent_path() / "settings.ini";
+
     sync_shared_to_user(shared, user);
+    ensure_default_settings_ini(ini_path_);
+    reload_settings_if_changed(true);
+    const bool page_size_changed =
+        apply_page_size_to_custom_yaml(user / "cangjie.custom.yaml", page_size_);
 
     api_ = rime_get_api();
     if (!api_) throw std::runtime_error("Failed to acquire librime API");
 
-    const std::string shared_str = shared.string();
-    const std::string user_str = user.string();
-
     RIME_STRUCT(RimeTraits, traits);
-    traits.shared_data_dir = shared_str.c_str();
-    traits.user_data_dir = user_str.c_str();
-    traits.log_dir = user_str.c_str();
-    traits.distribution_name = "Cangjie+";
-    traits.distribution_code_name = "cangjie-plus-linux";
-    traits.distribution_version = kVersion;
-    traits.app_name = "rime.cangjie_plus_linux";
-    traits.min_log_level = 2;
+    fill_traits(traits);
 
     api_->setup(&traits);
     api_->initialize(&traits);
     initialized_ = true;
-    if (api_->start_maintenance(False)) {
+    if (api_->start_maintenance(page_size_changed ? True : False)) {
       api_->join_maintenance_thread();
     }
   }
@@ -119,8 +226,9 @@ class Engine {
   Response run(const Request& req) {
     Response reply{};
     if (req.version != kProtocol || !api_) return reply;
+    reload_settings_if_changed(false);
 
-    const RimeSessionId id = static_cast<RimeSessionId>(req.session);
+    const uint64_t client_id = req.session;
     if (req.operation == Operation::Open) {
       const RimeSessionId created = api_->create_session();
       if (!created) return reply;
@@ -128,23 +236,26 @@ class Engine {
         api_->destroy_session(created);
         return reply;
       }
-      sessions_.insert(created);
+      const uint64_t handle = next_client_id_++;
+      sessions_[handle] = created;
       api_->set_option(created, "ascii_mode", False);
       api_->set_option(created, "prediction", False);
-      reply.session = static_cast<uint64_t>(created);
+      reply.session = handle;
       reply.ok = 1;
       reply.ascii_mode = api_->get_option(created, "ascii_mode") ? 1 : 0;
       return reply;
     }
 
-    if (sessions_.find(id) == sessions_.end()) return reply;
-    reply.session = static_cast<uint64_t>(id);
+    const auto it = sessions_.find(client_id);
+    if (it == sessions_.end()) return reply;
+    const RimeSessionId id = it->second;
+    reply.session = client_id;
     reply.ok = 1;
 
     switch (req.operation) {
       case Operation::Close:
         api_->destroy_session(id);
-        sessions_.erase(id);
+        sessions_.erase(it);
         break;
       case Operation::Clear:
         api_->clear_composition(id);
@@ -179,6 +290,86 @@ class Engine {
   }
 
  private:
+  void fill_traits(RimeTraits& traits) const {
+    traits.shared_data_dir = shared_str_.c_str();
+    traits.user_data_dir = user_str_.c_str();
+    traits.log_dir = user_str_.c_str();
+    traits.distribution_name = "Cangjie+";
+    traits.distribution_code_name = "cangjie-plus-linux";
+    traits.distribution_version = kVersion;
+    traits.app_name = "rime.cangjie_plus_linux";
+    traits.min_log_level = 2;
+  }
+
+  void redeploy_for_page_size() {
+    struct SavedOpts {
+      Bool ascii_mode, prediction, extended_charset, full_shape, simplification, ascii_punct;
+    };
+    std::vector<std::pair<uint64_t, SavedOpts>> saved;
+    saved.reserve(sessions_.size());
+    for (const auto& [client_id, rime_id] : sessions_) {
+      saved.push_back({client_id, {
+          api_->get_option(rime_id, "ascii_mode"),
+          api_->get_option(rime_id, "prediction"),
+          api_->get_option(rime_id, "extended_charset"),
+          api_->get_option(rime_id, "full_shape"),
+          api_->get_option(rime_id, "simplification"),
+          api_->get_option(rime_id, "ascii_punct"),
+      }});
+      api_->destroy_session(rime_id);
+    }
+    sessions_.clear();
+
+    api_->finalize();
+    RIME_STRUCT(RimeTraits, traits);
+    fill_traits(traits);
+    api_->initialize(&traits);
+    if (api_->start_maintenance(True)) {
+      api_->join_maintenance_thread();
+    }
+
+    for (const auto& [client_id, opts] : saved) {
+      const RimeSessionId created = api_->create_session();
+      if (!created) continue;
+      if (!api_->select_schema(created, "cangjie")) {
+        api_->destroy_session(created);
+        continue;
+      }
+      api_->set_option(created, "ascii_mode", opts.ascii_mode);
+      api_->set_option(created, "prediction", opts.prediction);
+      api_->set_option(created, "extended_charset", opts.extended_charset);
+      api_->set_option(created, "full_shape", opts.full_shape);
+      api_->set_option(created, "simplification", opts.simplification);
+      api_->set_option(created, "ascii_punct", opts.ascii_punct);
+      sessions_[client_id] = created;
+    }
+  }
+
+  void reload_settings_if_changed(bool force) {
+    const auto now = std::chrono::steady_clock::now();
+    if (!force && last_ini_check_.time_since_epoch().count() != 0 &&
+        std::chrono::duration_cast<std::chrono::milliseconds>(now - last_ini_check_).count() < 500) {
+      return;
+    }
+    last_ini_check_ = now;
+
+    struct stat st{};
+    if (stat(ini_path_.c_str(), &st) != 0) return;
+    if (!force && has_ini_mtime_ && st.st_mtim.tv_sec == ini_mtime_.tv_sec &&
+        st.st_mtim.tv_nsec == ini_mtime_.tv_nsec) {
+      return;
+    }
+    ini_mtime_ = st.st_mtim;
+    has_ini_mtime_ = true;
+    const int old_page_size = page_size_;
+    page_size_ = parse_page_size_ini(ini_path_);
+    if (initialized_ && page_size_ != old_page_size) {
+      if (apply_page_size_to_custom_yaml(user_dir_ / "cangjie.custom.yaml", page_size_)) {
+        redeploy_for_page_size();
+      }
+    }
+  }
+
   void fill_state(RimeSessionId id, Response& reply) {
     reply.ascii_mode = api_->get_option(id, "ascii_mode") ? 1 : 0;
 
@@ -204,7 +395,7 @@ class Engine {
         const auto& cand = ctx.menu.candidates[i];
         auto& item = reply.candidates[i];
         std::string text = cand.text ? cand.text : "";
-        std::string comment = cand.comment ? cand.comment : "";
+        std::string comment = cand.comment ? format_comment(cand.comment) : "";
         std::string label;
         if (ctx.select_labels && ctx.select_labels[i]) {
           label = trim_spaces(ctx.select_labels[i]);
@@ -228,7 +419,16 @@ class Engine {
 
   RimeApi* api_ = nullptr;
   bool initialized_ = false;
-  std::set<RimeSessionId> sessions_;
+  uint64_t next_client_id_ = 1;
+  std::map<uint64_t, RimeSessionId> sessions_;
+  std::string shared_str_;
+  std::string user_str_;
+  fs::path user_dir_;
+  fs::path ini_path_;
+  timespec ini_mtime_{};
+  bool has_ini_mtime_ = false;
+  std::chrono::steady_clock::time_point last_ini_check_{};
+  int page_size_ = 5;
 };
 
 template <class Run>
@@ -249,26 +449,38 @@ bool run_self_test(Run run) {
     return down;
   };
 
-  // 1. Standard Cangjie input: hqi + Space -> 我 + root echo (prediction OFF by default)
-  for (char ch : std::string_view("hqi")) {
-    auto r = type(a, ch);
-    if (!r.eaten || r.commit[0] != '\0') {
-      std::cerr << "FAIL: hqi composing failed\n";
-      return false;
+  // 1. Standard Cangjie input: hq checks "+ " completion hint; hqi + Space -> 我 + 我［竹手戈］
+  type(a, 'h');
+  auto hq = type(a, 'q');
+  if (hq.candidate_count < 2) {
+    std::cerr << "FAIL: hq expected >=2 candidates\n";
+    return false;
+  }
+  bool saw_plus = false;
+  for (uint32_t i = 0; i < hq.candidate_count; ++i) {
+    if (std::string(hq.candidates[i].comment).find("+ ") != std::string::npos) {
+      saw_plus = true;
+      break;
     }
   }
+  if (!saw_plus) {
+    std::cerr << "FAIL: hq completion expected '+ ' prefix\n";
+    return false;
+  }
+  type(a, 'i');
   auto committed = type(a, ' ');
   if (std::string(committed.commit) != "我") {
     std::cerr << "FAIL: expected commit 我, got: " << committed.commit << "\n";
     return false;
   }
-  if (committed.candidate_count != 1 || committed.candidates[0].label[0] != '\0') {
-    std::cerr << "FAIL: expected single root-echo hint (prediction OFF), count="
-              << committed.candidate_count << " label='" << committed.candidates[0].label << "'\n";
+  if (committed.candidate_count != 1 || committed.candidates[0].label[0] != '\0' ||
+      std::string(committed.candidates[0].comment) != "我［竹手戈］") {
+    std::cerr << "FAIL: expected single root-echo 我［竹手戈］ (prediction OFF), count="
+              << committed.candidate_count << " comment='" << committed.candidates[0].comment << "'\n";
     return false;
   }
 
-  // 2. Wildcard query + click selection: yr*bn -> 贏
+  // 2. Wildcard query + click selection: yr*bn -> 贏［卜口月月弓］
   Response last{};
   for (char ch : std::string_view("yr*bn")) {
     auto r = type(b, ch, ch == '*' ? kShift : 0);
@@ -278,8 +490,9 @@ bool run_self_test(Run run) {
     }
     last = r;
   }
-  if (last.candidate_count < 2 || std::string(last.candidates[0].text) != "贏") {
-    std::cerr << "FAIL: expected 贏 first candidate for yr*bn\n";
+  if (last.candidate_count < 2 || std::string(last.candidates[0].text) != "贏" ||
+      std::string(last.candidates[0].comment) != "［卜口月月弓］") {
+    std::cerr << "FAIL: expected 贏 ［卜口月月弓］ first candidate for yr*bn\n";
     return false;
   }
   auto clicked = run(Request{kProtocol, Operation::Select, b, 0, 0});
@@ -288,10 +501,10 @@ bool run_self_test(Run run) {
     return false;
   }
 
-  // 3. Zhuyin reverse lookup: lone ` -> 〔反查倉頡字根〕, then ji -> ⇧1..⇧5, Tab -> 1..5
+  // 3. Zhuyin reverse lookup: lone ` -> ［反查倉頡字根］, then ji -> ⇧1..⇧5, Tab -> 1..5
   auto zh = type(b, '`');
   if (zh.candidate_count != 1 || zh.candidates[0].label[0] != '\0' ||
-      std::string(zh.candidates[0].comment) != "〔反查倉頡字根〕") {
+      std::string(zh.candidates[0].comment) != "［反查倉頡字根］") {
     std::cerr << "FAIL: lone ` zhuyin prompt mismatch: comment='"
               << zh.candidates[0].comment << "'\n";
     return false;

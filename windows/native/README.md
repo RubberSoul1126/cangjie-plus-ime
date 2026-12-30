@@ -1,4 +1,4 @@
-# 倉頡+（Cangjie+）Windows 1.1 Beta（原生版）
+# 倉頡+（Cangjie+）Windows 1.1 Beta 2（原生版）
 
 這是專為 Windows x64 打造的**獨立原生輸入法**，內建 Rime 核心與倉頡+完整字庫，**不需另外安裝小狼毫（Weasel）**，也可與小狼毫並存互不干擾。
 
@@ -9,11 +9,28 @@
 3. 安裝完成後，**登出並重新登入 Windows**。
 4. 按 **`Win + 空白鍵`** 選擇 **「倉頡+」** 即可開始打字。
 
+## 候選窗自訂設定（`settings.ini`）
+
+雙擊資料夾內的 **`Settings.cmd`**（或直接用記事本開啟 `%LOCALAPPDATA%\CangjiePlus\settings.ini`），即可自由測試字型、大小、粗細與每頁顯示字數，**儲存後即時生效，不需重開機**：
+
+```ini
+[ui]
+font_face=Microsoft JhengHei UI
+font_size=16
+font_weight=700
+page_size=5
+```
+
+- `font_face`：字型名稱（例如 `Microsoft JhengHei UI`、`Microsoft YaHei`、`Noto Sans TC`、`MingLiU`、`DFKai-SB`）
+- `font_size`：字體大小（pt，範圍 `10`～`36`）
+- `font_weight`：字重（`400` 一般、`500` 中等、`600` 半粗、`700` 粗體）
+- `page_size`：每次顯示最多候選字數（範圍 `5`～`9`，改完後背景引擎會自動重載生效）
+
 ## 主要功能與快速鍵
 
 - **常用字表與補字**：以教育部 13,053 常用字為主（含台灣／日／韓 81 個生活常用補字），排序貼近日常手感。
 - **微軟倉頡空白鍵習慣**：獨碼自動上字、多候選空白鍵上首字、錯碼自動清除並播放提示音。
-- **完整字根顯示**：候選區逐字標示字根，上字後即時回顯字根。
+- **完整字根與補全提示**：候選區以全形方括號 `［字根］` 顯示字根、即時可能字根提示以 `+ 字根` 呈現，上字後即時回顯字根。
 - **萬用字元查字**：忘記字根時可輸入 `*` 或 `z`（例如 `yr*bn` 或 `yrzbn`）。
 - **注音反查倉頡字根**：按 `` ` ``（`~` 鍵）輸入注音即可反查字根；未選聲調前可用 `Shift + 1~5`、`Tab`（鎖定選字）或小鍵盤數字鍵選字，選完聲調後直接按 `1~5` 或滑鼠點選。
 - **擴充字庫與進階選項**：按 **`F4`** 開啟方案選單，可切換擴充字庫、全／半形、繁／簡、標點與聯想詞（聯想詞預設關閉）。
@@ -23,5 +40,5 @@
 
 先切換回其他輸入法，再雙擊 **`Remove.cmd`** 並允許管理員權限，完成後登出並重新登入 Windows 即可。
 
-- 程式安裝位置：`%ProgramFiles%\CangjiePlus\1.1-beta`
-- 使用者設定位置：`%LOCALAPPDATA%\CangjiePlus\Rime`（移除時會保留，若不再需要可手動刪除）
+- 程式安裝位置：`%ProgramFiles%\CangjiePlus\1.1-beta2`
+- 使用者設定位置：`%LOCALAPPDATA%\CangjiePlus\`（含 `settings.ini` 與 `Rime\`，移除時會保留）

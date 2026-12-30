@@ -1,23 +1,26 @@
-# 倉頡+（Cangjie+）Linux 1.1 Beta（原生 Fcitx5 外掛版）
+# 倉頡+（Cangjie+）Linux 1.1 Beta 2（原生 Fcitx5 外掛版）
 
 這是專為 Linux Fcitx5 打造的**獨立原生輸入法外掛**（`fcitx5-cangjie-plus`）。它在背景啟動獨立的 Rime 引擎程序，**不依賴 `fcitx5-rime`，也完全不與你原本的 Rime 設定共用或衝突**，在 Fcitx5 輸入法清單中直接顯示為獨立的 **「倉頡+」**（搭配藍色 `倉` 圖示）。
 
 ## 安裝方式（Ubuntu / Linux Mint / Debian）
 
 1. 依你的系統下載對應的 `.deb` 安裝包（需 Debian 12 / Ubuntu 24.04 / Linux Mint 22 以上版本）：
-   - **Linux Mint 22.x / Ubuntu 24.04**：`fcitx5-cangjie-plus_1.1-beta_ubuntu24.04_amd64.deb`
-   - **Debian 12**：`fcitx5-cangjie-plus_1.1-beta_debian12_amd64.deb`
+   - **Linux Mint 22.x / Ubuntu 24.04**：`fcitx5-cangjie-plus_1.1-beta2_ubuntu24.04_amd64.deb`
+   - **Debian 12**：`fcitx5-cangjie-plus_1.1-beta2_debian12_amd64.deb`
 2. 雙擊 `.deb` 檔安裝，或在終端機執行：
    ```bash
-   sudo apt install ./fcitx5-cangjie-plus_1.1-beta_*.deb
+   sudo apt install ./fcitx5-cangjie-plus_1.1-beta2_*.deb
    ```
    （`apt` 會自動補齊 `fcitx5`、`librime` 與 `librime-plugin-lua`，不需要安裝 `fcitx5-rime`。）
 3. **登出並重新登入桌面**（讓系統切換並重載 Fcitx5 外掛）。
 4. 開啟 **Fcitx5 設定**（`fcitx5-configtool`），在右側輸入法清單搜尋並加入 **「倉頡+」** 即可開始打字。
 
-### 套用專屬「倉頡+ 深色」候選窗主題（選用，推薦）
+### 套用深色主題與 `settings.ini` 自訂設定
 
-本套件內附對齊 Windows 1.1 Beta 風格的深色圓角主題（深底、暖黃綠高亮反白，解決深色模式下 `F4` 選單看不清反白的問題）。可執行一行指令套用（會自動備份原本的 `classicui.conf`）：
+本套件內附對齊 Windows 1.1 Beta 2 風格的深色圓角主題，並於 `~/.local/share/cangjie-plus/settings.ini` 提供統一設定檔（支援 `font_face`、`font_size`、`font_weight`、`page_size`）：
+
+- 修改 `page_size`（5～9）存檔後**即時生效**，不需重啟 Fcitx5。
+- 首次套用深色主題（或修改字型／大小／粗細後），執行一行指令即可自動讀取 `settings.ini` 並套用（會先備份原本的 `classicui.conf`）：
 
 ```bash
 bash /usr/share/cangjie-plus/apply-theme.sh

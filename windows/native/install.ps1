@@ -1,12 +1,13 @@
 ﻿param(
     [ValidateSet('Install', 'Remove')] [string]$Action = 'Install',
-    [switch]$MachineStep
+    [switch]$MachineStep,
+    [string]$ErrorLog = ''
 )
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
-$version = '1.1-beta'
-$displayVersion = '1.1 Beta'
+$version = '1.1-beta2'
+$displayVersion = '1.1 Beta 2'
 $base = Join-Path $env:ProgramFiles 'CangjiePlus'
 $destination = Join-Path $base $version
 $payload = $PSScriptRoot
@@ -16,6 +17,7 @@ $runRegPath = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $runRegName = 'CangjiePlus'
 $legacyRunRegName = 'CangjiePlusNativeTest'
 $userDataDir = Join-Path $env:LOCALAPPDATA 'CangjiePlus\Rime'
+$settingsIni = Join-Path $env:LOCALAPPDATA 'CangjiePlus\settings.ini'
 
 function Run-SetupQuiet($program, $argument, $friendlyError) {
     $prevPref = $ErrorActionPreference
@@ -35,16 +37,28 @@ function Run-SetupQuiet($program, $argument, $friendlyError) {
     }
 }
 
-function Stop-SessionEngines {
+function Stop-SessionEngines([switch]$AllSessions) {
     $currentSession = (Get-Process -Id $PID).SessionId
-    $procs = Get-Process -Name 'CangjiePlusEngine' -ErrorAction SilentlyContinue |
-        Where-Object { $_.SessionId -eq $currentSession }
+    $procs = Get-Process -Name 'CangjiePlusEngine' -ErrorAction SilentlyContinue
+    if (-not $AllSessions) {
+        $procs = $procs | Where-Object { $_.SessionId -eq $currentSession }
+    }
     foreach ($p in $procs) {
         try {
             Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
         } catch {}
     }
-    if ($procs) { Start-Sleep -Milliseconds 300 }
+    if ($procs) {
+        for ($i = 0; $i -lt 50; $i++) {
+            $alive = Get-Process -Name 'CangjiePlusEngine' -ErrorAction SilentlyContinue
+            if (-not $AllSessions) {
+                $alive = $alive | Where-Object { $_.SessionId -eq $currentSession }
+            }
+            if (-not $alive) { break }
+            Start-Sleep -Milliseconds 100
+        }
+        Start-Sleep -Milliseconds 150
+    }
 }
 
 function Confirm-InputProfile {
@@ -84,45 +98,70 @@ function Start-And-VerifyEngine {
 }
 
 if ($MachineStep) {
-    $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
-    $principal = [Security.Principal.WindowsPrincipal]::new($identity)
-    if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-        exit 5
-    }
-    if ($Action -eq 'Install') {
-        foreach ($file in @('CangjiePlusTip.dll', 'CangjiePlusSetup.exe', 'CangjiePlusEngine.exe', 'rime.dll', 'Rime\cangjie.custom.yaml')) {
-            if (-not (Test-Path -LiteralPath (Join-Path $payload $file) -PathType Leaf)) {
-                throw "缺少安裝檔案：$file"
-            }
+    try {
+        $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+        $principal = [Security.Principal.WindowsPrincipal]::new($identity)
+        if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
+            exit 5
         }
-        # Unblock files downloaded from the internet (Mark-of-the-Web).
-        Get-ChildItem -LiteralPath $payload -Recurse -File -ErrorAction SilentlyContinue |
-            Unblock-File -ErrorAction SilentlyContinue
+        Stop-SessionEngines -AllSessions
+        if ($Action -eq 'Install') {
+            foreach ($file in @('CangjiePlusTip.dll', 'CangjiePlusSetup.exe', 'CangjiePlusEngine.exe', 'rime.dll', 'Rime\cangjie.custom.yaml')) {
+                if (-not (Test-Path -LiteralPath (Join-Path $payload $file) -PathType Leaf)) {
+                    throw "缺少安裝檔案：$file"
+                }
+            }
+            # Unblock files downloaded from the internet (Mark-of-the-Web).
+            Get-ChildItem -LiteralPath $payload -Recurse -File -ErrorAction SilentlyContinue |
+                Unblock-File -ErrorAction SilentlyContinue
 
-        New-Item -ItemType Directory -Path $destination -Force | Out-Null
-        Get-ChildItem -LiteralPath $payload | Where-Object { $_.Name -ne 'install.ps1' } | ForEach-Object {
-            $installed = Join-Path $destination $_.Name
-            if ($_.PSIsContainer -or -not (Test-Path -LiteralPath $installed -PathType Leaf) -or
-                (Get-FileHash -LiteralPath $_.FullName).Hash -ne (Get-FileHash -LiteralPath $installed).Hash) {
-                Copy-Item -LiteralPath $_.FullName -Destination $destination -Recurse -Force
+            New-Item -ItemType Directory -Path $destination -Force | Out-Null
+            # Clean up any leftover renamed files from earlier in-place upgrades.
+            Get-ChildItem -LiteralPath $destination -Filter '*.old.*' -ErrorAction SilentlyContinue |
+                Remove-Item -Force -ErrorAction SilentlyContinue
+
+            $stamp = Get-Date -Format 'yyyyMMddHHmmss'
+            Get-ChildItem -LiteralPath $payload | Where-Object { $_.Name -ne 'install.ps1' } | ForEach-Object {
+                $installed = Join-Path $destination $_.Name
+                if ($_.PSIsContainer) {
+                    Copy-Item -LiteralPath $_.FullName -Destination $destination -Recurse -Force
+                } elseif (-not (Test-Path -LiteralPath $installed -PathType Leaf) -or
+                    (Get-FileHash -LiteralPath $_.FullName).Hash -ne (Get-FileHash -LiteralPath $installed).Hash) {
+                    try {
+                        Copy-Item -LiteralPath $_.FullName -Destination $installed -Force
+                    } catch {
+                        # Loaded DLLs on Windows cannot be overwritten in-place, but can be renamed aside.
+                        if (Test-Path -LiteralPath $installed -PathType Leaf) {
+                            Move-Item -LiteralPath $installed -Destination "$installed.old.$stamp" -Force
+                        }
+                        Copy-Item -LiteralPath $_.FullName -Destination $installed -Force
+                    }
+                }
             }
-        }
-        Run-SetupQuiet $setup '--register' '系統層級輸入法註冊失敗'
-    } elseif ($Action -eq 'Remove') {
-        if (Test-Path -LiteralPath $setup -PathType Leaf) {
-            Run-SetupQuiet $setup '--unregister' '解除輸入法註冊失敗'
-        } else {
-            $anySetup = Get-ChildItem -LiteralPath $base -Filter 'CangjiePlusSetup.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
-            if ($anySetup) { Run-SetupQuiet $anySetup.FullName '--unregister' '解除輸入法註冊失敗' }
-        }
-        # Try removing program files if nothing is locking the DLL.
-        try {
-            if (Test-Path -LiteralPath $base) {
-                Remove-Item -LiteralPath $base -Recurse -Force -ErrorAction SilentlyContinue
+            Run-SetupQuiet $setup '--register' '系統層級輸入法註冊失敗'
+        } elseif ($Action -eq 'Remove') {
+            if (Test-Path -LiteralPath $setup -PathType Leaf) {
+                Run-SetupQuiet $setup '--unregister' '解除輸入法註冊失敗'
+            } else {
+                $anySetup = Get-ChildItem -LiteralPath $base -Filter 'CangjiePlusSetup.exe' -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+                if ($anySetup) { Run-SetupQuiet $anySetup.FullName '--unregister' '解除輸入法註冊失敗' }
             }
-        } catch {}
+            # Try removing program files if nothing is locking the DLL.
+            try {
+                if (Test-Path -LiteralPath $base) {
+                    Remove-Item -LiteralPath $base -Recurse -Force -ErrorAction SilentlyContinue
+                }
+            } catch {}
+        }
+        return
+    } catch {
+        if ($ErrorLog) {
+            try {
+                [System.IO.File]::WriteAllText($ErrorLog, $_.Exception.Message, [System.Text.UTF8Encoding]::new($false))
+            } catch {}
+        }
+        exit 1
     }
-    return
 }
 
 try {
@@ -150,13 +189,21 @@ try {
         try { Remove-ItemProperty -Path $runRegPath -Name $legacyRunRegName -ErrorAction SilentlyContinue } catch {}
 
         Write-Host '[2/3] 正在解除輸入法註冊（請在彈出視窗點「是」授權）...'
-        $arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Action Remove -MachineStep' -f $PSCommandPath
+        $errLog = Join-Path $env:TEMP ("cangjieplus-err-$PID.txt")
+        Remove-Item -LiteralPath $errLog -Force -ErrorAction SilentlyContinue
+        $arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Action Remove -MachineStep -ErrorLog "{1}"' -f $PSCommandPath, $errLog
         try {
             $admin = Start-Process -FilePath "$PSHOME\powershell.exe" -Verb RunAs -ArgumentList $arguments -Wait -PassThru
         } catch {
             throw '已取消管理員授權，尚未解除註冊。'
         }
-        if ($admin.ExitCode -ne 0) { throw "解除註冊失敗（錯誤碼：$($admin.ExitCode)）。" }
+        if ($admin.ExitCode -ne 0) {
+            $detail = if (Test-Path -LiteralPath $errLog) { (Get-Content -LiteralPath $errLog -Raw -Encoding UTF8).Trim() } else { '' }
+            Remove-Item -LiteralPath $errLog -Force -ErrorAction SilentlyContinue
+            if ($detail) { throw "解除註冊失敗：$detail" }
+            throw "解除註冊失敗（錯誤碼：$($admin.ExitCode)）。"
+        }
+        Remove-Item -LiteralPath $errLog -Force -ErrorAction SilentlyContinue
 
         Write-Host '[3/3] 正在清理背景引擎...'
         Stop-SessionEngines
@@ -169,13 +216,21 @@ try {
     }
 
     Write-Host '[1/4] 正在複製程式檔案並註冊輸入法（請在彈出視窗點「是」授權）...'
-    $arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Action Install -MachineStep' -f $PSCommandPath
+    $errLog = Join-Path $env:TEMP ("cangjieplus-err-$PID.txt")
+    Remove-Item -LiteralPath $errLog -Force -ErrorAction SilentlyContinue
+    $arguments = '-NoProfile -ExecutionPolicy Bypass -File "{0}" -Action Install -MachineStep -ErrorLog "{1}"' -f $PSCommandPath, $errLog
     try {
         $admin = Start-Process -FilePath "$PSHOME\powershell.exe" -Verb RunAs -ArgumentList $arguments -Wait -PassThru
     } catch {
         throw '已取消管理員授權，安裝中止。'
     }
-    if ($admin.ExitCode -ne 0) { throw "管理員註冊步驟失敗（錯誤碼：$($admin.ExitCode)）。" }
+    if ($admin.ExitCode -ne 0) {
+        $detail = if (Test-Path -LiteralPath $errLog) { (Get-Content -LiteralPath $errLog -Raw -Encoding UTF8).Trim() } else { '' }
+        Remove-Item -LiteralPath $errLog -Force -ErrorAction SilentlyContinue
+        if ($detail) { throw "管理員註冊步驟失敗：$detail" }
+        throw "管理員註冊步驟失敗（錯誤碼：$($admin.ExitCode)）。"
+    }
+    Remove-Item -LiteralPath $errLog -Force -ErrorAction SilentlyContinue
 
     Write-Host '[2/4] 正在啟用「倉頡+」輸入法...'
     Run-SetupQuiet $setup '--enable' '無法啟用「倉頡+」輸入法'
@@ -200,6 +255,7 @@ try {
     }
     Write-Host ''
     Write-Host '【下一步】請先登出並重新登入 Windows，再按 Win + 空白鍵 選擇「倉頡+」即可開始打字。' -ForegroundColor Yellow
+    Write-Host "【外觀微調】可雙擊 Settings.cmd 或直接編輯：$settingsIni" -ForegroundColor DarkGray
 } catch {
     Write-Host ''
     Write-Host "[錯誤] $($_.Exception.Message)" -ForegroundColor Red

@@ -8,7 +8,7 @@
 namespace cangjie {
 constexpr wchar_t kName[] = L"倉頡+";
 constexpr wchar_t kDataFolder[] = L"CangjiePlus";
-constexpr wchar_t kVersion[] = L"1.1-beta";
+constexpr wchar_t kVersion[] = L"1.1-beta2";
 constexpr CLSID kService = {0xe7c64a1a, 0x5a47, 0x4d91, {0x94,0x15,0x2f,0xa9,0xa4,0x27,0x66,0x85}};
 constexpr GUID kProfile = {0xc51930d2, 0x6dbb, 0x4c8d, {0x8f,0x16,0x6d,0x75,0x4c,0x2d,0x4e,0xf0}};
 constexpr LANGID kLanguage = 0x0404;  // Traditional Chinese (Taiwan)
@@ -17,7 +17,7 @@ constexpr int kLock = 2;
 constexpr int kControl = 4;
 constexpr int kAlt = 8;
 constexpr int kRelease = 1 << 30;
-constexpr uint32_t kProtocol = 3;
+constexpr uint32_t kProtocol = 4;
 constexpr int kVerifyPending = 3;
 constexpr int kMaxCandidates = 9;
 
@@ -46,6 +46,9 @@ struct Response {
   uint32_t ascii_mode = 0;
   uint32_t candidate_count = 0;
   int32_t highlighted = -1;
+  uint32_t font_size = 16;
+  uint32_t font_weight = 700;
+  wchar_t font_face[64]{};
   wchar_t commit[1024]{};
   wchar_t preview[256]{};
   CandidateItem candidates[kMaxCandidates]{};
@@ -74,7 +77,7 @@ inline std::wstring pipe_name() {
   DWORD session = 0;
   const auto sid = current_user_sid();
   if (sid.empty() || !ProcessIdToSessionId(GetCurrentProcessId(), &session)) return {};
-  return L"\\\\.\\pipe\\CangjiePlus-v3-" + sid + L"-" + std::to_wstring(session);
+  return L"\\\\.\\pipe\\CangjiePlus-v4-" + sid + L"-" + std::to_wstring(session);
 }
 
 inline bool exchange(const std::wstring& pipe, Request request, Response& response,

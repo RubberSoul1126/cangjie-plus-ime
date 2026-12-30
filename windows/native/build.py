@@ -69,7 +69,7 @@ def package(work, dll):
         encoding="utf-8-sig",
     )
     shutil.copy2(SOURCE / "README.md", bundle)
-    for name in ("Install.cmd", "Remove.cmd"):
+    for name in ("Install.cmd", "Remove.cmd", "Settings.cmd"):
         text = (SOURCE / name).read_text(encoding="utf-8").replace("\r\n", "\n").replace("\n", "\r\n")
         (bundle / name).write_bytes(text.encode("utf-8"))
 
@@ -112,7 +112,7 @@ def main():
             finally:
                 host.terminate()
                 host.wait(timeout=10)
-        output = REPO / "dist" / "CangjiePlus_Windows_v1.1-beta_x64.zip"
+        output = REPO / "dist" / "CangjiePlus_Windows_v1.1-beta2_x64.zip"
         output.parent.mkdir(exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=output.parent, suffix=".tmp", delete=False) as temp_zip:
             pending = Path(temp_zip.name)
