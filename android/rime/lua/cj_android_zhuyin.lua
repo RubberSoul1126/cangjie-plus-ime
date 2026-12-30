@@ -92,14 +92,14 @@ local function lookup_cangjie_label(cand)
   if reverse_db then
     local codes = reverse_db:lookup(genuine)
     for code in codes:gmatch("[a-z]+") do
-      return cand.text .. "〔" .. code:gsub("[a-z]", roots) .. "〕"
+      return cand.text .. "［" .. code:gsub("[a-z]", roots) .. "］"
     end
   end
   local ok, ext = pcall(require, "cj_extended")
   if ok and ext and ext.lookup_codes_any then
     local ext_codes = ext.lookup_codes_any(genuine)
     if ext_codes and ext_codes[1] then
-      return cand.text .. "〔" .. ext_codes[1]:gsub("[a-z]", roots) .. "（擴）〕"
+      return cand.text .. "［" .. ext_codes[1]:gsub("[a-z]", roots) .. "（擴）］"
     end
   end
   return ""
@@ -265,17 +265,17 @@ function filter.func(input, env)
     yielded_any = true
     local label = lookup_cangjie_label(cand)
     if label ~= "" then
-      cand:get_genuine().preedit = "〔注音〕 " .. zhuyin_text .. "  " .. label
+      cand:get_genuine().preedit = "［注音］ " .. zhuyin_text .. "  " .. label
     else
-      cand:get_genuine().preedit = "〔注音〕 " .. zhuyin_text
+      cand:get_genuine().preedit = "［注音］ " .. zhuyin_text
     end
     -- Keep Android's horizontal 8-item candidate bar clean (Chinese chars only).
     yield(ShadowCandidate(cand, cand.type, cand.text, " "))
   end
 
   if not yielded_any then
-    local hint = Candidate("zhuyin_hint", 0, #code, "", "〔注音〕 " .. zhuyin_text)
-    hint.preedit = "〔注音〕 " .. zhuyin_text
+    local hint = Candidate("zhuyin_hint", 0, #code, "", "［注音］ " .. zhuyin_text)
+    hint.preedit = "［注音］ " .. zhuyin_text
     yield(hint)
   end
 end

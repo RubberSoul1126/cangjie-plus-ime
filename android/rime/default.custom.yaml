@@ -1,7 +1,7 @@
-# Show all scheme options together, with five ordinary Cangjie candidates.
+# Show all scheme options together, aligned with Android default 8 candidates.
 patch:
   schema_list:
     - {schema: cangjie}
-  "menu/page_size": 9
+  "menu/page_size": 8
   "switcher/save_options/+":
     - prediction

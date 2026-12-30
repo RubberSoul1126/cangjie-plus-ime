@@ -23,11 +23,11 @@ local function candidate_label(cand, input)
         code:sub(1, #prefix) == prefix and code:sub(#code - #suffix + 1) == suffix
     end
     if matches then
-      return cand.text .. "〔" .. code:gsub("[a-z]", radicals) .. "〕"
+      return cand.text .. "［" .. code:gsub("[a-z]", radicals) .. "］"
     end
   end
   if fallback then
-    return cand.text .. "〔" .. fallback:gsub("[a-z]", radicals) .. "〕"
+    return cand.text .. "［" .. fallback:gsub("[a-z]", radicals) .. "］"
   end
   local ok, ext = pcall(require, "cj_extended")
   if ok and ext then
@@ -48,12 +48,12 @@ local function candidate_label(cand, input)
             code:sub(1, #prefix) == prefix and code:sub(#code - #suffix + 1) == suffix
         end
         if matches then
-          return cand.text .. "〔" .. code:gsub("[a-z]", radicals) .. "〕"
+          return cand.text .. "［" .. code:gsub("[a-z]", radicals) .. "］"
         end
       end
       if ext_fallback then
         local suffix_tag = is_rev and "（擴）" or ""
-        return cand.text .. "〔" .. ext_fallback:gsub("[a-z]", radicals) .. suffix_tag .. "〕"
+        return cand.text .. "［" .. ext_fallback:gsub("[a-z]", radicals) .. suffix_tag .. "］"
       end
     end
   end

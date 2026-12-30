@@ -1,0 +1,113 @@
+name: Build Android Standalone APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_tag:
+        description: "Output APK version tag (e.g. v1.1-beta)"
+        required: false
+        default: "v1.1-beta"
+  push:
+    branches:
+      - main
+    paths:
+      - "android/apk/**"
+      - "android/rime/**"
+      - "android/fcitx/**"
+      - "shared/**"
+      - ".github/workflows/build-android-apk.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build_android_apk:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    env:
+      BUILD_ABI: arm64-v8a
+      SIGN_KEY_BASE64: ${{ secrets.ANDROID_SIGNING_KEY_BASE64 }}
+      SIGN_KEY_ALIAS: ${{ secrets.ANDROID_SIGNING_KEY_ALIAS }}
+      SIGN_KEY_PWD: ${{ secrets.ANDROID_SIGNING_KEY_PASSWORD }}
+    steps:
+      - name: Checkout Cangjie+ repo
+        uses: actions/checkout@v4
+        with:
+          path: cangjie-plus
+
+      - name: Checkout fcitx5-android-fx-continued (0.1.3-Vega-2)
+        uses: actions/checkout@v4
+        with:
+          repository: dhangonge/fcitx5-android-fx-continued
+          ref: 3bb9fff84e081e222c5a043278c301a27ed957af
+          fetch-depth: 0
+          submodules: recursive
+          path: fcitx5-android-fx
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install CMake and build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y extra-cmake-modules gettext python3 zip unzip
+          sdkmanager --install "cmake;3.31.6" "ndk;28.0.13004108"
+
+      - name: Prepare upstream fcitx5-rime and prebuilt sources
+        working-directory: fcitx5-android-fx
+        run: |
+          bash ./prepare_personal_build.sh
+
+      - name: Apply Cangjie+ standalone APK overlay
+        run: |
+          python3 cangjie-plus/android/apk/apply_overlay.py --upstream fcitx5-android-fx
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
+
+      - name: Build signed release APK (arm64-v8a)
+        working-directory: fcitx5-android-fx
+        run: |
+          ./gradlew :app:assembleFxRelease --no-daemon --stacktrace
+
+      - name: Verify APK contents and signature
+        env:
+          VERSION_TAG: ${{ inputs.version_tag || 'v1.1-beta' }}
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          APK_SRC=$(find fcitx5-android-fx/app/build/outputs/apk/fx/release -name "*.apk" | head -n 1)
+          if [ -z "$APK_SRC" ]; then
+            echo "ERROR: No release APK found!"
+            exit 1
+          fi
+          OUT_APK="out/CangjiePlus_Android_${VERSION_TAG}_arm64.apk"
+          cp "$APK_SRC" "$OUT_APK"
+
+          echo "=== APK size ==="
+          ls -lh "$OUT_APK"
+
+          echo "=== Verify embedded librime.so and cangjie_seed.zip ==="
+          unzip -l "$OUT_APK" | grep -E "lib/arm64-v8a/librime\.so|res/raw/cangjie_seed\.zip|assets/usr/share/fcitx5/addon/rime\.conf|assets/usr/share/rime-data/symbols\.yaml"
+
+          echo "=== Verify APK signature ==="
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name "apksigner" | sort -V | tail -n 1)
+          "$APKSIGNER" verify --print-certs "$OUT_APK"
+
+          (cd out && sha256sum "$(basename "$OUT_APK")" > "$(basename "$OUT_APK").sha256")
+          cat "${OUT_APK}.sha256"
+
+      - name: Upload Cangjie+ Android APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: cangjie-plus-android-apk
+          path: out/*
+          retention-days: 30
