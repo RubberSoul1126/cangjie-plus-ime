@@ -1,0 +1,74 @@
+name: Build Linux Native Fcitx5 Addon
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'linux/native/**'
+      - 'linux/rime/**'
+      - '.github/workflows/build-linux-native.yml'
+  workflow_dispatch:
+
+jobs:
+  build-deb:
+    name: Build & Test (${{ matrix.distro }})
+    runs-on: ubuntu-latest
+    container:
+      image: ${{ matrix.image }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: ubuntu24.04
+            image: ubuntu:24.04
+          - distro: ubuntu22.04
+            image: ubuntu:22.04
+          - distro: debian12
+            image: debian:12
+
+    steps:
+      - name: Install build & test dependencies
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates \
+            git \
+            build-essential \
+            cmake \
+            pkg-config \
+            dpkg-dev \
+            fcitx5 \
+            libfcitx5core-dev \
+            libfcitx5utils-dev \
+            fcitx5-modules-dev \
+            librime-dev \
+            librime-plugin-lua \
+            python3
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build, self-test, and package .deb
+        run: |
+          bash linux/native/package-deb.sh "${{ matrix.distro }}" dist
+
+      - name: Smoke-test installing .deb and running installed engine self-test
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get install -y ./dist/fcitx5-cangjie-plus_1.1-beta_${{ matrix.distro }}_*.deb
+          test -f /usr/share/fcitx5/addon/cangjieplus.conf
+          test -f /usr/share/fcitx5/inputmethod/cangjie-plus.conf
+          test -f /usr/share/fcitx5/themes/cangjie-plus-dark/theme.conf
+          test -x /usr/lib/cangjie-plus/cangjie-plus-engine
+          TMP_USER="$(mktemp -d)"
+          /usr/lib/cangjie-plus/cangjie-plus-engine --self-test --user-dir "$TMP_USER"
+          rm -rf "$TMP_USER"
+
+      - name: Upload .deb artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: fcitx5-cangjie-plus-${{ matrix.distro }}
+          path: |
+            dist/fcitx5-cangjie-plus_1.1-beta_${{ matrix.distro }}_*.deb
+            dist/fcitx5-cangjie-plus_1.1-beta_${{ matrix.distro }}_*.deb.sha256
