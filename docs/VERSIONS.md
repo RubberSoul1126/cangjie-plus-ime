@@ -4,12 +4,18 @@
 
 | 平台 | 版本 | 來源 | 狀態 |
 | --- | --- | --- | --- |
-| Windows | v1.08 | `windows/rime/` 與 `shared/` | 注音反查（融合版 `⇧1–⇧5` ↔ `1–5`）、常用人名補字、擴充字庫（含萬用碼）、Ctrl+Space 上字切換、新版台灣聯想詞庫與新版安裝說明，已通過小狼毫 0.18.0 實測與引擎驗證；還原標籤為 `windows/v1.08` |
+| Windows 原生版 | v1.1-beta | `windows/native/`、`windows/rime/` 與 `shared/` | 獨立原生 x64 Windows TSF 輸入法（免安裝小狼毫），內建 `rime.dll` 與完整倉頡+ v1.08 字庫方案、Direct2D／DirectWrite 粗體微軟正黑體深色候選窗、滑鼠點選、工作列 `中`／`A` 切換、AppContainer 支援與全繁體中文 `Install.cmd`／`Remove.cmd`，已通過離線／IPC 自測與 Windows 11 實機驗收 |
+| Windows 小狼毫版 | v1.08 | `windows/rime/` 與 `shared/` | 注音反查（融合版 `⇧1–⇧5` ↔ `1–5`）、常用人名補字、擴充字庫（含萬用碼）、Ctrl+Space 上字切換、新版台灣聯想詞庫與新版安裝說明，已通過小狼毫 0.18.0 實測與引擎驗證；還原標籤為 `windows/v1.08` |
 | Android | v1.08 | `android/` 與 `shared/` | 統一顯示名稱「倉頡+」、81 常用人名補字、擴充字庫（Rime 選單切換）、全形 `。` 鍵與 5 列注音反查虛擬鍵盤（`?123 → 注`），已通過手機實測與引擎驗證；還原標籤為 `android/v1.08` |
 | Linux | v1.08 | `linux/` | 同步注音反查（融合版 `⇧1–⇧5` ↔ `1–5`）、常用人名補字、擴充字庫與純 Lua 台灣口語聯想詞庫（免裝 `librime-predict`），已通過 Rime 引擎與隔離安裝檢查；還原標籤為 `linux/v1.08` |
 
 三平台共用已定稿的字庫、萬用碼索引與台灣繁體口語聯想詞庫（Windows／Android 採 `predict.db`，Linux 採純 Lua 載入同源 TSV）。
 平台 Lua 分別處理各自的候選顯示、錯碼提示、開關保存及按鍵行為。
+
+2026-12-30 Windows 原生版發布 v1.1-beta（標籤 `v1.1-beta`）：
+- 新增 `windows/native/` 獨立原生 x64 Windows TSF 輸入法（免安裝小狼毫，可與小狼毫並存），完整整合 Windows v1.08 方案（13,149 常用字＋81 人名生活補字、微軟倉頡空白鍵與錯碼提示音、萬用字元 `*`/`z`、注音反查字根、F4 擴充字庫與聯想詞開關，聯想詞預設關閉）。
+- 候選窗採 Direct2D／DirectWrite 繪製（`dark_temple` 深色圓角風格、`Microsoft JhengHei UI` 16pt 粗體、DPI 自適應、支援滑鼠懸停與點選），並支援工作列 `中`／`A` 圖示點擊切換與 Win11 現代／AppContainer 應用程式（記事本、瀏覽器等）。
+- 封裝為精簡版 `CangjiePlus_Windows_v1.1-beta_x64.zip`（根目錄僅留 `Install.cmd`、`Remove.cmd`、`README.md` 與 `SHA256SUMS.txt`），提供全繁體中文安裝／移除腳本並自動設定開機自啟與按需喚起背景引擎。
 
 2026-12-25 Android 正式版升級為 v1.08（還原標籤 `android/v1.08`）：
 - 統一手機輸入法顯示名稱與 Rime 方案名稱為「倉頡+」（`external/data/inputmethod/rime.conf` 與 `cangjie.schema.yaml`）。

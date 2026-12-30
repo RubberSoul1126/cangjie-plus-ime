@@ -2,7 +2,7 @@
 
 **Cangjie+ Input Method**
 
-倉頡+ 是一套繁體倉頡輸入法，以開源輸入法引擎 Rime 打造，針對 Windows（小狼毫）、Linux（Fcitx5）與 Android（Fcitx5 FX）提供各自的設定與安裝包。
+倉頡+ 是一套繁體倉頡輸入法，以開源輸入法引擎 Rime 打造，針對 Windows（獨立原生版／小狼毫）、Linux（Fcitx5）與 Android（Fcitx5 FX）提供各自的設定與安裝包。
 
 倉頡+ 輸入法保留微軟倉頡三代的拆字習慣，再補上傳統倉頡輸入缺乏的現代升級——預設採用 13,149 字（搭配台灣與日韓常見人名補字）、排除異體與生僻字的字碼表，大幅減少重碼選字的困擾，需要冷門字時也能透過設定選單切換擴充字庫；支援 `Z`／`*` 萬用字元與常用字優先排序，搭配完整字根提示與注音反查，並提供全形標點與字根聯想詞功能，讓倉頡打得快、不怕忘碼、也能跨平台延續同樣的習慣。
 
@@ -55,15 +55,26 @@
 
 | 系統平台 | 最新版本 | 下載檔名 | 完整安裝說明 |
 | --- | --- | --- | --- |
-| Windows（小狼毫） | v1.08 | `CangjiePlus_Windows_v1.08.zip` | [Windows 說明](windows/README.md) |
+| Windows 原生版（免裝小狼毫，x64） | v1.1-beta | `CangjiePlus_Windows_v1.1-beta_x64.zip` | [Windows 原生版說明](windows/native/README.md) |
+| Windows 小狼毫版 | v1.08 | `CangjiePlus_Windows_v1.08.zip` | [Windows 小狼毫說明](windows/README.md) |
 | Linux（Fcitx5） | v1.08 | `CangjiePlus_Linux_v1.08.zip` | [Linux 說明](linux/README.md) |
 | Android（小企鵝 FX） | v1.08 | `CangjiePlus_Android_v1.08.zip` | [Android 說明](android/README.md) |
 
 ### Windows 安裝方式
-解壓 `CangjiePlus_Windows_v1.08.zip` 後，雙擊資料夾內的 **`install.bat`** 即可自動完成安裝與部署。
+
+Windows 提供兩種版本，兩者皆包含完整的倉頡+字庫、萬用字元、注音反查字根與 `F4` 擴充字庫／聯想詞功能，並可共存互不干擾：
+
+#### 1. Windows 原生版（v1.1 Beta，免安裝小狼毫）
+獨立原生 Windows x64 TSF 輸入法，內建 Rime 核心與 DirectWrite 深色直式候選窗，安裝即用、不依賴小狼毫。
+- 解壓 `CangjiePlus_Windows_v1.1-beta_x64.zip` 後，雙擊 **`Install.cmd`** 並允許管理員權限。
+- 安裝完成後，**登出並重新登入 Windows**，按 **`Win + 空白鍵`** 選擇 **「倉頡+」** 即可開始打字。
+- 欲移除時，雙擊資料夾內的 **`Remove.cmd`** 即可。完整說明見 [Windows 原生版說明](windows/native/README.md)。
+
+#### 2. Windows 小狼毫版（v1.08 穩定版）
+若你原本已習慣使用小狼毫，或想套用小狼毫自訂主題，可選用此版本。
+- 解壓 `CangjiePlus_Windows_v1.08.zip` 後，雙擊資料夾內的 **`install.bat`** 即可自動完成安裝與部署。
 - 尚未安裝小狼毫時，腳本會提示透過 Windows 內建 `winget` 一鍵安裝，或幫你開啟 [小狼毫下載頁](https://github.com/rime/weasel/releases)。
-- 若電腦已有舊版或個人 Rime 設定，覆寫前會自動備份。
-- 首次執行若跳出 Windows SmartScreen 藍框提示，點選「其他資訊 → 仍要執行」即可；手動安裝與 `Ctrl+Space` 設定見 [Windows 說明](windows/README.md)。
+- 若電腦已有舊版或個人 Rime 設定，覆寫前會自動備份；手動安裝與 `Ctrl+Space` 設定見 [Windows 小狼毫說明](windows/README.md)。
 
 ### Linux 安裝方式
 解壓 `CangjiePlus_Linux_v1.08.zip` 後，在該資料夾開啟終端機，以一般使用者執行 `bash install.sh`（不要加 `sudo`）。
@@ -83,7 +94,8 @@
 
 | 平台 | 已測試的組合 |
 | --- | --- |
-| Windows | x64 小狼毫 0.18.0，Rime 1.18.0 |
+| Windows 原生版 | Windows 11 x64 原生 TSF（v1.1 Beta，內建 Rime 1.18.0） |
+| Windows 小狼毫版 | x64 小狼毫 0.18.0，Rime 1.18.0 |
 | Linux | Linux Mint 22.3、Cinnamon／X11、Fcitx5-Rime 5.1.4、Rime 1.10.0 |
 | Android | Fcitx5 Android FX `0.1.3-436-g45ff6b22-release`，Rime 1.17.0 |
 
@@ -99,11 +111,12 @@ Linux 安裝腳本依 Mint／Ubuntu 的套件管理方式檢查相依套件。�
 <details>
 <summary>原始碼與打包</summary>
 
-`shared/` 放共用字表與萬用碼，平台設定分別在 `windows/rime/`、`android/` 和 `linux/`。
+`shared/` 放共用字表與萬用碼，平台設定與原生程式分別在 `windows/native/`、`windows/rime/`、`android/` 和 `linux/`。
 
 在專案根目錄以 Python 3 執行下列指令，可將各平台的 ZIP 寫入 `dist/`。
 
 ```text
+python windows/native/build.py --rime-dll "C:\Program Files\Rime\weasel-0.18.0\rime.dll" --self-test
 python tools/package_release.py --platform windows
 python tools/package_release.py --platform linux
 python tools/package_release.py --platform android
