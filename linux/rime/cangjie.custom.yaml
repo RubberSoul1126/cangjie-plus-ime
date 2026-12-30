@@ -23,7 +23,7 @@ patch:
     - lua_processor@*cj_predict_linux
     - lua_processor@*cj_committed_roots
     - ascii_composer
-    - lua_processor@*cj_zhuyin_lookup*processor
+    - lua_processor@*cj_zhuyin_processor
     - recognizer
     - lua_processor@*cj_13k_star_key
     - lua_processor@*ms_cangjie_space
@@ -35,13 +35,13 @@ patch:
     - express_editor
 
   "engine/filters/+":
-    - lua_filter@*cj_zhuyin_lookup*filter
+    - lua_filter@*cj_zhuyin_filter
 
   "recognizer/patterns/cj_star": '^[a-y]+[z*][a-y]*$'
 
   "engine/translators":
     - punct_translator
-    - lua_translator@*cj_zhuyin_lookup*translator
+    - lua_translator@*cj_zhuyin_translator
     - reverse_lookup_translator
     - lua_translator@*cj_13k_star
     - table_translator

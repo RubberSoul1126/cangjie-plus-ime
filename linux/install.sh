@@ -52,7 +52,7 @@ rime_files=(
   cangjie_trad13053.dict.yaml cangjie_tw_supplement.dict.yaml
   cj_zhuyin.schema.yaml cj_zhuyin.dict.yaml default.custom.yaml
   lua/cj_caps_lock.lua lua/cj_predict_linux.lua lua/cj_predict_tw.tsv
-  lua/cj_committed_roots.lua lua/cj_zhuyin_lookup.lua
+  lua/cj_committed_roots.lua lua/cj_zhuyin_lookup.lua lua/cj_zhuyin_processor.lua lua/cj_zhuyin_translator.lua lua/cj_zhuyin_filter.lua
   lua/cj_13k_star.lua lua/cj_13k_star_key.lua lua/cj_13k_star_index.tsv
   lua/cj_extended.lua lua/cj3_extended.tsv
   lua/ms_cangjie_space.lua lua/cj_error_beep_linux.lua

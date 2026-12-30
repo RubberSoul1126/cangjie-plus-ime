@@ -423,8 +423,12 @@ int main(int argc, char** argv) {
         return 0;  // Another instance is already serving this user session.
       }
       signal(SIGPIPE, SIG_IGN);
-      signal(SIGINT, handle_signal);
-      signal(SIGTERM, handle_signal);
+      struct sigaction sa{};
+      sa.sa_handler = handle_signal;
+      sigemptyset(&sa.sa_mask);
+      sa.sa_flags = 0;  // Do NOT set SA_RESTART so SIGTERM/SIGINT wakes accept4() immediately.
+      sigaction(SIGINT, &sa, nullptr);
+      sigaction(SIGTERM, &sa, nullptr);
     }
 
     Engine engine;
