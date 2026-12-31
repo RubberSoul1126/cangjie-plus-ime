@@ -1,15 +1,15 @@
-# 倉頡+（Cangjie+）Linux 1.1 Beta
+# 倉頡+（Cangjie+）Linux 1.1
 
 專為 Linux Fcitx5 打造的獨立繁體倉頡輸入法外掛（`fcitx5-cangjie-plus`），在輸入法清單中直接顯示為獨立的 **「倉頡+」**（藍色 `倉` 圖示），安裝即用且不干擾系統其他輸入法設定。
 
 ## 安裝方式（Ubuntu 24.04 / Linux Mint 22.x / Debian 12）
 
 1. 依你的系統下載對應的 `.deb` 安裝包：
-   - **Linux Mint 22.x / Ubuntu 24.04**：`fcitx5-cangjie-plus_1.1-beta_ubuntu24.04_amd64.deb`
-   - **Debian 12**：`fcitx5-cangjie-plus_1.1-beta_debian12_amd64.deb`
+   - **Linux Mint 22.x / Ubuntu 24.04**：`fcitx5-cangjie-plus_1.1_ubuntu24.04_amd64.deb`
+   - **Debian 12**：`fcitx5-cangjie-plus_1.1_debian12_amd64.deb`
 2. 雙擊 `.deb` 檔安裝，或在終端機執行：
    ```bash
-   sudo apt install ./fcitx5-cangjie-plus_1.1-beta_*.deb
+   sudo apt install ./fcitx5-cangjie-plus_1.1_*.deb
    ```
 3. **登出並重新登入桌面**（或右鍵系統匣 Fcitx5 → 重新啟動）。
 4. 開啟 **Fcitx5 設定**（`fcitx5-configtool`），在右側輸入法清單搜尋並加入 **「倉頡+」** 即可開始打字。

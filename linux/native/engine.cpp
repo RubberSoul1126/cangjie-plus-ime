@@ -208,7 +208,7 @@ void write_settings_ini(const fs::path& path, const UiSettings& s) {
   std::ofstream out(path, std::ios::trunc);
   if (!out) return;
   const uint32_t tid = s.theme_id < kThemeCount ? s.theme_id : 0;
-  out << "; 倉頡+ Linux 1.1 Beta 設定檔\n"
+  out << "; 倉頡+ Linux 1.1 設定檔\n"
       << "; 可直接按 F4 在選單內即時調整，或手動編輯此檔\n"
       << "[ui]\n"
       << "; 候選窗字型名稱（例：Noto Sans CJK TC、WenQuanYi Micro Hei、Sans）\n"

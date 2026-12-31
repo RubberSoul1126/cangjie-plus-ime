@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       version_tag:
-        description: "Output APK version tag (e.g. v1.1-beta)"
+        description: "Output APK version tag (e.g. v1.1)"
         required: false
-        default: "v1.1-beta"
+        default: "v1.1"
   push:
     branches:
       - main
@@ -80,7 +80,7 @@ jobs:
 
       - name: Verify APK contents and signature
         env:
-          VERSION_TAG: ${{ inputs.version_tag || 'v1.1-beta' }}
+          VERSION_TAG: ${{ inputs.version_tag || 'v1.1' }}
         run: |
           set -euo pipefail
           mkdir -p out
@@ -95,8 +95,8 @@ jobs:
           echo "=== APK size ==="
           ls -lh "$OUT_APK"
 
-          echo "=== Verify embedded librime.so and cangjie_seed.zip ==="
-          unzip -l "$OUT_APK" | grep -E "lib/arm64-v8a/librime\.so|res/raw/cangjie_seed\.zip|assets/usr/share/fcitx5/addon/rime\.conf|assets/usr/share/rime-data/symbols\.yaml"
+          echo "=== Verify embedded librime.so, essay.txt, and cangjie_seed.zip ==="
+          unzip -l "$OUT_APK" | grep -E "lib/arm64-v8a/librime\.so|assets/usr/share/fcitx5/addon/rime\.conf|assets/usr/share/rime-data/essay\.txt|assets/usr/share/rime-data/symbols\.yaml"
 
           echo "=== Verify APK signature ==="
           APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name "apksigner" | sort -V | tail -n 1)

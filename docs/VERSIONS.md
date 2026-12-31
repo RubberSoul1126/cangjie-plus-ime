@@ -4,14 +4,20 @@
 
 | 平台 | 版本 | 來源 | 狀態 |
 | --- | --- | --- | --- |
-| Windows | v1.1-beta | `windows/native/`、`windows/rime/` 與 `shared/` | 獨立原生 x64 Windows TSF 輸入法，Direct2D／DirectWrite 深色候選窗（預設 15pt 粗體＋5 套「恆定白字＋左側細亮條＋柔彩字根」配色，預設靛灰杏橘）、`［字根］` 與 `+ 字根` 提示、一層式 7 項 `F4` 選單（全永久記憶，統一 `Esc` 關閉）、`settings.ini` 即時熱重載、滑鼠點選與工作列 `中`／`A` 切換，已通過離線／IPC 自測與 Windows 11 實機驗收 |
-| Linux | v1.1-beta | `linux/native/`、`linux/rime/` 與 `shared/` | 獨立原生 Fcitx5 外掛（`fcitx5-cangjie-plus`，不共用 `fcitx5-rime`），同步雙進程架構、一層式 7 項 `F4` 選單、5 套深色主題（首次自動套用免下指令＋柔彩字根著色＋隱藏重複頂端組字列）與 `settings.ini` 即時生效，已通過 Ubuntu 24.04／Debian 12 CI 自測與 Linux Mint 22.3 實機驗收 |
-| Android | v1.08 | `android/` 與 `shared/` | 統一顯示名稱「倉頡+」、81 常用人名補字、擴充字庫（Rime 選單切換）、全形 `。` 鍵與 5 列注音反查虛擬鍵盤（`?123 → 注`），已通過手機實測與引擎驗證；還原標籤為 `android/v1.08` |
+| Windows | v1.1 | `windows/native/`、`windows/rime/` 與 `shared/` | 獨立 x64 Windows TSF 輸入法，台灣繁體詞頻重碼排序、Direct2D／DirectWrite 深色候選窗（預設 15pt 粗體＋5 套「白字＋左側細亮條＋柔彩字根」配色，預設靛灰杏橘）、`［字根］` 與 `+ 字根` 提示、上字後字根回顯雙色、一層式 7 項 `F4` 選單與 `settings.ini` 即時熱重載 |
+| Linux | v1.1 | `linux/native/`、`linux/rime/` 與 `shared/` | 獨立 Fcitx5 外掛（`fcitx5-cangjie-plus`，不共用 `fcitx5-rime`），同步台灣繁體詞頻重碼排序、補齊 `essay.txt` 注音反查詞頻、上字後字根回顯雙色、一層式 7 項 `F4` 選單與 5 套深色主題（首次自動套用免下指令），提供 Ubuntu 24.04／Linux Mint 22.x 與 Debian 12 `.deb` |
+| Android | v1.1 | `android/apk/`、`android/` 與 `shared/` | 單一獨立安裝 APK（`io.github.rubbersoul1126.cangjieplus`，內嵌 `librime`＋`essay.txt`＋完整倉頡+ 資料免匯入），統一深炭鍵盤＋5 套短名柔彩深色主題、上方 `［字根］` 雙色顯示、2 排倉頡+ 快捷選單（含每排 5～8 字與 5 套配色一鍵輪切）、聯想預設開啟 |
 
-三平台共用已定稿的字庫、萬用碼索引與台灣繁體口語聯想詞庫（Windows／Android 採 `predict.db`，Linux 採純 Lua 載入同源 TSV）。
+三平台共用已定稿的字庫（含台灣繁體詞頻重碼排序）、萬用碼索引與台灣繁體口語聯想詞庫（Windows／Android 採 `predict.db`，Linux 採純 Lua 載入同源 TSV）。
 平台 Lua 分別處理各自的候選顯示、錯碼提示、開關保存及按鍵行為。
 
-2026-12-30 Windows 與 Linux 獨立原生版定案為 v1.1-beta（標籤 `v1.1-beta`）：
+2026-12-31 三平台同步升級為 v1.1 正式版（標籤 `v1.1`）：
+- **共用字表（三平台同步）**：依台灣繁體語料（小麥注音＋台灣繁體字幕詞頻，零簡體語料偏差）優化 35 組重碼排序（如 `頻 顪 顏 → 頻 顏 顪`、`砍 歌 → 歌 砍`、`欠 久 → 久 欠`、`己 已 → 已 己`、`暉 暈 → 暈 暉`、`忝 懲 → 懲 忝`、`砅 泵 → 泵 砅`），維持固定順序不亂跳。
+- **Windows (`windows/native/`)**：上字後字根回顯視窗升級為「白字＋柔彩 `［字根］`」雙色繪製（Direct2D 與 GDI 同步支援），版號定案為 `v1.1`（`CangjiePlus_Windows_v1.1_x64.zip`）。
+- **Linux (`linux/native/`)**：補齊 `essay.txt` 修正獨立引擎注音反查常用字排序；上字後字根回顯同步改為「白字＋柔彩 `［字根］`」雙色顯示；`.deb` 套件版號升至 `1.1.0`（可直接覆蓋升級 `1.1.0~beta`）。
+- **Android (`android/apk/`)**：首度推出單一獨立安裝 APK（`CangjiePlus_Android_v1.1_arm64.apk`，長期正式金鑰簽名），內嵌 `librime`、`essay.txt`、OpenCC 與首次免匯入自動初始化；實作統一深炭鍵盤＋5 套短名柔彩深色主題（預設靛灰杏橘）、上方 `［字根］` 雙色顯示、2 排倉頡+ 快捷選單（含每排 5～8 字與 5 套配色原地輪切），並隱藏外掛管理與上游更新檢查。
+
+2026-12-30 Windows 與 Linux 獨立版定案為 v1.1-beta（標籤 `v1.1-beta`）：
 - **Windows (`windows/native/`)**：獨立原生 x64 Windows TSF 輸入法，採雙進程架構（`CangjiePlusTip.dll` + `CangjiePlusEngine.exe`），完整整合 13,149 常用字＋81 生活人名補字、微軟倉頡空白鍵與錯碼提示音、萬用字元 `*`/`z`、注音反查字根、`［字根］` 全形方括號與 `+ 字根` 即時補全提示；Direct2D／DirectWrite 候選窗支援預設 15pt 粗體與 5 套「白字＋左側細亮條＋柔彩字根」深色主題（預設靛灰杏橘）；`F4` 一層式 7 項選單全部永久記憶於 `settings.ini` 並統一按 `Esc` 關閉。
 - **Linux (`linux/native/`)**：獨立原生 Fcitx5 外掛（`fcitx5-cangjie-plus`），同樣採雙進程架構（`cangjieplus.so` + 獨立 `cangjie-plus-engine`），不依賴也不干擾 `fcitx5-rime`；同步一層式 7 項 `F4` 選單、5 套深色圓角主題（首次啟用自動套用免下指令）、柔彩字根著色、隱藏重複頂端組字列與 `settings.ini` 即時重載，提供 Ubuntu 24.04／Linux Mint 22.x 與 Debian 12 `.deb` 安裝包（GitHub Actions 自動建置並通過離線／IPC／實裝驗證）。
 

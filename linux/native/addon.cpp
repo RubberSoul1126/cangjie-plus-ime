@@ -93,9 +93,20 @@ class CangjieCandidateWord final : public fcitx::CandidateWord {
       : engine_(engine), index_(index), selectable_(!text.empty()) {
     fcitx::Text display;
     if (text.empty() && !comment.empty()) {
-      display.append(std::move(comment),
-                     color_comment ? fcitx::TextFormatFlag::HighLight
-                                   : fcitx::TextFormatFlag::NoFlag);
+      size_t bracket_pos = comment.find("\xEF\xBC\xBB");  // ［
+      if (bracket_pos == std::string::npos) {
+        bracket_pos = comment.find("\xE3\x80\x94");  // 〔
+      }
+      if (bracket_pos != std::string::npos && bracket_pos > 0) {
+        display.append(comment.substr(0, bracket_pos));
+        display.append(comment.substr(bracket_pos),
+                       color_comment ? fcitx::TextFormatFlag::HighLight
+                                     : fcitx::TextFormatFlag::NoFlag);
+      } else {
+        display.append(std::move(comment),
+                       color_comment ? fcitx::TextFormatFlag::HighLight
+                                     : fcitx::TextFormatFlag::NoFlag);
+      }
     } else {
       display.append(std::move(text));
       if (!comment.empty()) {

@@ -6,7 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 DISTRO_TAG="${1:-ubuntu24.04}"
 OUT_DIR="${2:-$REPO_ROOT/dist}"
-VERSION="1.1.0~beta"
+VERSION="1.1.0"
 ARCH="$(dpkg --print-architecture)"
 
 WORK_DIR="$(mktemp -d -t cangjie-plus-deb-XXXXXX)"
@@ -82,7 +82,7 @@ Architecture: ${ARCH}
 Maintainer: Cangjie+ <https://github.com/RubberSoul1126/cangjie-plus-ime>
 Depends: fcitx5, ${RIME_DEP}, librime-plugin-lua
 Recommends: fcitx5-config-qt | fcitx5-configtool, pulseaudio-utils | pipewire-pulse, fonts-noto-cjk
-Description: Cangjie+ standalone native Fcitx5 input method (1.1 Beta)
+Description: Cangjie+ standalone Fcitx5 input method (1.1)
  Standalone Traditional Chinese Cangjie 3+ input method addon for Fcitx5.
  Runs an isolated Rime engine process without interfering with fcitx5-rime,
  bundling 13K+ common characters, wildcard lookup (* / Z), Zhuyin reverse
@@ -98,7 +98,7 @@ if command -v gtk-update-icon-cache >/dev/null 2>&1; then
 fi
 echo ""
 echo "========================================"
-echo "  倉頡+ (Cangjie+) Linux 1.1 Beta 安裝完成！"
+echo "  倉頡+ (Cangjie+) Linux 1.1 安裝完成！"
 echo "========================================"
 echo "【下一步】"
 echo "1. 請登出並重新登入桌面（或重新啟動 Fcitx5）。"
@@ -118,7 +118,7 @@ EOF
 chmod 0755 "$STAGE_DIR/DEBIAN/postrm"
 
 mkdir -p "$OUT_DIR"
-DEB_PATH="$OUT_DIR/fcitx5-cangjie-plus_1.1-beta_${DISTRO_TAG}_${ARCH}.deb"
+DEB_PATH="$OUT_DIR/fcitx5-cangjie-plus_1.1_${DISTRO_TAG}_${ARCH}.deb"
 dpkg-deb --build --root-owner-group "$STAGE_DIR" "$DEB_PATH"
 sha256sum "$DEB_PATH" | tee "${DEB_PATH}.sha256"
 echo "Built: $DEB_PATH"

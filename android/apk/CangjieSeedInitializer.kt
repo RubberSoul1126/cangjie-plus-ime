@@ -17,8 +17,8 @@ import java.util.zip.ZipInputStream
 object CangjieSeedInitializer {
 
     private const val KEY_SEED_VERSION = "cangjie_seed_version"
-    private const val CURRENT_SEED_VERSION = 1100
-    const val DEFAULT_THEME_NAME = "倉頡+ 靛灰杏橘"
+    private const val CURRENT_SEED_VERSION = 1101
+    const val DEFAULT_THEME_NAME = "靛灰杏橘"
 
     fun seedIfNeeded(app: Context, directBootCtx: Context, prefs: SharedPreferences) {
         val current = prefs.getInt(KEY_SEED_VERSION, 0)
@@ -29,6 +29,8 @@ object CangjieSeedInitializer {
         // 1. Seed curated Cangjie+ preferences on first install only (never clobber user tweaks).
         if (current == 0) {
             seedDefaultPreferences(prefs)
+        } else {
+            migrateLegacyThemeNames(prefs)
         }
 
         // 2. Skip external files extraction while device is still locked in Direct Boot mode.
@@ -46,6 +48,17 @@ object CangjieSeedInitializer {
             Timber.i("CangjieSeedInitializer: unpacked seed version $CURRENT_SEED_VERSION to ${externalDir.absolutePath}")
         } catch (e: Exception) {
             Timber.e(e, "CangjieSeedInitializer: failed to unpack seed archive")
+        }
+    }
+
+    private fun migrateLegacyThemeNames(prefs: SharedPreferences) {
+        prefs.edit(commit = true) {
+            for (k in listOf("normal_mode_theme", "dark_mode_theme")) {
+                val v = prefs.getString(k, null)
+                if (v != null && v.startsWith("倉頡+ ")) {
+                    putString(k, v.removePrefix("倉頡+ "))
+                }
+            }
         }
     }
 

@@ -1,10 +1,10 @@
-# Traditional Cangjie 3 / 13K+ for Cangjie+ Android, v1.1-beta.
+# Traditional Cangjie 3 / 13K+ for Cangjie+ Android, v1.1.
 # encoding: utf-8
 
 schema:
   schema_id: cangjie
   name: "倉頡+"
-  version: "1.1-beta"
+  version: "1.1"
   author:
     - 朱邦復
   description: |
@@ -21,17 +21,12 @@ schema:
 switches:
   - name: ascii_mode
     reset: 0
-    states: [ 中文, 英數 ]
-  - name: full_shape
-    states: [ 半形, 全形 ]
-  - name: simplification
-    states: [ 漢字, 汉字 ]
   - name: extended_charset
     states: [ 常用, 擴充 ]
-  - name: ascii_punct
-    states: [ 。，, ．， ]
   - name: prediction
     states: [ 關閉聯想, 開啟聯想 ]
+  - name: simplification
+    states: [ 漢字, 汉字 ]
 
 menu:
   page_size: 8

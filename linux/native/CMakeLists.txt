@@ -93,6 +93,7 @@ install(FILES
 )
 install(FILES
     "${REPO_ROOT}/third_party/weasel-data/data/default.yaml"
+    "${REPO_ROOT}/third_party/weasel-data/data/essay.txt"
     "${REPO_ROOT}/third_party/weasel-data/data/key_bindings.yaml"
     "${REPO_ROOT}/third_party/weasel-data/data/punctuation.yaml"
     "${REPO_ROOT}/third_party/weasel-data/data/symbols.yaml"

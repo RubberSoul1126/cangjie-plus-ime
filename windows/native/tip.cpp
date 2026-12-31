@@ -1111,13 +1111,35 @@ bool paint_candidates_d2d(HWND window, CandidateViewState* state, int w, int h) 
 
     if (is_hint_only) {
       if (item.comment[0]) {
-        const D2D1_RECT_F cr = D2D1::RectF(
-            r.left + state->row_pad_x_dip, r.top,
-            std::max(r.left + state->row_pad_x_dip, r.right - state->row_pad_x_dip), r.bottom);
-        ID2D1SolidColorBrush* brush = (state->count == 1)
-            ? comment_hilite_brush.Get() : hint_muted_brush.Get();
-        rt->DrawText(item.comment, static_cast<UINT32>(wcslen(item.comment)),
-                     state->text_format.Get(), cr, brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+        const float left_x = r.left + state->row_pad_x_dip;
+        const float right_x = std::max(left_x, r.right - state->row_pad_x_dip);
+        const wchar_t* bracket = (state->count == 1) ? wcschr(item.comment, L'\xFF3B') : nullptr;
+        if (!bracket && state->count == 1) bracket = wcschr(item.comment, L'\x3014');
+        if (bracket && bracket > item.comment && state->dwrite_factory) {
+          const UINT32 prefix_len = static_cast<UINT32>(bracket - item.comment);
+          float prefix_w = 0.0f;
+          ComPtr<IDWriteTextLayout> layout;
+          if (SUCCEEDED(state->dwrite_factory->CreateTextLayout(
+                  item.comment, prefix_len, state->text_format.Get(), 4096.0f, 512.0f, &layout))) {
+            DWRITE_TEXT_METRICS m{};
+            if (SUCCEEDED(layout->GetMetrics(&m))) {
+              prefix_w = std::ceil(m.widthIncludingTrailingWhitespace);
+            }
+          }
+          const D2D1_RECT_F pr = D2D1::RectF(left_x, r.top, std::min(right_x, left_x + prefix_w + 4.0f), r.bottom);
+          rt->DrawText(item.comment, prefix_len, state->text_format.Get(), pr,
+                       text_hilite_brush.Get(), D2D1_DRAW_TEXT_OPTIONS_CLIP);
+          const float sx = std::min(right_x, left_x + prefix_w);
+          const D2D1_RECT_F sr = D2D1::RectF(sx, r.top, right_x, r.bottom);
+          rt->DrawText(bracket, static_cast<UINT32>(wcslen(bracket)), state->text_format.Get(), sr,
+                       comment_hilite_brush.Get(), D2D1_DRAW_TEXT_OPTIONS_CLIP);
+        } else {
+          const D2D1_RECT_F cr = D2D1::RectF(left_x, r.top, right_x, r.bottom);
+          ID2D1SolidColorBrush* brush = (state->count == 1)
+              ? comment_hilite_brush.Get() : hint_muted_brush.Get();
+          rt->DrawText(item.comment, static_cast<UINT32>(wcslen(item.comment)),
+                       state->text_format.Get(), cr, brush, D2D1_DRAW_TEXT_OPTIONS_CLIP);
+        }
       }
       continue;
     }
@@ -1284,9 +1306,25 @@ LRESULT CALLBACK paint_candidates(HWND window, UINT message, WPARAM wparam, LPAR
     const int text_top = r.top + state->row_pad_y;
     if (is_hint_only) {
       if (item.comment[0]) {
-        SetTextColor(target, state->count == 1 ? pal.comment_hilite : kHintMutedColor);
-        RECT cr{r.left + state->row_pad_x, text_top, r.right - state->row_pad_x, r.bottom};
-        DrawTextW(target, item.comment, -1, &cr, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+        const int left_x = r.left + state->row_pad_x;
+        const int right_x = r.right - state->row_pad_x;
+        const wchar_t* bracket = (state->count == 1) ? wcschr(item.comment, L'\xFF3B') : nullptr;
+        if (!bracket && state->count == 1) bracket = wcschr(item.comment, L'\x3014');
+        if (bracket && bracket > item.comment) {
+          const int prefix_len = static_cast<int>(bracket - item.comment);
+          SIZE sz{};
+          GetTextExtentPoint32W(target, item.comment, prefix_len, &sz);
+          SetTextColor(target, pal.text_hilite);
+          RECT pr{left_x, text_top, std::min<int>(right_x, left_x + static_cast<int>(sz.cx) + 2), r.bottom};
+          DrawTextW(target, item.comment, prefix_len, &pr, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX);
+          SetTextColor(target, pal.comment_hilite);
+          RECT sr{std::min<int>(right_x, left_x + static_cast<int>(sz.cx)), text_top, right_x, r.bottom};
+          DrawTextW(target, bracket, -1, &sr, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+        } else {
+          SetTextColor(target, state->count == 1 ? pal.comment_hilite : kHintMutedColor);
+          RECT cr{left_x, text_top, right_x, r.bottom};
+          DrawTextW(target, item.comment, -1, &cr, DT_LEFT | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+        }
       }
       continue;
     }

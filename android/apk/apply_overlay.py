@@ -11,8 +11,8 @@ REPO = Path(__file__).resolve().parent.parent.parent
 APK_DIR = Path(__file__).resolve().parent
 
 APP_ID = "io.github.rubbersoul1126.cangjieplus"
-VERSION_NAME = "1.1-beta"
-BASE_VERSION_CODE = 1010  # arm64-v8a => 10102
+VERSION_NAME = "1.1"
+BASE_VERSION_CODE = 1011  # arm64-v8a => 10112 (upgrades cleanly over 1.1-beta 10102)
 
 DEFAULT_RIME_USER_YAML = """var:
   option:
@@ -186,6 +186,7 @@ set_target_properties(rime PROPERTIES LIBRARY_OUTPUT_DIRECTORY "${_APP_LIB_OUT_D
 
 install(FILES
         "${RIME_PLUGIN_CPP_DIR}/default.yaml"
+        "${RIME_PLUGIN_CPP_DIR}/rime-essay/essay.txt"
         "${RIME_PLUGIN_CPP_DIR}/rime-prelude/key_bindings.yaml"
         "${RIME_PLUGIN_CPP_DIR}/rime-prelude/punctuation.yaml"
         "${RIME_PLUGIN_CPP_DIR}/rime-prelude/symbols.yaml"
@@ -201,7 +202,7 @@ install(DIRECTORY "${PREBUILT_DIR}/opencc/data/"
     if "RIME_PLUGIN_CPP_DIR" in text:
         raise RuntimeError("CMakeLists.txt already patched")
     p.write_text(text.rstrip() + "\n" + rime_block, encoding="utf-8", newline="\n")
-    print("[cmake] Embedded librime + fcitx5-rime + opencc in app/src/main/cpp/CMakeLists.txt")
+    print("[cmake] Embedded librime + fcitx5-rime + essay.txt + opencc in app/src/main/cpp/CMakeLists.txt")
 
 
 def patch_strings(upstream: Path) -> None:
@@ -242,133 +243,136 @@ def patch_strings(upstream: Path) -> None:
 
 def patch_themes(upstream: Path) -> None:
     preset_path = upstream / "app/src/main/java/org/fcitx/fcitx5/android/data/theme/ThemePreset.kt"
-    cangjie_presets = """    // Cangjie+ 5 curated dark palettes (synced with Windows & Linux v1.1 Beta)
+    # Approach 1: unified neutral dark charcoal keyboard body across all 5 themes;
+    # switching themes cleanly changes the candidate highlight pill, accent underline/Enter key,
+    # and soft colored root brackets ［字根］ — matching the desktop visual philosophy.
+    cangjie_presets = """    // Cangjie+ 5 curated dark palettes (unified neutral charcoal keyboard + colored candidate/root accents)
     val CangjieIndigo = Theme.Builtin(
-        name = "倉頡+ 靛灰杏橘",
+        name = "靛灰杏橘",
         isDark = true,
-        backgroundColor = 0xff1b1d24,
-        barColor = 0xff181a20,
-        keyboardColor = 0xff1b1d24,
-        keyBackgroundColor = 0xff282b36,
+        backgroundColor = 0xff1b1d22,
+        barColor = 0xff17191e,
+        keyboardColor = 0xff1b1d22,
+        keyBackgroundColor = 0xff282b33,
         keyTextColor = 0xfff0f0f0,
         candidateTextColor = 0xfff0f0f0,
         candidateLabelColor = 0xffb8b8b8,
         candidateCommentColor = 0xfff0c49e,
-        altKeyBackgroundColor = 0xff21242e,
-        altKeyTextColor = 0xff9fa6bd,
+        altKeyBackgroundColor = 0xff21242b,
+        altKeyTextColor = 0xff9ea5b5,
         accentKeyBackgroundColor = 0xff8b99e6,
         accentKeyTextColor = 0xff14161e,
         keyPressHighlightColor = 0x33ffffff,
-        keyShadowColor = 0xff121319,
+        keyShadowColor = 0xff121318,
         popupBackgroundColor = 0xff34384c,
         popupTextColor = 0xffffffff,
-        spaceBarColor = 0xff2c303d,
+        spaceBarColor = 0xff2d313a,
         dividerColor = 0x26ffffff,
-        clipboardEntryColor = 0xff282b36,
+        clipboardEntryColor = 0xff282b33,
         genericActiveBackgroundColor = 0xff34384c,
         genericActiveForegroundColor = 0xffffffff
     )
 
     val CangjieAmberSky = Theme.Builtin(
-        name = "倉頡+ 琥珀天藍",
+        name = "琥珀天藍",
         isDark = true,
-        backgroundColor = 0xff1c1b18,
-        barColor = 0xff181714,
-        keyboardColor = 0xff1c1b18,
-        keyBackgroundColor = 0xff2b2924,
+        backgroundColor = 0xff1b1d22,
+        barColor = 0xff17191e,
+        keyboardColor = 0xff1b1d22,
+        keyBackgroundColor = 0xff282b33,
         keyTextColor = 0xfff0f0f0,
         candidateTextColor = 0xfff0f0f0,
         candidateLabelColor = 0xffb8b8b8,
         candidateCommentColor = 0xffb2d6f5,
-        altKeyBackgroundColor = 0xff23211d,
-        altKeyTextColor = 0xffb3aa99,
+        altKeyBackgroundColor = 0xff21242b,
+        altKeyTextColor = 0xff9ea5b5,
         accentKeyBackgroundColor = 0xffe2ab3d,
         accentKeyTextColor = 0xff1c170c,
         keyPressHighlightColor = 0x33ffffff,
-        keyShadowColor = 0xff131210,
+        keyShadowColor = 0xff121318,
         popupBackgroundColor = 0xff3e3526,
         popupTextColor = 0xffffffff,
-        spaceBarColor = 0xff302d27,
+        spaceBarColor = 0xff2d313a,
         dividerColor = 0x26ffffff,
-        clipboardEntryColor = 0xff2b2924,
+        clipboardEntryColor = 0xff282b33,
         genericActiveBackgroundColor = 0xff3e3526,
         genericActiveForegroundColor = 0xffffffff
     )
 
     val CangjieAmberSage = Theme.Builtin(
-        name = "倉頡+ 琥珀鼠尾草",
+        name = "琥珀鼠尾草",
         isDark = true,
-        backgroundColor = 0xff1c1b18,
-        barColor = 0xff181714,
-        keyboardColor = 0xff1c1b18,
-        keyBackgroundColor = 0xff2b2924,
+        backgroundColor = 0xff1b1d22,
+        barColor = 0xff17191e,
+        keyboardColor = 0xff1b1d22,
+        keyBackgroundColor = 0xff282b33,
         keyTextColor = 0xfff0f0f0,
         candidateTextColor = 0xfff0f0f0,
         candidateLabelColor = 0xffb8b8b8,
         candidateCommentColor = 0xffb2e0c4,
-        altKeyBackgroundColor = 0xff23211d,
-        altKeyTextColor = 0xffb3aa99,
+        altKeyBackgroundColor = 0xff21242b,
+        altKeyTextColor = 0xff9ea5b5,
         accentKeyBackgroundColor = 0xffdfa83e,
         accentKeyTextColor = 0xff1c170c,
         keyPressHighlightColor = 0x33ffffff,
-        keyShadowColor = 0xff131210,
+        keyShadowColor = 0xff121318,
         popupBackgroundColor = 0xff3d3527,
         popupTextColor = 0xffffffff,
-        spaceBarColor = 0xff302d27,
+        spaceBarColor = 0xff2d313a,
         dividerColor = 0x26ffffff,
-        clipboardEntryColor = 0xff2b2924,
+        clipboardEntryColor = 0xff282b33,
         genericActiveBackgroundColor = 0xff3d3527,
         genericActiveForegroundColor = 0xffffffff
     )
 
     val CangjieNavy = Theme.Builtin(
-        name = "倉頡+ 海軍陶土橘",
+        name = "海軍陶土橘",
         isDark = true,
-        backgroundColor = 0xff171c24,
-        barColor = 0xff141820,
-        keyboardColor = 0xff171c24,
-        keyBackgroundColor = 0xff232c38,
+        backgroundColor = 0xff1b1d22,
+        barColor = 0xff17191e,
+        keyboardColor = 0xff1b1d22,
+        keyBackgroundColor = 0xff282b33,
         keyTextColor = 0xfff0f0f0,
         candidateTextColor = 0xfff0f0f0,
         candidateLabelColor = 0xffb8b8b8,
         candidateCommentColor = 0xfff5be9f,
-        altKeyBackgroundColor = 0xff1d242f,
-        altKeyTextColor = 0xff98abc2,
+        altKeyBackgroundColor = 0xff21242b,
+        altKeyTextColor = 0xff9ea5b5,
         accentKeyBackgroundColor = 0xff5c9fe0,
         accentKeyTextColor = 0xff0d1824,
         keyPressHighlightColor = 0x33ffffff,
-        keyShadowColor = 0xff10141a,
+        keyShadowColor = 0xff121318,
         popupBackgroundColor = 0xff254666,
         popupTextColor = 0xffffffff,
-        spaceBarColor = 0xff283240,
+        spaceBarColor = 0xff2d313a,
         dividerColor = 0x26ffffff,
-        clipboardEntryColor = 0xff232c38,
+        clipboardEntryColor = 0xff282b33,
         genericActiveBackgroundColor = 0xff254666,
         genericActiveForegroundColor = 0xffffffff
     )
 
     val CangjieTeal = Theme.Builtin(
-        name = "倉頡+ 松石香檳金",
+        name = "松石香檳金",
         isDark = true,
-        backgroundColor = 0xff161f21,
-        barColor = 0xff131b1d,
-        keyboardColor = 0xff161f21,
-        keyBackgroundColor = 0xff223033,
+        backgroundColor = 0xff1b1d22,
+        barColor = 0xff17191e,
+        keyboardColor = 0xff1b1d22,
+        keyBackgroundColor = 0xff282b33,
         keyTextColor = 0xfff0f0f0,
         candidateTextColor = 0xfff0f0f0,
         candidateLabelColor = 0xffb8b8b8,
         candidateCommentColor = 0xffebd2a4,
-        altKeyBackgroundColor = 0xff1c282b,
-        altKeyTextColor = 0xff95b2b5,
+        altKeyBackgroundColor = 0xff21242b,
+        altKeyTextColor = 0xff9ea5b5,
         accentKeyBackgroundColor = 0xff54a9ad,
         accentKeyTextColor = 0xff0d1c1d,
         keyPressHighlightColor = 0x33ffffff,
-        keyShadowColor = 0xff0f1618,
+        keyShadowColor = 0xff121318,
         popupBackgroundColor = 0xff22454a,
         popupTextColor = 0xffffffff,
-        spaceBarColor = 0xff27363a,
+        spaceBarColor = 0xff2d313a,
         dividerColor = 0x26ffffff,
-        clipboardEntryColor = 0xff223033,
+        clipboardEntryColor = 0xff282b33,
         genericActiveBackgroundColor = 0xff22454a,
         genericActiveForegroundColor = 0xffffffff
     )
@@ -385,12 +389,14 @@ def patch_themes(upstream: Path) -> None:
     replace_exact(
         mgr_path,
         "    val BuiltinThemes = listOf(\n        ThemePreset.MaterialLight,",
-        "    val BuiltinThemes = listOf(\n"
+        "    val CangjieThemes = listOf(\n"
         "        ThemePreset.CangjieIndigo,\n"
         "        ThemePreset.CangjieAmberSky,\n"
         "        ThemePreset.CangjieAmberSage,\n"
         "        ThemePreset.CangjieNavy,\n"
         "        ThemePreset.CangjieTeal,\n"
+        "    )\n\n"
+        "    val BuiltinThemes = CangjieThemes + listOf(\n"
         "        ThemePreset.MaterialLight,",
         "BuiltinThemes",
     )
@@ -399,6 +405,13 @@ def patch_themes(upstream: Path) -> None:
         "    val DefaultTheme = ThemePreset.PixelDark",
         "    val DefaultTheme = ThemePreset.CangjieIndigo",
         "DefaultTheme",
+    )
+    # Put our 5 Cangjie+ themes BEFORE MonetLight/MonetDark in the Theme picker!
+    replace_exact(
+        mgr_path,
+        "    fun getAllThemes() = customThemes + monetThemes + BuiltinThemes",
+        "    fun getAllThemes() = customThemes + BuiltinThemes + monetThemes",
+        "getAllThemes ordering",
     )
 
     prefs_path = upstream / "app/src/main/java/org/fcitx/fcitx5/android/data/theme/ThemePrefs.kt"
@@ -420,7 +433,7 @@ def patch_themes(upstream: Path) -> None:
         "        ThemePreset.CangjieIndigo,",
         "darkModeTheme",
     )
-    print("[themes] Added 5 Cangjie+ dark themes (default: 倉頡+ 靛灰杏橘)")
+    print("[themes] Configured Approach 1 unified charcoal keyboard + 5 short-named Cangjie+ dark themes")
 
 
 def patch_preedit_ui(upstream: Path) -> None:
@@ -561,6 +574,192 @@ def patch_candidate_span_count(upstream: Path) -> None:
     print("[span] Configured per-row candidate count default=8 with live 5/6/7/8 range")
 
 
+def patch_status_area(upstream: Path) -> None:
+    entry_kt = upstream / "app/src/main/java/org/fcitx/fcitx5/android/input/status/StatusAreaEntry.kt"
+    replace_exact(
+        entry_kt,
+        "    class Android(label: String, icon: Int, val type: Type, active: Boolean = false) :\n"
+        "        StatusAreaEntry(label, icon, active) {\n"
+        "        enum class Type {\n"
+        "            InputMethod,\n"
+        "            ReloadConfig,\n"
+        "            Keyboard,\n"
+        "            ThemeList,\n"
+        "            OneHandKeyboard\n"
+        "        }\n"
+        "    }",
+        "    class Android(\n"
+        "        label: String,\n"
+        "        icon: Int,\n"
+        "        val type: Type,\n"
+        "        active: Boolean = false,\n"
+        "        displayText: String? = null\n"
+        "    ) : StatusAreaEntry(label, icon, active, displayText) {\n"
+        "        enum class Type {\n"
+        "            InputMethod,\n"
+        "            ReloadConfig,\n"
+        "            Keyboard,\n"
+        "            ThemeList,\n"
+        "            OneHandKeyboard,\n"
+        "            CycleSpanCount,\n"
+        "            CycleCangjieTheme,\n"
+        "            OpenFullSettings\n"
+        "        }\n"
+        "    }",
+        "StatusAreaEntry Android types",
+    )
+
+    win_kt = upstream / "app/src/main/java/org/fcitx/fcitx5/android/input/status/StatusAreaWindow.kt"
+    replace_exact(
+        win_kt,
+        "    private fun renderEntries(actions: Array<Action>) {\n"
+        "        adapter.entries = arrayOf(\n"
+        "            *staticEntries(),\n"
+        "            *Array(actions.size) { StatusAreaEntry.fromAction(actions[it]) }\n"
+        "        )\n"
+        "    }",
+        "    private fun renderEntries(actions: Array<Action>) {\n"
+        "        // Curated 2-row Cangjie+ quick settings panel (7 items, zero overflow):\n"
+        "        // Row 1: 常用⇄擴充, 開啟/關閉聯想, 每排 5~8 字, 5 套配色輪切\n"
+        "        // Row 2: 漢字⇄汉字, 單手鍵盤, 完整設定\n"
+        "        val filtered = actions.filter {\n"
+        "            it.name != \"rime-schema\" && it.name != \"rime\" && it.shortText != \"倉頡+\"\n"
+        "        }\n"
+        "        val simpActions = filtered.filter { it.shortText.contains('漢') || it.shortText.contains('汉') }\n"
+        "        val primaryRime = filtered.filterNot { it in simpActions }\n"
+        "\n"
+        "        val spanCount = AppPrefs.getInstance().keyboard.expandedCandidateGridSpanCount.getValue().coerceIn(5, 8)\n"
+        "        val spanEntry = StatusAreaEntry.Android(\n"
+        "            label = \"每排 $spanCount 字\",\n"
+        "            icon = 0,\n"
+        "            type = StatusAreaEntry.Android.Type.CycleSpanCount,\n"
+        "            active = false,\n"
+        "            displayText = spanCount.toString()\n"
+        "        )\n"
+        "        val currentThemeName = ThemeManager.activeTheme.name.removePrefix(\"倉頡+ \")\n"
+        "        val themeEntry = StatusAreaEntry.Android(\n"
+        "            label = currentThemeName,\n"
+        "            icon = R.drawable.ic_baseline_palette_24,\n"
+        "            type = StatusAreaEntry.Android.Type.CycleCangjieTheme,\n"
+        "            active = false\n"
+        "        )\n"
+        "        val oneHandEntry = StatusAreaEntry.Android(\n"
+        "            label = \"單手鍵盤\",\n"
+        "            icon = R.drawable.ic_baseline_keyboard_tab_24,\n"
+        "            type = StatusAreaEntry.Android.Type.OneHandKeyboard,\n"
+        "            active = service.isOneHandKeyboardEnabled()\n"
+        "        )\n"
+        "        val fullSettingsEntry = StatusAreaEntry.Android(\n"
+        "            label = \"完整設定\",\n"
+        "            icon = R.drawable.ic_baseline_settings_24,\n"
+        "            type = StatusAreaEntry.Android.Type.OpenFullSettings,\n"
+        "            active = false\n"
+        "        )\n"
+        "\n"
+        "        val list = mutableListOf<StatusAreaEntry>()\n"
+        "        primaryRime.forEach { list.add(StatusAreaEntry.fromAction(it)) }\n"
+        "        list.add(spanEntry)\n"
+        "        list.add(themeEntry)\n"
+        "        simpActions.forEach { list.add(StatusAreaEntry.fromAction(it)) }\n"
+        "        list.add(oneHandEntry)\n"
+        "        list.add(fullSettingsEntry)\n"
+        "        adapter.entries = list.toTypedArray()\n"
+        "    }",
+        "StatusAreaWindow renderEntries",
+    )
+
+    replace_exact(
+        win_kt,
+        "                        StatusAreaEntry.Android.Type.OneHandKeyboard -> {\n"
+        "                            service.toggleOneHandKeyboard()\n"
+        "                            renderEntries(fcitx.runImmediately { statusAreaActionsCached })\n"
+        "                        }\n"
+        "                    }",
+        "                        StatusAreaEntry.Android.Type.OneHandKeyboard -> {\n"
+        "                            service.toggleOneHandKeyboard()\n"
+        "                            renderEntries(fcitx.runImmediately { statusAreaActionsCached })\n"
+        "                        }\n"
+        "                        StatusAreaEntry.Android.Type.CycleSpanCount -> {\n"
+        "                            val kb = AppPrefs.getInstance().keyboard\n"
+        "                            val cur = kb.expandedCandidateGridSpanCount.getValue()\n"
+        "                            val next = when (cur) {\n"
+        "                                8 -> 5\n"
+        "                                5 -> 6\n"
+        "                                6 -> 7\n"
+        "                                else -> 8\n"
+        "                            }\n"
+        "                            kb.expandedCandidateGridSpanCount.setValue(next)\n"
+        "                            kb.expandedCandidateGridSpanCountLandscape.setValue(next)\n"
+        "                            renderEntries(fcitx.runImmediately { statusAreaActionsCached })\n"
+        "                            Toast.makeText(service, \"候選每排：$next 字\", Toast.LENGTH_SHORT).show()\n"
+        "                        }\n"
+        "                        StatusAreaEntry.Android.Type.CycleCangjieTheme -> {\n"
+        "                            val themes = ThemeManager.CangjieThemes\n"
+        "                            val idx = themes.indexOfFirst { it.name == ThemeManager.activeTheme.name }\n"
+        "                            val next = themes[(idx + 1) % themes.size]\n"
+        "                            ThemeManager.prefs.followSystemDayNightTheme.setValue(false)\n"
+        "                            ThemeManager.setNormalModeTheme(next)\n"
+        "                            Toast.makeText(service, \"配色：${next.name}\", Toast.LENGTH_SHORT).show()\n"
+        "                        }\n"
+        "                        StatusAreaEntry.Android.Type.OpenFullSettings -> {\n"
+        "                            AppUtil.launchMain(context)\n"
+        "                        }\n"
+        "                    }",
+        "StatusAreaWindow click handlers",
+    )
+    print("[status] Customized 2-row Cangjie+ quick settings panel in StatusAreaWindow.kt")
+
+
+def patch_main_and_about_settings(upstream: Path) -> None:
+    main_frag = upstream / "app/src/main/java/org/fcitx/fcitx5/android/ui/main/MainFragment.kt"
+    replace_exact(
+        main_frag,
+        '            addCategory("Fcitx") {',
+        '            addCategory("倉頡+") {',
+        "MainFragment category 1",
+    )
+    replace_exact(
+        main_frag,
+        '            addCategory("Android") {',
+        '            addCategory("外觀與鍵盤") {',
+        "MainFragment category 2",
+    )
+    replace_exact(
+        main_frag,
+        "                addDestinationPreference(\n"
+        "                    R.string.plugins,\n"
+        "                    R.drawable.ic_baseline_android_24,\n"
+        "                    SettingsRoute.Plugin\n"
+        "                )\n",
+        "",
+        "MainFragment hide plugins",
+    )
+
+    about_frag = upstream / "app/src/main/java/org/fcitx/fcitx5/android/ui/main/AboutFragment.kt"
+    replace_exact(
+        about_frag,
+        "                    setOnPreferenceClickListener {\n"
+        "                        startActivity(Intent(requireContext(), UpdateCheckActivity::class.java))\n"
+        "                        true\n"
+        "                    }",
+        "                    // Disabled upstream Fcitx5 FX update checker in standalone Cangjie+ build",
+        "AboutFragment disable update click",
+    )
+    replace_exact(
+        about_frag,
+        "    override fun onResume() {\n"
+        "        super.onResume()\n"
+        "        viewLifecycleOwner.lifecycleScope.launch {",
+        "    override fun onResume() {\n"
+        "        super.onResume()\n"
+        "        currentVersionPreference?.summary = Const.versionName\n"
+        "        return\n"
+        "        viewLifecycleOwner.lifecycleScope.launch {",
+        "AboutFragment disable upstream update fetch",
+    )
+    print("[settings] Cleaned MainFragment (hidden Plugins) and disabled upstream UpdateCheck in AboutFragment")
+
+
 def patch_application_bootstrap(upstream: Path) -> None:
     dst = upstream / "app/src/main/java/org/fcitx/fcitx5/android/data/CangjieSeedInitializer.kt"
     shutil.copy2(APK_DIR / "CangjieSeedInitializer.kt", dst)
@@ -601,8 +800,10 @@ def main() -> None:
     patch_preedit_ui(upstream)
     patch_candidate_ui(upstream)
     patch_candidate_span_count(upstream)
+    patch_status_area(upstream)
+    patch_main_and_about_settings(upstream)
     patch_application_bootstrap(upstream)
-    print("[done] Cangjie+ Android standalone APK overlay applied cleanly.")
+    print("[done] Cangjie+ Android standalone APK v1.1 overlay applied cleanly.")
 
 
 if __name__ == "__main__":
