@@ -309,7 +309,7 @@ fs::path default_user_dir() {
   throw std::runtime_error("Cannot determine user data directory (HOME not set)");
 }
 
-void sync_shared_to_user(const fs::path& shared, const fs::path& user) {
+bool sync_shared_to_user(const fs::path& shared, const fs::path& user) {
   fs::create_directories(user);
   const fs::path marker = user / ".cangjie_plus_version";
   std::string wanted_stamp = kVersion;
@@ -336,6 +336,7 @@ void sync_shared_to_user(const fs::path& shared, const fs::path& user) {
     std::ofstream out(marker);
     out << wanted_stamp << '\n';
   }
+  return refresh;
 }
 
 class Engine {
@@ -359,7 +360,7 @@ class Engine {
     ini_path_ = user.parent_path() / "settings.ini";
     theme_marker_ = user.parent_path() / ".theme_initialized_v113";
 
-    sync_shared_to_user(shared, user);
+    const bool bundle_refreshed = sync_shared_to_user(shared, user);
     if (persist_) {
       if (!fs::is_regular_file(ini_path_)) write_settings_ini(ini_path_, UiSettings{});
       reload_settings_if_changed(true);
@@ -383,7 +384,7 @@ class Engine {
     api_->setup(&traits);
     api_->initialize(&traits);
     initialized_ = true;
-    if (api_->start_maintenance(page_size_changed ? True : False)) {
+    if (api_->start_maintenance((bundle_refreshed || page_size_changed) ? True : False)) {
       api_->join_maintenance_thread();
     }
   }

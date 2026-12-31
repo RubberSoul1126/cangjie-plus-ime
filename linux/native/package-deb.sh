@@ -93,6 +93,9 @@ EOF
 cat > "$STAGE_DIR/DEBIAN/postinst" <<'EOF'
 #!/usr/bin/env bash
 set -e
+# Stop any previously running cangjie-plus-engine daemon so the upgraded engine
+# and refreshed dictionaries take effect immediately without logging out.
+pkill -f '^cangjie-plus-engine' 2>/dev/null || pkill -f '/cangjie-plus-engine' 2>/dev/null || true
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
   gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
 fi
@@ -111,6 +114,7 @@ chmod 0755 "$STAGE_DIR/DEBIAN/postinst"
 cat > "$STAGE_DIR/DEBIAN/postrm" <<'EOF'
 #!/usr/bin/env bash
 set -e
+pkill -f '^cangjie-plus-engine' 2>/dev/null || pkill -f '/cangjie-plus-engine' 2>/dev/null || true
 if command -v gtk-update-icon-cache >/dev/null 2>&1; then
   gtk-update-icon-cache -q -t -f /usr/share/icons/hicolor || true
 fi
