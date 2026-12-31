@@ -1,4 +1,4 @@
-# 倉頡+（Cangjie+）Windows 1.1
+# 倉頡+（Cangjie+）Windows 1.1.1
 
 專為 Windows x64 打造的繁體倉頡輸入法，內建完整字庫、DirectWrite 深色候選窗與一層式 `F4` 設定選單，安裝即用。
 
@@ -36,5 +36,5 @@
 
 先切換回其他輸入法，再雙擊 **`Remove.cmd`** 並允許管理員權限，完成後登出並重新登入 Windows 即可。
 
-- 程式安裝位置：`%ProgramFiles%\CangjiePlus\1.1`
+- 程式安裝位置：`%ProgramFiles%\CangjiePlus\1.1.1`
 - 使用者設定位置：`%LOCALAPPDATA%\CangjiePlus\`（含 `settings.ini` 與 `Rime\`，移除時會保留）

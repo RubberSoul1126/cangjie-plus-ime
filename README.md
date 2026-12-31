@@ -54,13 +54,13 @@
 
 | 系統平台                            | 最新版本 | 下載檔名                                          | 詳細說明                                   |
 | ------------------------------- | ---- | --------------------------------------------- | -------------------------------------- |
-| Windows（x64）                    | v1.1 | `CangjiePlus_Windows_v1.1_x64.zip`            | [Windows 說明](windows/native/README.md) |
+| Windows（x64）                    | v1.1.1 | `CangjiePlus_Windows_v1.1.1_x64.zip`          | [Windows 說明](windows/native/README.md) |
 | Linux（Ubuntu 24.04 / Mint 22.x） | v1.1 | `fcitx5-cangjie-plus_1.1_ubuntu24.04_amd64.deb` | [Linux 說明](linux/native/README.md)     |
 | Linux（Debian 12）                | v1.1 | `fcitx5-cangjie-plus_1.1_debian12_amd64.deb`  | [Linux 說明](linux/native/README.md)     |
 | Android（arm64）                  | v1.1 | `CangjiePlus_Android_v1.1_arm64.apk`          | [Android 說明](android/README.md)        |
 
 ### Windows 安裝方式
-1. 下載並完整解壓 `CangjiePlus_Windows_v1.1_x64.zip`（請勿直接在壓縮檔內雙擊）。
+1. 下載並完整解壓 `CangjiePlus_Windows_v1.1.1_x64.zip`（請勿直接在壓縮檔內雙擊）。
 2. 雙擊資料夾內的 **`Install.cmd`**，並在系統權限視窗點選「是」。
 3. 安裝完成後，**登出並重新登入 Windows**。
 4. 按 **`Win + 空白鍵`** 選擇 **「倉頡+」** 即可開始打字。
@@ -84,7 +84,7 @@
 
 | 平台      | 已測試的環境                                                 |
 | ------- | ------------------------------------------------------ |
-| Windows | Windows 11 x64（v1.1）                                   |
+| Windows | Windows 11 x64（v1.1.1）                                 |
 | Linux   | Linux Mint 22.3（Cinnamon／X11）、Ubuntu 24.04、Debian 12（v1.1） |
 | Android | Android arm64 獨立 APK（v1.1）                             |
 

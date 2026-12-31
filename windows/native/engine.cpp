@@ -188,7 +188,7 @@ void write_settings_ini(const fs::path& path, const UiSettings& s) {
   const unsigned char bom[] = {0xEF, 0xBB, 0xBF};
   out.write(reinterpret_cast<const char*>(bom), sizeof(bom));
   const uint32_t tid = s.theme_id < kThemeCount ? s.theme_id : 0;
-  out << "; 倉頡+ Windows 1.1 設定檔\r\n"
+  out << "; 倉頡+ Windows 1.1.1 設定檔\r\n"
       << "; 可直接按 F4 在選單內即時調整，或手動編輯此檔存檔即生效\r\n"
       << "[ui]\r\n"
       << "; 候選窗字型名稱（例：Microsoft JhengHei UI、Microsoft YaHei、Noto Sans TC）\r\n"
@@ -336,7 +336,7 @@ class Engine {
     traits.log_dir = user_path_utf8_.c_str();
     traits.distribution_name = "Cangjie+";
     traits.distribution_code_name = "cangjie-plus";
-    traits.distribution_version = "1.1";
+    traits.distribution_version = "1.1.1";
     traits.app_name = "rime.cangjie_plus";
     traits.min_log_level = 2;
     return traits;

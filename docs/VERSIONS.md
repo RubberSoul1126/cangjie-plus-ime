@@ -4,12 +4,15 @@
 
 | 平台 | 版本 | 來源 | 狀態 |
 | --- | --- | --- | --- |
-| Windows | v1.1 | `windows/native/`、`windows/rime/` 與 `shared/` | 獨立 x64 Windows TSF 輸入法，台灣繁體詞頻重碼排序、Direct2D／DirectWrite 深色候選窗（預設 15pt 粗體＋5 套「白字＋左側細亮條＋柔彩字根」配色，預設靛灰杏橘）、`［字根］` 與 `+ 字根` 提示、上字後字根回顯雙色、一層式 7 項 `F4` 選單與 `settings.ini` 即時熱重載 |
+| Windows | v1.1.1 | `windows/native/`、`windows/rime/` 與 `shared/` | 獨立 x64 Windows TSF 輸入法，台灣繁體詞頻重碼排序、Direct2D／DirectWrite 深色候選窗（預設 15pt 粗體＋5 套「白字＋左側細亮條＋柔彩字根」配色，預設靛灰杏橘）、`［字根］` 與 `+ 字根` 提示、上字後字根回顯雙色與失焦／4 秒自動收起、一層式 7 項 `F4` 選單、`settings.ini` 即時熱重載，並修正 LINE PC（Qt）重複送鍵問題 |
 | Linux | v1.1 | `linux/native/`、`linux/rime/` 與 `shared/` | 獨立 Fcitx5 外掛（`fcitx5-cangjie-plus`，不共用 `fcitx5-rime`），同步台灣繁體詞頻重碼排序、補齊 `essay.txt` 注音反查詞頻、上字後字根回顯雙色、一層式 7 項 `F4` 選單與 5 套深色主題（首次自動套用免下指令），提供 Ubuntu 24.04／Linux Mint 22.x 與 Debian 12 `.deb` |
 | Android | v1.1 | `android/apk/`、`android/` 與 `shared/` | 單一獨立安裝 APK（`io.github.rubbersoul1126.cangjieplus`，內嵌 `librime`＋`essay.txt`＋完整倉頡+ 資料免匯入），統一深炭鍵盤＋5 套短名柔彩深色主題、上方 `［字根］` 雙色顯示、2 排倉頡+ 快捷選單（含每排 5～8 字與 5 套配色一鍵輪切）、聯想預設開啟 |
 
 三平台共用已定稿的字庫（含台灣繁體詞頻重碼排序）、萬用碼索引與台灣繁體口語聯想詞庫（Windows／Android 採 `predict.db`，Linux 採純 Lua 載入同源 TSV）。
 平台 Lua 分別處理各自的候選顯示、錯碼提示、開關保存及按鍵行為。
+
+2026-12-31 Windows 熱修升級為 v1.1.1（標籤 `v1.1.1`，Linux 與 Android 沿用 v1.1）：
+- **Windows (`windows/native/tip.cpp`)**：對齊小狼毫 `WeaselTSF` 的 `OnTestKeyDown`／`OnKeyDown` 狀態旗標去重機制（不再比對 `LPARAM/flags`），修正 LINE PC 等 Qt／IMM32 橋接應用程式每打一個字根就重複輸入兩次的問題。
 
 2026-12-31 三平台同步升級為 v1.1 正式版（標籤 `v1.1`）：
 - **共用字表（三平台同步）**：依台灣繁體語料（小麥注音＋台灣繁體字幕詞頻，零簡體語料偏差）優化 35 組重碼排序（如 `頻 顪 顏 → 頻 顏 顪`、`砍 歌 → 歌 砍`、`欠 久 → 久 欠`、`己 已 → 已 己`、`暉 暈 → 暈 暉`、`忝 懲 → 懲 忝`、`砅 泵 → 泵 砅`），維持固定順序不亂跳。

@@ -511,13 +511,8 @@ class TextService final : public ITfTextInputProcessorEx,
   uint32_t ui_font_size_ = 15;
   uint32_t ui_font_weight_ = 700;
   CandidateViewState view_{};
-  struct TestedKey {
-    WPARAM key = 0;
-    LPARAM flags = 0;
-    bool released = false;
-    bool eaten = false;
-    bool pending = false;
-  } tested_;
+  bool test_key_down_pending_ = false;
+  bool test_key_up_pending_ = false;
 
   bool is_keyboard_open() {
     if (!thread_mgr_) return true;
@@ -657,7 +652,8 @@ class TextService final : public ITfTextInputProcessorEx,
 
   void reset_context() {
     ++epoch_;
-    tested_.pending = false;
+    test_key_down_pending_ = false;
+    test_key_up_pending_ = false;
     if (panel_) {
       KillTimer(panel_, kEchoHideTimerId);
       ShowWindow(panel_, SW_HIDE);
@@ -692,13 +688,24 @@ class TextService final : public ITfTextInputProcessorEx,
         (status.dwDynamicFlags & TF_SD_READONLY))
       return S_OK;
 
-    if (tested_.pending && tested_.key == key && tested_.flags == flags &&
-        tested_.released == released) {
-      *eaten = tested_.eaten;
-      if (!test) tested_.pending = false;
-      return S_OK;
+    // Match WeaselTSF's OnTestKeyDown/OnKeyDown deduplication without comparing lParam/flags,
+    // because Qt / IMM32-bridged apps (such as LINE PC) can pass different flags between
+    // OnTestKeyDown and OnKeyDown for the same physical keystroke.
+    if (!released) {
+      test_key_up_pending_ = false;
+      if (test_key_down_pending_) {
+        if (!test) test_key_down_pending_ = false;
+        *eaten = TRUE;
+        return S_OK;
+      }
+    } else {
+      test_key_down_pending_ = false;
+      if (test_key_up_pending_) {
+        if (!test) test_key_up_pending_ = false;
+        *eaten = TRUE;
+        return S_OK;
+      }
     }
-    tested_.pending = false;
     int mask = 0;
     const int translated = key_symbol(key, flags, released, mask);
     if (!translated || !has_session()) return S_OK;
@@ -711,8 +718,10 @@ class TextService final : public ITfTextInputProcessorEx,
     }
     apply_ascii_mode(!!reply.ascii_mode);
     *eaten = !!reply.eaten;
-    if (test && (*eaten || reply.commit[0]))
-      tested_ = {key, flags, released, !!*eaten, true};
+    if (test && (*eaten || reply.commit[0])) {
+      if (!released) test_key_down_pending_ = true;
+      else test_key_up_pending_ = true;
+    }
     if (*eaten || reply.commit[0] || reply.composing || reply.candidate_count > 0 ||
         composition_ || (panel_ && IsWindowVisible(panel_))) {
       if (auto* edit = new (std::nothrow) Edit(this, context, reply, epoch_)) {

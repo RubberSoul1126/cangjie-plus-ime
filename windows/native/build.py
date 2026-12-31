@@ -119,7 +119,7 @@ def main():
             finally:
                 host.terminate()
                 host.wait(timeout=10)
-        output = REPO / "dist" / "CangjiePlus_Windows_v1.1_x64.zip"
+        output = REPO / "dist" / "CangjiePlus_Windows_v1.1.1_x64.zip"
         output.parent.mkdir(exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=output.parent, suffix=".tmp", delete=False) as temp_zip:
             pending = Path(temp_zip.name)
