@@ -18,6 +18,9 @@ namespace {
 HMODULE module = nullptr;
 
 // 5 refined dark palettes (candidate characters stay uniform crisp white)
+constexpr UINT_PTR kEchoHideTimerId = 1;
+constexpr UINT kEchoHideMs = 4000;
+
 struct Palette {
   COLORREF hilite_bg;
   COLORREF accent_bar;
@@ -366,7 +369,10 @@ class TextService final : public ITfTextInputProcessorEx,
     }
     return S_OK;
   }
-  STDMETHODIMP OnKillThreadFocus() override { return S_OK; }
+  STDMETHODIMP OnKillThreadFocus() override {
+    reset_context();
+    return S_OK;
+  }
 
   STDMETHODIMP OnSetFocus(BOOL focused) override {
     if (!focused) reset_context();
@@ -416,6 +422,18 @@ class TextService final : public ITfTextInputProcessorEx,
           client_, edit, TF_ES_ASYNCDONTCARE | TF_ES_READWRITE, &edit_status);
       edit->Release();
       if (FAILED(request_status) || FAILED(edit_status)) reset_context();
+    }
+  }
+
+  void dismiss_root_echo() {
+    if (panel_) {
+      KillTimer(panel_, kEchoHideTimerId);
+      ShowWindow(panel_, SW_HIDE);
+    }
+    if (!composition_ && session_) {
+      Response ignored;
+      if (!exchange(pipe_, {kProtocol, Operation::Clear, session_}, ignored))
+        session_ = 0;
     }
   }
 
@@ -640,7 +658,10 @@ class TextService final : public ITfTextInputProcessorEx,
   void reset_context() {
     ++epoch_;
     tested_.pending = false;
-    if (panel_) ShowWindow(panel_, SW_HIDE);
+    if (panel_) {
+      KillTimer(panel_, kEchoHideTimerId);
+      ShowWindow(panel_, SW_HIDE);
+    }
     auto context = std::move(context_);
     auto composition = std::move(composition_);
     if (context && composition) {
@@ -820,7 +841,10 @@ class TextService final : public ITfTextInputProcessorEx,
   void show_candidates(ITfContext* context, TfEditCookie cookie, const Response& reply) {
     RECT caret{};
     if (reply.candidate_count == 0 || !caret_rect(context, cookie, caret)) {
-      if (panel_) ShowWindow(panel_, SW_HIDE);
+      if (panel_) {
+        KillTimer(panel_, kEchoHideTimerId);
+        ShowWindow(panel_, SW_HIDE);
+      }
       return;
     }
     if (!panel_) {
@@ -1029,6 +1053,14 @@ class TextService final : public ITfTextInputProcessorEx,
     SetWindowPos(panel_, HWND_TOPMOST, x, y, width, height,
                  SWP_NOACTIVATE | SWP_SHOWWINDOW);
     InvalidateRect(panel_, nullptr, FALSE);
+    KillTimer(panel_, kEchoHideTimerId);
+    const bool is_root_echo =
+        (view_.count == 1 && !view_.items[0].label[0] && !view_.items[0].text[0] &&
+         view_.items[0].comment[0] &&
+         view_.items[0].comment[0] != L'\xFF3B' && view_.items[0].comment[0] != L'\x3014');
+    if (is_root_echo) {
+      SetTimer(panel_, kEchoHideTimerId, kEchoHideMs, nullptr);
+    }
   }
 };
 
@@ -1221,6 +1253,16 @@ LRESULT CALLBACK paint_candidates(HWND window, UINT message, WPARAM wparam, LPAR
     if (state->hovered != -1) {
       state->hovered = -1;
       InvalidateRect(window, nullptr, FALSE);
+    }
+    return 0;
+  }
+
+  if (state && message == WM_TIMER && wparam == kEchoHideTimerId) {
+    KillTimer(window, kEchoHideTimerId);
+    if (state->owner) {
+      state->owner->dismiss_root_echo();
+    } else {
+      ShowWindow(window, SW_HIDE);
     }
     return 0;
   }

@@ -95,12 +95,19 @@ def main():
         if args.self_test:
             engine = bundle / "payload/CangjiePlusEngine.exe"
             subprocess.run([str(engine), "--self-test"], check=True)
-            host = subprocess.Popen([str(engine)], creationflags=subprocess.CREATE_NO_WINDOW)
+            test_env = {
+                **os.environ,
+                "CANGJIE_TEST_PIPE": rf"\\.\pipe\CangjiePlus-BuildTest-{os.getpid()}",
+                "CANGJIE_TEST_USER_DIR": str(working / "ipc-test-rime"),
+            }
+            host = subprocess.Popen(
+                [str(engine)], env=test_env, creationflags=subprocess.CREATE_NO_WINDOW
+            )
             try:
                 import time
                 for _ in range(50):
-                    check = subprocess.run([str(engine), "--check-pipe"], capture_output=True,
-                                           timeout=10)
+                    check = subprocess.run([str(engine), "--check-pipe"], env=test_env,
+                                           capture_output=True, timeout=10)
                     if check.returncode == 0:
                         print(check.stdout.decode().strip())
                         break

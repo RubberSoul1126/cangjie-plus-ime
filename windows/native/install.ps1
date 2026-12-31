@@ -97,6 +97,35 @@ function Start-And-VerifyEngine {
     }
 }
 
+function Copy-FileSafe($sourcePath, $destPath, $stamp) {
+    $parent = Split-Path -Parent $destPath
+    if ($parent -and -not (Test-Path -LiteralPath $parent -PathType Container)) {
+        New-Item -ItemType Directory -Path $parent -Force | Out-Null
+    }
+    if ((Test-Path -LiteralPath $destPath -PathType Leaf) -and
+        (Get-FileHash -LiteralPath $sourcePath).Hash -eq (Get-FileHash -LiteralPath $destPath).Hash) {
+        return
+    }
+    $lastErr = $null
+    for ($attempt = 1; $attempt -le 8; $attempt++) {
+        try {
+            Copy-Item -LiteralPath $sourcePath -Destination $destPath -Force -ErrorAction Stop
+            return
+        } catch {
+            $lastErr = $_
+            Stop-SessionEngines -AllSessions
+            if (Test-Path -LiteralPath $destPath -PathType Leaf) {
+                $backup = "$destPath.old.$stamp.$attempt"
+                try {
+                    Move-Item -LiteralPath $destPath -Destination $backup -Force -ErrorAction Stop
+                } catch {}
+            }
+            Start-Sleep -Milliseconds 350
+        }
+    }
+    throw "無法複製檔案 $(Split-Path -Leaf $destPath)：$($lastErr.Exception.Message)"
+}
+
 if ($MachineStep) {
     try {
         $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
@@ -117,28 +146,32 @@ if ($MachineStep) {
 
             New-Item -ItemType Directory -Path $destination -Force | Out-Null
             # Clean up any leftover renamed files from earlier in-place upgrades.
-            Get-ChildItem -LiteralPath $destination -Filter '*.old.*' -ErrorAction SilentlyContinue |
+            Get-ChildItem -LiteralPath $destination -Recurse -Filter '*.old.*' -ErrorAction SilentlyContinue |
                 Remove-Item -Force -ErrorAction SilentlyContinue
 
             $stamp = Get-Date -Format 'yyyyMMddHHmmss'
-            Get-ChildItem -LiteralPath $payload | Where-Object { $_.Name -ne 'install.ps1' } | ForEach-Object {
-                $installed = Join-Path $destination $_.Name
-                if ($_.PSIsContainer) {
-                    Copy-Item -LiteralPath $_.FullName -Destination $destination -Recurse -Force
-                } elseif (-not (Test-Path -LiteralPath $installed -PathType Leaf) -or
-                    (Get-FileHash -LiteralPath $_.FullName).Hash -ne (Get-FileHash -LiteralPath $installed).Hash) {
-                    try {
-                        Copy-Item -LiteralPath $_.FullName -Destination $installed -Force
-                    } catch {
-                        # Loaded DLLs on Windows cannot be overwritten in-place, but can be renamed aside.
-                        if (Test-Path -LiteralPath $installed -PathType Leaf) {
-                            Move-Item -LiteralPath $installed -Destination "$installed.old.$stamp" -Force
-                        }
-                        Copy-Item -LiteralPath $_.FullName -Destination $installed -Force
-                    }
+            $payloadRoot = (Resolve-Path -LiteralPath $payload).Path
+            Get-ChildItem -LiteralPath $payloadRoot -Recurse -File | Where-Object {
+                $_.FullName -ne (Join-Path $payloadRoot 'install.ps1')
+            } | ForEach-Object {
+                $rel = $_.FullName.Substring($payloadRoot.Length).TrimStart('\', '/')
+                $installed = Join-Path $destination $rel
+                Copy-FileSafe $_.FullName $installed $stamp
+            }
+
+            $regOk = $false
+            $regErr = $null
+            for ($attempt = 1; $attempt -le 3; $attempt++) {
+                try {
+                    Run-SetupQuiet $setup '--register' '系統層級輸入法註冊失敗'
+                    $regOk = $true
+                    break
+                } catch {
+                    $regErr = $_
+                    Start-Sleep -Milliseconds 500
                 }
             }
-            Run-SetupQuiet $setup '--register' '系統層級輸入法註冊失敗'
+            if (-not $regOk) { throw $regErr }
         } elseif ($Action -eq 'Remove') {
             if (Test-Path -LiteralPath $setup -PathType Leaf) {
                 Run-SetupQuiet $setup '--unregister' '解除輸入法註冊失敗'

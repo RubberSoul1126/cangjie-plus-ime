@@ -4,7 +4,7 @@
 # Keep the original candidate order; includes the source's symbol mappings.
 ---
 name: cangjie_trad13053
-version: "2026.10.20"
+version: "2026.12.31"
 sort: original
 use_preset_vocabulary: false
 columns:

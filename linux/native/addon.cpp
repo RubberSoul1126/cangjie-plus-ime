@@ -1,8 +1,10 @@
 #include "protocol.h"
 #include <fcitx-utils/capabilityflags.h>
+#include <fcitx-utils/event.h>
 #include <fcitx-utils/key.h>
 #include <fcitx-utils/log.h>
 #include <fcitx-utils/signals.h>
+#include <fcitx-utils/trackableobject.h>
 #include <fcitx/action.h>
 #include <fcitx/addonfactory.h>
 #include <fcitx/addoninstance.h>
@@ -22,9 +24,11 @@
 #include <unistd.h>
 #include <chrono>
 #include <cstdlib>
+#include <ctime>
 #include <fstream>
 #include <memory>
 #include <string>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -58,11 +62,16 @@ class CangjieState final : public fcitx::InputContextProperty {
   void set_session(uint64_t id) { session_ = id; }
   bool ascii_mode() const { return ascii_mode_; }
   void set_ascii_mode(bool ascii) { ascii_mode_ = ascii; }
+  void cancel_echo_timer() { echo_timer_.reset(); }
+  void set_echo_timer(std::unique_ptr<fcitx::EventSourceTime> timer) {
+    echo_timer_ = std::move(timer);
+  }
 
  private:
   CangjiePlusEngine* engine_;
   uint64_t session_ = 0;
   bool ascii_mode_ = false;
+  std::unique_ptr<fcitx::EventSourceTime> echo_timer_;
 };
 
 bool is_cangjie_theme_active() {
@@ -171,7 +180,8 @@ class CangjiePlusEngine final : public fcitx::InputMethodEngineV2 {
 
   void deactivate(const fcitx::InputMethodEntry& entry,
                   fcitx::InputContextEvent& event) override {
-    if (event.type() == fcitx::EventType::InputContextSwitchInputMethod) {
+    if (event.type() == fcitx::EventType::InputContextSwitchInputMethod ||
+        event.type() == fcitx::EventType::InputContextFocusOut) {
       reset(entry, event);
     }
     event.inputContext()->statusArea().removeAction(toggle_action_.get());
@@ -180,6 +190,7 @@ class CangjiePlusEngine final : public fcitx::InputMethodEngineV2 {
   void reset(const fcitx::InputMethodEntry&, fcitx::InputContextEvent& event) override {
     auto* ic = event.inputContext();
     auto* state = ic->propertyFor(&factory_);
+    state->cancel_echo_timer();
     if (state->session()) {
       Response reply{};
       if (exchange(socket_path_, Request{kProtocol, Operation::Clear, state->session()},
@@ -329,7 +340,23 @@ class CangjiePlusEngine final : public fcitx::InputMethodEngineV2 {
     toggle_action_->update(ic);
   }
 
+  void dismiss_root_echo(fcitx::InputContext* ic) {
+    auto* state = ic->propertyFor(&factory_);
+    state->cancel_echo_timer();
+    if (state->session()) {
+      Response ignored{};
+      if (!exchange(socket_path_, Request{kProtocol, Operation::Clear, state->session()},
+                    ignored, 150)) {
+        state->set_session(0);
+      }
+    }
+    ic->inputPanel().reset();
+    ic->updatePreedit();
+    ic->updateUserInterface(fcitx::UserInterfaceComponent::InputPanel);
+  }
+
   void apply_response(fcitx::InputContext* ic, CangjieState* state, const Response& reply) {
+    state->cancel_echo_timer();
     state->set_ascii_mode(reply.ascii_mode != 0);
     update_action(ic, state->ascii_mode());
 
@@ -384,6 +411,24 @@ class CangjiePlusEngine final : public fcitx::InputMethodEngineV2 {
 
     ic->updatePreedit();
     ic->updateUserInterface(fcitx::UserInterfaceComponent::InputPanel);
+
+    const bool is_root_echo =
+        (reply.candidate_count == 1 &&
+         reply.candidates[0].label[0] == '\0' &&
+         reply.candidates[0].text[0] == '\0' &&
+         reply.candidates[0].comment[0] != '\0' &&
+         std::string_view(reply.candidates[0].comment).rfind("\xEF\xBC\xBB", 0) != 0 &&
+         std::string_view(reply.candidates[0].comment).rfind("\xE3\x80\x94", 0) != 0);
+    if (is_root_echo) {
+      state->set_echo_timer(instance_->eventLoop().addTimeEvent(
+          CLOCK_MONOTONIC, fcitx::now(CLOCK_MONOTONIC) + 4000000ULL, 0,
+          [this, ref = ic->watch()](fcitx::EventSourceTime*, uint64_t) {
+            if (auto* target = ref.get()) {
+              dismiss_root_echo(target);
+            }
+            return true;
+          }));
+    }
   }
 
   fcitx::Instance* instance_;

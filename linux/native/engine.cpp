@@ -312,12 +312,20 @@ fs::path default_user_dir() {
 void sync_shared_to_user(const fs::path& shared, const fs::path& user) {
   fs::create_directories(user);
   const fs::path marker = user / ".cangjie_plus_version";
-  std::string installed_ver;
+  std::string wanted_stamp = kVersion;
+  {
+    std::error_code ec;
+    const auto dict_file = shared / "cangjie_trad13053.dict.yaml";
+    const auto sz = fs::file_size(dict_file, ec);
+    const auto mt = fs::last_write_time(dict_file, ec).time_since_epoch().count();
+    wanted_stamp += "|" + std::to_string(sz) + "|" + std::to_string(mt);
+  }
+  std::string installed_stamp;
   if (fs::is_regular_file(marker)) {
     std::ifstream in(marker);
-    std::getline(in, installed_ver);
+    std::getline(in, installed_stamp);
   }
-  const bool refresh = (installed_ver != kVersion);
+  const bool refresh = (installed_stamp != wanted_stamp);
   const auto opts = refresh
                         ? (fs::copy_options::recursive | fs::copy_options::overwrite_existing)
                         : (fs::copy_options::recursive | fs::copy_options::skip_existing);
@@ -326,7 +334,7 @@ void sync_shared_to_user(const fs::path& shared, const fs::path& user) {
     std::error_code ec;
     fs::remove_all(user / "build", ec);
     std::ofstream out(marker);
-    out << kVersion << '\n';
+    out << wanted_stamp << '\n';
   }
 }
 
@@ -864,6 +872,16 @@ bool run_self_test(Run run) {
     std::cerr << "FAIL: click-select failed\n";
     return false;
   }
+
+  // 2b. Taiwan frequency duplicate sort check: yhmbc -> 1 頻, 2 顏
+  Response yhmbc{};
+  for (char ch : std::string_view("yhmbc")) yhmbc = type(b, ch);
+  if (yhmbc.candidate_count < 2 || std::string(yhmbc.candidates[0].text) != "頻" ||
+      std::string(yhmbc.candidates[1].text) != "顏") {
+    std::cerr << "FAIL: yhmbc Taiwan duplicate sort mismatch\n";
+    return false;
+  }
+  type(b, 0xff1b);  // Escape
 
   // 3. Zhuyin reverse lookup: lone ` -> ［反查倉頡字根］, then ji -> ⇧1..⇧5, Tab -> 1..5
   auto zh = type(b, '`');

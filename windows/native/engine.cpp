@@ -320,6 +320,7 @@ class Engine {
   int (*start_maintenance_)(int) = nullptr;
   void (*join_maintenance_)() = nullptr;
   fs::path user_dir_;
+  fs::path user_dir_override_;
   fs::path ini_path_;
   std::string shared_path_utf8_;
   std::string user_path_utf8_;
@@ -580,11 +581,12 @@ class Engine {
   }
 
   void set_persist_ini(bool persist) { persist_ini_ = persist; }
+  void set_user_dir_override(fs::path dir) { user_dir_override_ = std::move(dir); }
 
   void start() {
     const auto home = fs::path(module_path()).parent_path();
     const auto shared = home / L"Rime";
-    const auto user = user_directory();
+    const auto user = user_dir_override_.empty() ? user_directory() : user_dir_override_;
     user_dir_ = user;
     ini_path_ = settings_ini_path();
     shared_path_utf8_ = utf8(shared);
@@ -592,7 +594,34 @@ class Engine {
     if (!fs::is_regular_file(shared / L"cangjie.custom.yaml"))
       throw std::runtime_error("The prototype is missing its Rime scheme");
     fs::create_directories(user);
-    fs::copy(shared, user, fs::copy_options::recursive | fs::copy_options::skip_existing);
+    const fs::path stamp_file = user / L".bundle_stamp";
+    std::string wanted_stamp = utf8(kVersion);
+    {
+      std::error_code ec;
+      const auto dict_file = shared / L"cangjie_trad13053.dict.yaml";
+      const auto sz = fs::file_size(dict_file, ec);
+      const auto mt = fs::last_write_time(dict_file, ec).time_since_epoch().count();
+      wanted_stamp += "|" + std::to_string(sz) + "|" + std::to_string(mt);
+    }
+    std::string current_stamp;
+    if (fs::is_regular_file(stamp_file)) {
+      std::ifstream in(stamp_file);
+      std::getline(in, current_stamp);
+    }
+    const bool bundle_changed = (current_stamp != wanted_stamp);
+    const auto copy_opts = bundle_changed
+        ? (fs::copy_options::recursive | fs::copy_options::overwrite_existing)
+        : (fs::copy_options::recursive | fs::copy_options::skip_existing);
+    {
+      std::error_code copy_ec;
+      fs::copy(shared, user, copy_opts, copy_ec);
+    }
+    if (bundle_changed) {
+      std::error_code ec;
+      fs::remove_all(user / L"build", ec);
+      std::ofstream out(stamp_file);
+      out << wanted_stamp << '\n';
+    }
     if (persist_ini_) {
       ensure_default_settings_ini(ini_path_);
       reload_settings_if_changed(true);
@@ -625,7 +654,7 @@ class Engine {
     setup_(&traits);
     init_(&traits);
     initialized_ = true;
-    if (start_maintenance_(page_size_changed ? 1 : 0))
+    if (start_maintenance_((bundle_changed || page_size_changed) ? 1 : 0))
       join_maintenance_();
   }
 
@@ -807,6 +836,17 @@ template<class Run> bool self_test(Run run) {
   auto clicked = run({kProtocol, Operation::Select, b, 0, 0});
   if (!clicked.ok || std::wstring(clicked.commit) != L"贏") return false;
 
+  // Verify Taiwan frequency duplicate sort: yhmbc -> 1 頻, 2 顏, 3 顪
+  Response yhmbc_res;
+  for (char ch : std::string("yhmbc")) yhmbc_res = type(b, ch);
+  if (yhmbc_res.candidate_count < 2 ||
+      std::wstring(yhmbc_res.candidates[0].text) != L"頻" ||
+      std::wstring(yhmbc_res.candidates[1].text) != L"顏") {
+    std::cerr << "FAIL: yhmbc Taiwan duplicate sort mismatch\n";
+    return false;
+  }
+  type(b, 0xff1b);  // Esc
+
   // Zhuyin lone ` must have blank label (no stray '.') and ［反查倉頡字根］
   auto zh = type(b, '`');
   if (zh.candidate_count != 1 || zh.candidates[0].label[0] != L'\0' ||
@@ -883,7 +923,11 @@ void serve(Engine& engine, const std::wstring& pipe, const std::wstring& sid) {
 int wmain(int argc, wchar_t** argv) {
   try {
     const bool test = argc == 2 && std::wstring_view(argv[1]) == L"--self-test";
-    const auto pipe = pipe_name();
+    std::wstring pipe = pipe_name();
+    wchar_t env_buf[512]{};
+    if (GetEnvironmentVariableW(L"CANGJIE_TEST_PIPE", env_buf, ARRAYSIZE(env_buf)) > 0) {
+      pipe = env_buf;
+    }
     if (pipe.empty()) throw std::runtime_error("Cannot identify the Windows desktop session");
     if (argc == 2 && std::wstring_view(argv[1]) == L"--check-pipe") {
       if (!self_test([&](Request request) {
@@ -891,7 +935,7 @@ int wmain(int argc, wchar_t** argv) {
             if (!exchange(pipe, request, reply, 400)) throw std::runtime_error("Engine pipe unavailable");
             return reply;
           })) throw std::runtime_error("Self-test failed through IPC");
-      std::cout << "PASS: hqi, yr*bn, mouse select, Zhuyin hint, and mode toggle through IPC\n";
+      std::cout << "PASS: hqi, yr*bn, yhmbc sort, mouse select, Zhuyin hint, and mode toggle through IPC\n";
       return 0;
     }
     HANDLE mutex = nullptr;
@@ -904,13 +948,29 @@ int wmain(int argc, wchar_t** argv) {
         return 0;
       }
     }
+    fs::path temp_test_dir;
     Engine engine;
-    if (test) engine.set_persist_ini(false);
+    wchar_t user_env[512]{};
+    if (test) {
+      engine.set_persist_ini(false);
+      temp_test_dir = fs::temp_directory_path() /
+          (L"cangjie-plus-selftest-" + std::to_wstring(GetCurrentProcessId()));
+      std::error_code ec;
+      fs::remove_all(temp_test_dir, ec);
+      engine.set_user_dir_override(temp_test_dir);
+    } else if (GetEnvironmentVariableW(L"CANGJIE_TEST_USER_DIR", user_env, ARRAYSIZE(user_env)) > 0) {
+      engine.set_persist_ini(false);
+      engine.set_user_dir_override(fs::path(user_env));
+    }
     engine.start();
     if (test) {
-      if (!self_test([&](Request request) { return engine.run(request); }))
+      const bool ok = self_test([&](Request request) { return engine.run(request); });
+      if (!ok) {
+        std::error_code ec;
+        fs::remove_all(temp_test_dir, ec);
         throw std::runtime_error("Self-test regression check failed");
-      std::cout << "PASS: independent Rime sessions, hqi, yr*bn, mouse select, Zhuyin hint, and mode toggle\n";
+      }
+      std::cout << "PASS: independent Rime sessions, hqi, yr*bn, yhmbc sort, mouse select, Zhuyin hint, and mode toggle\n";
     } else {
       serve(engine, pipe, current_user_sid());
     }
